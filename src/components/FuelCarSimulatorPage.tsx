@@ -33,6 +33,7 @@ import {
   formatItDate,
 } from '../utils/formatters.ts';
 import { EditorialImage } from './EditorialImage.tsx';
+import { NumericInput } from './NumericInput.tsx';
 
 export type CarFuelType =
   | 'petrol_self'
@@ -1262,17 +1263,17 @@ export function FuelCarSimulatorPage({
               Percorrenza Annua (km/anno)
             </label>
             <div className="relative">
-              <input
+              <NumericInput
                 id="car-annual-km"
-                type="number"
                 min={500}
                 max={150000}
                 step={500}
+                fallbackOnEmpty={15000}
                 value={state.annualKm}
-                onChange={(e) =>
+                onChange={(val) =>
                   setState((prev) => ({
                     ...prev,
-                    annualKm: Math.max(0, Number(e.target.value) || 0),
+                    annualKm: Math.max(0, val),
                   }))
                 }
                 className="w-full px-3.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
@@ -1309,16 +1310,15 @@ export function FuelCarSimulatorPage({
             </label>
             <div className="grid grid-cols-2 gap-2">
               <div className="relative">
-                <input
+                <NumericInput
                   id="car-km-liter"
-                  type="number"
                   min={2}
                   max={50}
                   step={0.5}
+                  fallbackOnEmpty={16.5}
                   value={state.kmPerLiter}
-                  onChange={(e) => {
-                    const val = Math.max(1, Number(e.target.value) || 1);
-                    setState((prev) => ({ ...prev, kmPerLiter: val }));
+                  onChange={(val) => {
+                    setState((prev) => ({ ...prev, kmPerLiter: Math.max(1, val) }));
                   }}
                   className="w-full pl-2.5 pr-11 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                 />
@@ -1327,18 +1327,18 @@ export function FuelCarSimulatorPage({
                 </span>
               </div>
               <div className="relative">
-                <input
-                  aria-label="Consumo in litri per 100 km"
-                  type="number"
+                <NumericInput
+                  ariaLabel="Consumo in litri per 100 km"
                   min={2}
                   max={40}
                   step={0.2}
+                  fallbackOnEmpty={6.1}
                   value={litersPer100Input}
-                  onChange={(e) => {
-                    const l100 = Math.max(1, Number(e.target.value) || 1);
+                  onChange={(l100) => {
+                    const safeL100 = Math.max(1, l100);
                     setState((prev) => ({
                       ...prev,
-                      kmPerLiter: Number((100 / l100).toFixed(2)),
+                      kmPerLiter: Number((100 / safeL100).toFixed(2)),
                     }));
                   }}
                   className="w-full pl-2.5 pr-12 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
@@ -1392,16 +1392,16 @@ export function FuelCarSimulatorPage({
 
             {state.fuelType === 'custom' ? (
               <div className="mt-2 relative">
-                <input
-                  type="number"
+                <NumericInput
                   step={0.01}
                   min={0.3}
                   max={5}
+                  fallbackOnEmpty={1.75}
                   value={state.customFuelPriceEurL}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setState((prev) => ({
                       ...prev,
-                      customFuelPriceEurL: Number(e.target.value) || 1.75,
+                      customFuelPriceEurL: val,
                     }))
                   }
                   className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
@@ -1538,18 +1538,13 @@ export function FuelCarSimulatorPage({
                       Costo intervento (€)
                     </label>
                     <div className="relative">
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         step={10}
                         disabled={!state.includeMaintenance || !item.enabled}
                         value={item.costEur}
-                        onChange={(e) =>
-                          handleUpdateMaintenanceItem(
-                            item.id,
-                            'costEur',
-                            Math.max(0, Number(e.target.value) || 0)
-                          )
+                        onChange={(val) =>
+                          handleUpdateMaintenanceItem(item.id, 'costEur', Math.max(0, val))
                         }
                         className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                       />
@@ -1564,17 +1559,17 @@ export function FuelCarSimulatorPage({
                       Frequenza (ogni km)
                     </label>
                     <div className="relative">
-                      <input
-                        type="number"
+                      <NumericInput
                         min={1000}
                         step={5000}
+                        fallbackOnEmpty={15000}
                         disabled={!state.includeMaintenance || !item.enabled}
                         value={item.intervalKm}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           handleUpdateMaintenanceItem(
                             item.id,
                             'intervalKm',
-                            Math.max(1000, Number(e.target.value) || 1000)
+                            Math.max(1000, val)
                           )
                         }
                         className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
@@ -1652,16 +1647,15 @@ export function FuelCarSimulatorPage({
                     Importo Bollo Annuo (€/anno)
                   </label>
                   <div className="relative">
-                    <input
-                      type="number"
+                    <NumericInput
                       min={0}
                       step={5}
                       disabled={!state.includeBollo}
                       value={state.bolloAnnualEur}
-                      onChange={(e) =>
+                      onChange={(val) =>
                         setState((prev) => ({
                           ...prev,
-                          bolloAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                          bolloAnnualEur: Math.max(0, val),
                         }))
                       }
                       className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
@@ -1677,15 +1671,14 @@ export function FuelCarSimulatorPage({
                     Oppure calcola da Potenza (kW)
                   </label>
                   <div className="relative">
-                    <input
-                      type="number"
+                    <NumericInput
                       min={10}
                       max={500}
                       step={1}
+                      fallbackOnEmpty={85}
                       disabled={!state.includeBollo}
-                      value={state.bolloPowerKw}
-                      onChange={(e) => {
-                        const kw = Math.max(0, Number(e.target.value) || 0);
+                      value={Math.round(state.bolloPowerKw)}
+                      onChange={(kw) => {
                         setState((prev) => ({
                           ...prev,
                           bolloPowerKw: kw,
@@ -1705,16 +1698,15 @@ export function FuelCarSimulatorPage({
                     Equivalente Cavalli (CV)
                   </label>
                   <div className="relative">
-                    <input
-                      type="number"
+                    <NumericInput
                       min={15}
                       max={700}
                       step={1}
+                      fallbackOnEmpty={116}
                       disabled={!state.includeBollo}
                       value={Math.round(state.bolloPowerKw * 1.35962)}
-                      onChange={(e) => {
-                        const cv = Math.max(0, Number(e.target.value) || 0);
-                        const kw = Math.round(cv / 1.35962);
+                      onChange={(cv) => {
+                        const kw = Number((cv / 1.35962).toFixed(2));
                         setState((prev) => ({
                           ...prev,
                           bolloPowerKw: kw,
@@ -1759,16 +1751,15 @@ export function FuelCarSimulatorPage({
                   <label className="block text-[11px] font-medium text-slate-600 mb-1">
                     Assicurazione RC (€/anno)
                   </label>
-                  <input
-                    type="number"
+                  <NumericInput
                     min={0}
                     step={20}
                     disabled={!state.includeInsuranceAndRevision}
                     value={state.insuranceAnnualEur}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setState((prev) => ({
                         ...prev,
-                        insuranceAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                        insuranceAnnualEur: Math.max(0, val),
                       }))
                     }
                     className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
@@ -1778,16 +1769,15 @@ export function FuelCarSimulatorPage({
                   <label className="block text-[11px] font-medium text-slate-600 mb-1">
                     Revisione (€ ogni 2 anni)
                   </label>
-                  <input
-                    type="number"
+                  <NumericInput
                     min={0}
                     step={5}
                     disabled={!state.includeInsuranceAndRevision}
                     value={state.revisionBiennialEur}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       setState((prev) => ({
                         ...prev,
-                        revisionBiennialEur: Math.max(0, Number(e.target.value) || 0),
+                        revisionBiennialEur: Math.max(0, val),
                       }))
                     }
                     className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
@@ -1927,25 +1917,47 @@ export function FuelCarSimulatorPage({
                 <option value="gpl">GPL Auto ({formatEurPerLiter(officialPrices.gpl)})</option>
                 <option value="petrol_servito">Benzina Servito ({formatEurPerLiter(officialPrices.petrolServito)})</option>
                 <option value="diesel_servito">Gasolio Servito ({formatEurPerLiter(officialPrices.dieselServito)})</option>
+                <option value="custom">Prezzo personalizzato (€/L)</option>
               </select>
+              {state.secondCar.fuelType === 'custom' && (
+                <div className="mt-1.5 relative">
+                  <NumericInput
+                    min={0.3}
+                    max={5}
+                    step={0.01}
+                    fallbackOnEmpty={1.75}
+                    value={state.secondCar.customFuelPriceEurL}
+                    onChange={(val) =>
+                      setState((prev) => ({
+                        ...prev,
+                        secondCar: { ...prev.secondCar, customFuelPriceEurL: val },
+                      }))
+                    }
+                    className="w-full px-2.5 py-1 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  />
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-mono">
+                    €/L
+                  </span>
+                </div>
+              )}
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-slate-800 mb-1">
                 Consumo 2ª Auto (km/L)
               </label>
-              <input
-                type="number"
+              <NumericInput
                 min={2}
                 max={50}
                 step={0.5}
+                fallbackOnEmpty={15}
                 value={state.secondCar.kmPerLiter}
-                onChange={(e) =>
+                onChange={(val) =>
                   setState((prev) => ({
                     ...prev,
                     secondCar: {
                       ...prev.secondCar,
-                      kmPerLiter: Math.max(1, Number(e.target.value) || 1),
+                      kmPerLiter: Math.max(1, val),
                     },
                   }))
                 }
@@ -1958,34 +1970,33 @@ export function FuelCarSimulatorPage({
                 Tagliando (€ / ogni km)
               </label>
               <div className="grid grid-cols-2 gap-1.5">
-                <input
-                  type="number"
+                <NumericInput
                   min={0}
                   step={10}
                   value={state.secondCar.tagliandoCost}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setState((prev) => ({
                       ...prev,
                       secondCar: {
                         ...prev.secondCar,
-                        tagliandoCost: Math.max(0, Number(e.target.value) || 0),
+                        tagliandoCost: Math.max(0, val),
                       },
                     }))
                   }
                   className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
                   title="Costo tagliando 2ª auto (€)"
                 />
-                <input
-                  type="number"
+                <NumericInput
                   min={1000}
                   step={5000}
+                  fallbackOnEmpty={15000}
                   value={state.secondCar.tagliandoKm}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setState((prev) => ({
                       ...prev,
                       secondCar: {
                         ...prev.secondCar,
-                        tagliandoKm: Math.max(1000, Number(e.target.value) || 15000),
+                        tagliandoKm: Math.max(1000, val),
                       },
                     }))
                   }
@@ -2000,34 +2011,33 @@ export function FuelCarSimulatorPage({
                 Gomme (€ / ogni km)
               </label>
               <div className="grid grid-cols-2 gap-1.5">
-                <input
-                  type="number"
+                <NumericInput
                   min={0}
                   step={10}
                   value={state.secondCar.tiresCost}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setState((prev) => ({
                       ...prev,
                       secondCar: {
                         ...prev.secondCar,
-                        tiresCost: Math.max(0, Number(e.target.value) || 0),
+                        tiresCost: Math.max(0, val),
                       },
                     }))
                   }
                   className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
                   title="Costo gomme 2ª auto (€)"
                 />
-                <input
-                  type="number"
+                <NumericInput
                   min={5000}
                   step={5000}
+                  fallbackOnEmpty={45000}
                   value={state.secondCar.tiresKm}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setState((prev) => ({
                       ...prev,
                       secondCar: {
                         ...prev.secondCar,
-                        tiresKm: Math.max(5000, Number(e.target.value) || 45000),
+                        tiresKm: Math.max(5000, val),
                       },
                     }))
                   }
@@ -2041,17 +2051,16 @@ export function FuelCarSimulatorPage({
               <label className="block text-xs font-semibold text-slate-800 mb-1">
                 Bollo 2ª Auto (€/anno)
               </label>
-              <input
-                type="number"
+              <NumericInput
                 min={0}
                 step={10}
                 value={state.secondCar.bolloAnnualEur}
-                onChange={(e) =>
+                onChange={(val) =>
                   setState((prev) => ({
                     ...prev,
                     secondCar: {
                       ...prev.secondCar,
-                      bolloAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                      bolloAnnualEur: Math.max(0, val),
                     },
                   }))
                 }

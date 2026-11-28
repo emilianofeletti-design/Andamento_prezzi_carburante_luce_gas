@@ -33,6 +33,7 @@ import {
   formatMonthLabel,
 } from '../utils/formatters.ts';
 import { EditorialImage } from './EditorialImage.tsx';
+import { NumericInput } from './NumericInput.tsx';
 
 export type PricingType = 'indexed' | 'fixed';
 
@@ -822,14 +823,14 @@ export function EnergySimulatorPage({
               Consumo Annuo Luce (kWh/anno)
             </label>
             <div className="relative">
-              <input
+              <NumericInput
                 id="sim-annual-kwh"
-                type="number"
                 min={0}
                 max={50000}
                 step={50}
+                fallbackOnEmpty={2700}
                 value={annualKwh}
-                onChange={(e) => setAnnualKwh(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(val) => setAnnualKwh(Math.max(0, val))}
                 className="w-full px-3.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">
@@ -850,14 +851,14 @@ export function EnergySimulatorPage({
               Consumo Annuo Gas (Smc / mc)
             </label>
             <div className="relative">
-              <input
+              <NumericInput
                 id="sim-annual-smc"
-                type="number"
                 min={0}
                 max={30000}
                 step={25}
+                fallbackOnEmpty={1200}
                 value={annualSmc}
-                onChange={(e) => setAnnualSmc(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(val) => setAnnualSmc(Math.max(0, val))}
                 className="w-full px-3.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono">
@@ -1077,17 +1078,12 @@ export function EnergySimulatorPage({
                           Spread / Margine su PUN ({formatEurPerKwh(officialElecKwh, 4)})
                         </label>
                         <div className="relative">
-                          <input
-                            type="number"
+                          <NumericInput
                             step={0.001}
                             min={0}
                             value={offer.elecSpreadKwh}
-                            onChange={(e) =>
-                              handleUpdateOffer(
-                                offer.id,
-                                'elecSpreadKwh',
-                                Number(e.target.value) || 0
-                              )
+                            onChange={(val) =>
+                              handleUpdateOffer(offer.id, 'elecSpreadKwh', val)
                             }
                             className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                           />
@@ -1102,17 +1098,12 @@ export function EnergySimulatorPage({
                           Prezzo Componente Energia Fisso
                         </label>
                         <div className="relative">
-                          <input
-                            type="number"
+                          <NumericInput
                             step={0.005}
                             min={0}
                             value={offer.elecFixedPriceKwh}
-                            onChange={(e) =>
-                              handleUpdateOffer(
-                                offer.id,
-                                'elecFixedPriceKwh',
-                                Number(e.target.value) || 0
-                              )
+                            onChange={(val) =>
+                              handleUpdateOffer(offer.id, 'elecFixedPriceKwh', val)
                             }
                             className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                           />
@@ -1128,17 +1119,12 @@ export function EnergySimulatorPage({
                         Quota Fissa Commercializzazione Luce
                       </label>
                       <div className="relative">
-                        <input
-                          type="number"
+                        <NumericInput
                           step={6}
                           min={0}
                           value={offer.elecFixedFeeYear}
-                          onChange={(e) =>
-                            handleUpdateOffer(
-                              offer.id,
-                              'elecFixedFeeYear',
-                              Number(e.target.value) || 0
-                            )
+                          onChange={(val) =>
+                            handleUpdateOffer(offer.id, 'elecFixedFeeYear', val)
                           }
                           className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                         />
@@ -1153,17 +1139,12 @@ export function EnergySimulatorPage({
                         Trasporto, Contatore e Oneri Sistema Luce
                       </label>
                       <div className="relative">
-                        <input
-                          type="number"
+                        <NumericInput
                           step={5}
                           min={0}
                           value={offer.elecTransportSystemYear}
-                          onChange={(e) =>
-                            handleUpdateOffer(
-                              offer.id,
-                              'elecTransportSystemYear',
-                              Number(e.target.value) || 0
-                            )
+                          onChange={(val) =>
+                            handleUpdateOffer(offer.id, 'elecTransportSystemYear', val)
                           }
                           className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                         />
@@ -1192,17 +1173,12 @@ export function EnergySimulatorPage({
                           Spread su ARERA CMEM,m ({formatEurPerSmc(officialGasSmc, 4)})
                         </label>
                         <div className="relative">
-                          <input
-                            type="number"
+                          <NumericInput
                             step={0.01}
                             min={0}
                             value={offer.gasSpreadSmc}
-                            onChange={(e) =>
-                              handleUpdateOffer(
-                                offer.id,
-                                'gasSpreadSmc',
-                                Number(e.target.value) || 0
-                              )
+                            onChange={(val) =>
+                              handleUpdateOffer(offer.id, 'gasSpreadSmc', val)
                             }
                             className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                           />
@@ -1217,17 +1193,12 @@ export function EnergySimulatorPage({
                           Prezzo Materia Prima Gas Fisso
                         </label>
                         <div className="relative">
-                          <input
-                            type="number"
+                          <NumericInput
                             step={0.01}
                             min={0}
                             value={offer.gasFixedPriceSmc}
-                            onChange={(e) =>
-                              handleUpdateOffer(
-                                offer.id,
-                                'gasFixedPriceSmc',
-                                Number(e.target.value) || 0
-                              )
+                            onChange={(val) =>
+                              handleUpdateOffer(offer.id, 'gasFixedPriceSmc', val)
                             }
                             className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                           />
@@ -1243,17 +1214,12 @@ export function EnergySimulatorPage({
                         Quota Fissa Commercializzazione Gas
                       </label>
                       <div className="relative">
-                        <input
-                          type="number"
+                        <NumericInput
                           step={6}
                           min={0}
                           value={offer.gasFixedFeeYear}
-                          onChange={(e) =>
-                            handleUpdateOffer(
-                              offer.id,
-                              'gasFixedFeeYear',
-                              Number(e.target.value) || 0
-                            )
+                          onChange={(val) =>
+                            handleUpdateOffer(offer.id, 'gasFixedFeeYear', val)
                           }
                           className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                         />
@@ -1268,17 +1234,12 @@ export function EnergySimulatorPage({
                         Trasporto, Distribuzione e Oneri Gas
                       </label>
                       <div className="relative">
-                        <input
-                          type="number"
+                        <NumericInput
                           step={5}
                           min={0}
                           value={offer.gasTransportSystemYear}
-                          onChange={(e) =>
-                            handleUpdateOffer(
-                              offer.id,
-                              'gasTransportSystemYear',
-                              Number(e.target.value) || 0
-                            )
+                          onChange={(val) =>
+                            handleUpdateOffer(offer.id, 'gasTransportSystemYear', val)
                           }
                           className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                         />
@@ -1296,17 +1257,12 @@ export function EnergySimulatorPage({
                     Sconto / Bonus annuo in bolletta (opzionale):
                   </label>
                   <div className="relative w-36">
-                    <input
-                      type="number"
+                    <NumericInput
                       step={5}
                       min={0}
                       value={offer.annualDiscountEur}
-                      onChange={(e) =>
-                        handleUpdateOffer(
-                          offer.id,
-                          'annualDiscountEur',
-                          Number(e.target.value) || 0
-                        )
+                      onChange={(val) =>
+                        handleUpdateOffer(offer.id, 'annualDiscountEur', val)
                       }
                       className="w-full px-3 py-1 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                     />

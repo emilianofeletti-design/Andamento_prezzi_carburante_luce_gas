@@ -46147,6 +46147,56 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 		]
 	});
 }
+// src/components/NumericInput.tsx
+function NumericInput({ id, value, onChange, min = 0, max, step = "any", disabled = false, className = "", ariaLabel, title, placeholder, fallbackOnEmpty }) {
+	const [focused, setFocused] = (0, import_react.useState)(false);
+	const [text, setText] = (0, import_react.useState)(() => String(value));
+	(0, import_react.useEffect)(() => {
+		if (!focused) setText(Number.isFinite(value) ? String(value) : "0");
+	}, [value, focused]);
+	const handleChange = (e) => {
+		const raw = e.target.value;
+		setText(raw);
+		const normalized = raw.replace(",", ".").trim();
+		if (normalized === "" || normalized === "-" || normalized === ".") {
+			if (min <= 0) onChange(0);
+			return;
+		}
+		const parsed = Number(normalized);
+		if (!Number.isFinite(parsed)) return;
+		if (parsed >= min && (max === void 0 || parsed <= max)) onChange(parsed);
+	};
+	const handleBlur = () => {
+		setFocused(false);
+		const normalized = text.replace(",", ".").trim();
+		let parsed = Number(normalized);
+		if (normalized === "" || !Number.isFinite(parsed)) parsed = fallbackOnEmpty !== void 0 ? fallbackOnEmpty : min;
+		if (parsed < min) parsed = min;
+		if (max !== void 0 && parsed > max) parsed = max;
+		onChange(parsed);
+		setText(String(parsed));
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		id,
+		type: "number",
+		inputMode: "decimal",
+		min,
+		max,
+		step,
+		disabled,
+		"aria-label": ariaLabel,
+		title,
+		placeholder,
+		value: focused ? text : Number.isFinite(value) ? String(value) : "",
+		onFocus: () => {
+			setFocused(true);
+			setText(Number.isFinite(value) ? String(value) : "");
+		},
+		onChange: handleChange,
+		onBlur: handleBlur,
+		className
+	});
+}
 // src/components/EnergySimulatorPage.tsx
 var STORAGE_KEY_SIMULATOR = "osservatorio_energy_simulator_v1";
 var HOUSEHOLD_PRESETS = [
@@ -46776,14 +46826,14 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									id: "sim-annual-kwh",
-									type: "number",
 									min: 0,
 									max: 5e4,
 									step: 50,
+									fallbackOnEmpty: 2700,
 									value: annualKwh,
-									onChange: (e) => setAnnualKwh(Math.max(0, Number(e.target.value) || 0)),
+									onChange: (val) => setAnnualKwh(Math.max(0, val)),
 									className: "w-full px-3.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono",
@@ -46810,14 +46860,14 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									id: "sim-annual-smc",
-									type: "number",
 									min: 0,
 									max: 3e4,
 									step: 25,
+									fallbackOnEmpty: 1200,
 									value: annualSmc,
-									onChange: (e) => setAnnualSmc(Math.max(0, Number(e.target.value) || 0)),
+									onChange: (val) => setAnnualSmc(Math.max(0, val)),
 									className: "w-full px-3.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-mono",
@@ -47034,12 +47084,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: .001,
 													min: 0,
 													value: offer.elecSpreadKwh,
-													onChange: (e) => handleUpdateOffer(offer.id, "elecSpreadKwh", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "elecSpreadKwh", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47050,12 +47099,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												children: "Prezzo Componente Energia Fisso"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: .005,
 													min: 0,
 													value: offer.elecFixedPriceKwh,
-													onChange: (e) => handleUpdateOffer(offer.id, "elecFixedPriceKwh", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "elecFixedPriceKwh", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47067,12 +47115,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												children: "Quota Fissa Commercializzazione Luce"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: 6,
 													min: 0,
 													value: offer.elecFixedFeeYear,
-													onChange: (e) => handleUpdateOffer(offer.id, "elecFixedFeeYear", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "elecFixedFeeYear", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47084,12 +47131,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												children: "Trasporto, Contatore e Oneri Sistema Luce"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: 5,
 													min: 0,
 													value: offer.elecTransportSystemYear,
-													onChange: (e) => handleUpdateOffer(offer.id, "elecTransportSystemYear", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "elecTransportSystemYear", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47122,12 +47168,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												]
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: .01,
 													min: 0,
 													value: offer.gasSpreadSmc,
-													onChange: (e) => handleUpdateOffer(offer.id, "gasSpreadSmc", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "gasSpreadSmc", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47138,12 +47183,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												children: "Prezzo Materia Prima Gas Fisso"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: .01,
 													min: 0,
 													value: offer.gasFixedPriceSmc,
-													onChange: (e) => handleUpdateOffer(offer.id, "gasFixedPriceSmc", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "gasFixedPriceSmc", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47155,12 +47199,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												children: "Quota Fissa Commercializzazione Gas"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: 6,
 													min: 0,
 													value: offer.gasFixedFeeYear,
-													onChange: (e) => handleUpdateOffer(offer.id, "gasFixedFeeYear", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "gasFixedFeeYear", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47172,12 +47215,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 												children: "Trasporto, Distribuzione e Oneri Gas"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													step: 5,
 													min: 0,
 													value: offer.gasTransportSystemYear,
-													onChange: (e) => handleUpdateOffer(offer.id, "gasTransportSystemYear", Number(e.target.value) || 0),
+													onChange: (val) => handleUpdateOffer(offer.id, "gasTransportSystemYear", val),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -47194,12 +47236,11 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 										children: "Sconto / Bonus annuo in bolletta (opzionale):"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "relative w-36",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "number",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 											step: 5,
 											min: 0,
 											value: offer.annualDiscountEur,
-											onChange: (e) => handleUpdateOffer(offer.id, "annualDiscountEur", Number(e.target.value) || 0),
+											onChange: (val) => handleUpdateOffer(offer.id, "annualDiscountEur", val),
 											className: "w-full px-3 py-1 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -48725,16 +48766,16 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "relative",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									id: "car-annual-km",
-									type: "number",
 									min: 500,
 									max: 15e4,
 									step: 500,
+									fallbackOnEmpty: 15e3,
 									value: state.annualKm,
-									onChange: (e) => setState((prev) => ({
+									onChange: (val) => setState((prev) => ({
 										...prev,
-										annualKm: Math.max(0, Number(e.target.value) || 0)
+										annualKm: Math.max(0, val)
 									})),
 									className: "w-full px-3.5 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -48765,18 +48806,17 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								className: "grid grid-cols-2 gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "relative",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 										id: "car-km-liter",
-										type: "number",
 										min: 2,
 										max: 50,
 										step: .5,
+										fallbackOnEmpty: 16.5,
 										value: state.kmPerLiter,
-										onChange: (e) => {
-											const val = Math.max(1, Number(e.target.value) || 1);
+										onChange: (val) => {
 											setState((prev) => ({
 												...prev,
-												kmPerLiter: val
+												kmPerLiter: Math.max(1, val)
 											}));
 										},
 										className: "w-full pl-2.5 pr-11 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
@@ -48786,18 +48826,18 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "relative",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										"aria-label": "Consumo in litri per 100 km",
-										type: "number",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
+										ariaLabel: "Consumo in litri per 100 km",
 										min: 2,
 										max: 40,
 										step: .2,
+										fallbackOnEmpty: 6.1,
 										value: litersPer100Input,
-										onChange: (e) => {
-											const l100 = Math.max(1, Number(e.target.value) || 1);
+										onChange: (l100) => {
+											const safeL100 = Math.max(1, l100);
 											setState((prev) => ({
 												...prev,
-												kmPerLiter: Number((100 / l100).toFixed(2))
+												kmPerLiter: Number((100 / safeL100).toFixed(2))
 											}));
 										},
 										className: "w-full pl-2.5 pr-12 py-2 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
@@ -48881,15 +48921,15 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							}),
 							state.fuelType === "custom" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mt-2 relative",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									step: .01,
 									min: .3,
 									max: 5,
+									fallbackOnEmpty: 1.75,
 									value: state.customFuelPriceEurL,
-									onChange: (e) => setState((prev) => ({
+									onChange: (val) => setState((prev) => ({
 										...prev,
-										customFuelPriceEurL: Number(e.target.value) || 1.75
+										customFuelPriceEurL: val
 									})),
 									className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -49030,13 +49070,12 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 											children: "Costo intervento (€)"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "number",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 												min: 0,
 												step: 10,
 												disabled: !state.includeMaintenance || !item.enabled,
 												value: item.costEur,
-												onChange: (e) => handleUpdateMaintenanceItem(item.id, "costEur", Math.max(0, Number(e.target.value) || 0)),
+												onChange: (val) => handleUpdateMaintenanceItem(item.id, "costEur", Math.max(0, val)),
 												className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -49047,13 +49086,13 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 											children: "Frequenza (ogni km)"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "relative",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												type: "number",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 												min: 1e3,
 												step: 5e3,
+												fallbackOnEmpty: 15e3,
 												disabled: !state.includeMaintenance || !item.enabled,
 												value: item.intervalKm,
-												onChange: (e) => handleUpdateMaintenanceItem(item.id, "intervalKm", Math.max(1e3, Number(e.target.value) || 1e3)),
+												onChange: (val) => handleUpdateMaintenanceItem(item.id, "intervalKm", Math.max(1e3, val)),
 												className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 												className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
@@ -49166,15 +49205,14 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 												children: "Importo Bollo Annuo (€/anno)"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													min: 0,
 													step: 5,
 													disabled: !state.includeBollo,
 													value: state.bolloAnnualEur,
-													onChange: (e) => setState((prev) => ({
+													onChange: (val) => setState((prev) => ({
 														...prev,
-														bolloAnnualEur: Math.max(0, Number(e.target.value) || 0)
+														bolloAnnualEur: Math.max(0, val)
 													})),
 													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -49187,15 +49225,14 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 												children: "Oppure calcola da Potenza (kW)"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													min: 10,
 													max: 500,
 													step: 1,
+													fallbackOnEmpty: 85,
 													disabled: !state.includeBollo,
-													value: state.bolloPowerKw,
-													onChange: (e) => {
-														const kw = Math.max(0, Number(e.target.value) || 0);
+													value: Math.round(state.bolloPowerKw),
+													onChange: (kw) => {
 														setState((prev) => ({
 															...prev,
 															bolloPowerKw: kw,
@@ -49213,16 +49250,15 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 												children: "Equivalente Cavalli (CV)"
 											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "relative",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-													type: "number",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 													min: 15,
 													max: 700,
 													step: 1,
+													fallbackOnEmpty: 116,
 													disabled: !state.includeBollo,
 													value: Math.round(state.bolloPowerKw * 1.35962),
-													onChange: (e) => {
-														const cv = Math.max(0, Number(e.target.value) || 0);
-														const kw = Math.round(cv / 1.35962);
+													onChange: (cv) => {
+														const kw = Number((cv / 1.35962).toFixed(2));
 														setState((prev) => ({
 															...prev,
 															bolloPowerKw: kw,
@@ -49278,29 +49314,27 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 											className: "block text-[11px] font-medium text-slate-600 mb-1",
 											children: "Assicurazione RC (€/anno)"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "number",
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 											min: 0,
 											step: 20,
 											disabled: !state.includeInsuranceAndRevision,
 											value: state.insuranceAnnualEur,
-											onChange: (e) => setState((prev) => ({
+											onChange: (val) => setState((prev) => ({
 												...prev,
-												insuranceAnnualEur: Math.max(0, Number(e.target.value) || 0)
+												insuranceAnnualEur: Math.max(0, val)
 											})),
 											className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
 										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 											className: "block text-[11px] font-medium text-slate-600 mb-1",
 											children: "Revisione (€ ogni 2 anni)"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "number",
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 											min: 0,
 											step: 5,
 											disabled: !state.includeInsuranceAndRevision,
 											value: state.revisionBiennialEur,
-											onChange: (e) => setState((prev) => ({
+											onChange: (val) => setState((prev) => ({
 												...prev,
-												revisionBiennialEur: Math.max(0, Number(e.target.value) || 0)
+												revisionBiennialEur: Math.max(0, val)
 											})),
 											className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
 										})] })]
@@ -49421,76 +49455,104 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								})),
 								className: "w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
 							})] }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-								className: "block text-xs font-semibold text-slate-800 mb-1",
-								children: "Carburante 2ª Auto"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								value: state.secondCar.fuelType,
-								onChange: (e) => setState((prev) => ({
-									...prev,
-									secondCar: {
-										...prev.secondCar,
-										fuelType: e.target.value
-									}
-								})),
-								className: "w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-										value: "petrol_self",
-										children: [
-											"Benzina Self (",
-											formatEurPerLiter(officialPrices.petrolSelf),
-											")"
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-										value: "diesel_self",
-										children: [
-											"Gasolio Self (",
-											formatEurPerLiter(officialPrices.dieselSelf),
-											")"
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-										value: "gpl",
-										children: [
-											"GPL Auto (",
-											formatEurPerLiter(officialPrices.gpl),
-											")"
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-										value: "petrol_servito",
-										children: [
-											"Benzina Servito (",
-											formatEurPerLiter(officialPrices.petrolServito),
-											")"
-										]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-										value: "diesel_servito",
-										children: [
-											"Gasolio Servito (",
-											formatEurPerLiter(officialPrices.dieselServito),
-											")"
-										]
-									})
-								]
-							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "block text-xs font-semibold text-slate-800 mb-1",
+									children: "Carburante 2ª Auto"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									value: state.secondCar.fuelType,
+									onChange: (e) => setState((prev) => ({
+										...prev,
+										secondCar: {
+											...prev.secondCar,
+											fuelType: e.target.value
+										}
+									})),
+									className: "w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: "petrol_self",
+											children: [
+												"Benzina Self (",
+												formatEurPerLiter(officialPrices.petrolSelf),
+												")"
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: "diesel_self",
+											children: [
+												"Gasolio Self (",
+												formatEurPerLiter(officialPrices.dieselSelf),
+												")"
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: "gpl",
+											children: [
+												"GPL Auto (",
+												formatEurPerLiter(officialPrices.gpl),
+												")"
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: "petrol_servito",
+											children: [
+												"Benzina Servito (",
+												formatEurPerLiter(officialPrices.petrolServito),
+												")"
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+											value: "diesel_servito",
+											children: [
+												"Gasolio Servito (",
+												formatEurPerLiter(officialPrices.dieselServito),
+												")"
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "custom",
+											children: "Prezzo personalizzato (€/L)"
+										})
+									]
+								}),
+								state.secondCar.fuelType === "custom" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "mt-1.5 relative",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
+										min: .3,
+										max: 5,
+										step: .01,
+										fallbackOnEmpty: 1.75,
+										value: state.secondCar.customFuelPriceEurL,
+										onChange: (val) => setState((prev) => ({
+											...prev,
+											secondCar: {
+												...prev.secondCar,
+												customFuelPriceEurL: val
+											}
+										})),
+										className: "w-full px-2.5 py-1 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-mono",
+										children: "€/L"
+									})]
+								})
+							] }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								className: "block text-xs font-semibold text-slate-800 mb-1",
 								children: "Consumo 2ª Auto (km/L)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 								min: 2,
 								max: 50,
 								step: .5,
+								fallbackOnEmpty: 15,
 								value: state.secondCar.kmPerLiter,
-								onChange: (e) => setState((prev) => ({
+								onChange: (val) => setState((prev) => ({
 									...prev,
 									secondCar: {
 										...prev.secondCar,
-										kmPerLiter: Math.max(1, Number(e.target.value) || 1)
+										kmPerLiter: Math.max(1, val)
 									}
 								})),
 								className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
@@ -49500,30 +49562,29 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								children: "Tagliando (€ / ogni km)"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "grid grid-cols-2 gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									min: 0,
 									step: 10,
 									value: state.secondCar.tagliandoCost,
-									onChange: (e) => setState((prev) => ({
+									onChange: (val) => setState((prev) => ({
 										...prev,
 										secondCar: {
 											...prev.secondCar,
-											tagliandoCost: Math.max(0, Number(e.target.value) || 0)
+											tagliandoCost: Math.max(0, val)
 										}
 									})),
 									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
 									title: "Costo tagliando 2ª auto (€)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									min: 1e3,
 									step: 5e3,
+									fallbackOnEmpty: 15e3,
 									value: state.secondCar.tagliandoKm,
-									onChange: (e) => setState((prev) => ({
+									onChange: (val) => setState((prev) => ({
 										...prev,
 										secondCar: {
 											...prev.secondCar,
-											tagliandoKm: Math.max(1e3, Number(e.target.value) || 15e3)
+											tagliandoKm: Math.max(1e3, val)
 										}
 									})),
 									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
@@ -49535,30 +49596,29 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								children: "Gomme (€ / ogni km)"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "grid grid-cols-2 gap-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									min: 0,
 									step: 10,
 									value: state.secondCar.tiresCost,
-									onChange: (e) => setState((prev) => ({
+									onChange: (val) => setState((prev) => ({
 										...prev,
 										secondCar: {
 											...prev.secondCar,
-											tiresCost: Math.max(0, Number(e.target.value) || 0)
+											tiresCost: Math.max(0, val)
 										}
 									})),
 									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
 									title: "Costo gomme 2ª auto (€)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 									min: 5e3,
 									step: 5e3,
+									fallbackOnEmpty: 45e3,
 									value: state.secondCar.tiresKm,
-									onChange: (e) => setState((prev) => ({
+									onChange: (val) => setState((prev) => ({
 										...prev,
 										secondCar: {
 											...prev.secondCar,
-											tiresKm: Math.max(5e3, Number(e.target.value) || 45e3)
+											tiresKm: Math.max(5e3, val)
 										}
 									})),
 									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
@@ -49568,16 +49628,15 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								className: "block text-xs font-semibold text-slate-800 mb-1",
 								children: "Bollo 2ª Auto (€/anno)"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumericInput, {
 								min: 0,
 								step: 10,
 								value: state.secondCar.bolloAnnualEur,
-								onChange: (e) => setState((prev) => ({
+								onChange: (val) => setState((prev) => ({
 									...prev,
 									secondCar: {
 										...prev.secondCar,
-										bolloAnnualEur: Math.max(0, Number(e.target.value) || 0)
+										bolloAnnualEur: Math.max(0, val)
 									}
 								})),
 								className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
