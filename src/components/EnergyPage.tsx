@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Calculator,
   Flame,
   Globe,
   Minus,
@@ -44,7 +45,7 @@ function EnergyDelta({ value, label }: { value: number | null | undefined; label
   const Icon = isUp ? TrendingUp : isDown ? TrendingDown : Minus;
 
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-medium font-mono tabular-nums ${color}`}>
+    <span className={`inline-flex items-center gap-1 text-xs font-semibold font-mono tabular-nums ${color}`}>
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </span>
@@ -64,9 +65,9 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
         id="energia-panoramica"
         className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
       >
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 bg-gradient-to-br from-amber-50/45 via-white to-sky-50/35 border border-slate-200 border-l-4 border-l-amber-500 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs">
           <div>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-amber-800">
               <span>Energy-Charts / ENTSO-E (CC BY 4.0)</span>
               <span aria-hidden="true">·</span>
               <span>ARERA CMEM,m</span>
@@ -75,7 +76,7 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               {data && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums text-slate-500">
                     Ultimo check {formatItTime(data.fetchedAt)}
                   </span>
                 </>
@@ -96,8 +97,9 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               <button
                 type="button"
                 onClick={onOpenSimulator}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-lg hover:from-violet-700 hover:to-indigo-700 shadow-xs shadow-violet-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
+                <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
                 Simula la tua bolletta annua
               </button>
             )}
@@ -105,9 +107,9 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <RefreshCw className={`w-3.5 h-3.5 text-amber-700 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               Aggiorna dati luce e gas
             </button>
           </div>
@@ -143,18 +145,18 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
         </div>
       )}
 
-      {/* 4-Column KPI Strip */}
+      {/* 4-Column Color-Coded KPI Strip */}
       <section aria-label="Indicatori principali luce e gas" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* KPI 1: Luce Settimanale */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
+        {/* KPI 1: Luce Settimanale (Sky/Blue Accent) */}
+        <div className="bg-gradient-to-b from-sky-50/55 via-white to-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/25 inline-flex items-center justify-center shrink-0">
                 <Zap className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Luce Ingrosso (Sett.)</h2>
-                <span className="text-[11px] text-slate-500">IT-North</span>
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">Luce Ingrosso (Sett.)</h2>
+                <span className="text-[11px] font-medium text-sky-700">Borsa Elettrica IT-North</span>
               </div>
             </div>
             {loading && !latestWeek ? (
@@ -178,29 +180,29 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               )}
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-4 pt-3 border-t border-sky-100 flex items-center justify-between text-xs text-slate-600 gap-2">
             <span className="truncate">
               Oggi:{' '}
-              <strong className="font-mono tabular-nums text-slate-800">
+              <strong className="font-mono tabular-nums text-sky-900">
                 {formatEurPerMwh(data?.electricity.latestDay?.eurPerMwh)}
               </strong>
             </span>
-            <span className="shrink-0 font-mono tabular-nums">
+            <span className="shrink-0 font-mono tabular-nums text-slate-500">
               {latestWeek ? formatItDate(latestWeek.weekStart) : '—'}
             </span>
           </div>
         </div>
 
-        {/* KPI 2: Gas ARERA CMEM,m */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
+        {/* KPI 2: Gas ARERA CMEM,m (Amber/Orange Accent) */}
+        <div className="bg-gradient-to-b from-amber-50/55 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0">
                 <Flame className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Gas ARERA CMEM,m</h2>
-                <span className="text-[11px] text-slate-500">PSV Italia</span>
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">Gas ARERA CMEM,m</h2>
+                <span className="text-[11px] font-medium text-amber-700">Indice PSV Italia</span>
               </div>
             </div>
             {loading && !latestArera ? (
@@ -224,24 +226,24 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               )}
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2">
-            <span className="truncate">Tutela Vulnerabilità</span>
-            <span className="shrink-0 font-mono tabular-nums">
+          <div className="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-slate-600 gap-2">
+            <span className="truncate font-medium text-amber-900">Tutela Vulnerabilità</span>
+            <span className="shrink-0 font-mono tabular-nums text-slate-500">
               {latestArera ? formatMonthLabel(latestArera.month) : '—'}
             </span>
           </div>
         </div>
 
-        {/* KPI 3: Gas Europeo TTF */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
+        {/* KPI 3: Gas Europeo TTF (Violet/Indigo Accent) */}
+        <div className="bg-gradient-to-b from-violet-50/55 via-white to-white border border-slate-200 border-t-4 border-t-violet-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0">
                 <Globe className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Gas Europeo TTF</h2>
-                <span className="text-[11px] text-slate-500">U.S. EIA / FRED</span>
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">Gas Europeo TTF</h2>
+                <span className="text-[11px] font-medium text-violet-700">Benchmark U.S. EIA / FRED</span>
               </div>
             </div>
             {loading && !latestTtf ? (
@@ -265,29 +267,29 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               )}
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-4 pt-3 border-t border-violet-100 flex items-center justify-between text-xs text-slate-600 gap-2">
             <span className="truncate">
               Equiv. grezzo:{' '}
-              <strong className="font-mono tabular-nums text-slate-800">
+              <strong className="font-mono tabular-nums text-violet-900">
                 {formatEurPerSmc(latestTtf?.ttfEurPerSmc)}
               </strong>
             </span>
-            <span className="shrink-0 font-mono tabular-nums">
+            <span className="shrink-0 font-mono tabular-nums text-slate-500">
               {latestTtf ? formatMonthLabel(latestTtf.month) : '—'}
             </span>
           </div>
         </div>
 
-        {/* KPI 4: Bolletta Domestica Italia (Eurostat) */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
+        {/* KPI 4: Bolletta Domestica Italia (Emerald Accent) */}
+        <div className="bg-gradient-to-b from-emerald-50/55 via-white to-white border border-slate-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0">
                 <Receipt className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Bolletta Domestica IT</h2>
-                <span className="text-[11px] text-slate-500">Eurostat</span>
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">Bolletta Domestica IT</h2>
+                <span className="text-[11px] font-medium text-emerald-700">Media Famiglie Eurostat</span>
               </div>
             </div>
             {loading && !latestRetail ? (
@@ -301,12 +303,12 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator
               </div>
             )}
             <div className="mt-1.5 min-h-[20px] text-xs font-mono tabular-nums text-slate-700">
-              Gas: <strong>{formatEurPerKwh(latestRetail?.gasInclTaxKwh)}</strong> (~{formatEurPerSmc(latestRetail?.gasInclTaxSmc)})
+              Gas: <strong className="text-emerald-900">{formatEurPerKwh(latestRetail?.gasInclTaxKwh)}</strong> (~{formatEurPerSmc(latestRetail?.gasInclTaxSmc)})
             </div>
           </div>
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs text-slate-600 gap-2">
             <span className="truncate">Media consumatori finali</span>
-            <span className="shrink-0 font-mono tabular-nums">
+            <span className="shrink-0 font-mono tabular-nums text-slate-500">
               {latestRetail ? latestRetail.period : '—'}
             </span>
           </div>

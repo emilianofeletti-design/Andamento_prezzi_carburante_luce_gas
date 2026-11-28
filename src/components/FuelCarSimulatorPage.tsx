@@ -790,9 +790,9 @@ export function FuelCarSimulatorPage({
         id="simulatore-auto-panoramica"
         className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
       >
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 bg-gradient-to-br from-blue-50/50 via-white to-amber-50/30 border border-slate-200 border-l-4 border-l-blue-600 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs">
           <div>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-blue-800">
               <span>Prezzi MIMIT &amp; MASE auto-aggiornati</span>
               <span aria-hidden="true">·</span>
               <span>
@@ -801,7 +801,7 @@ export function FuelCarSimulatorPage({
               {mimit && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums text-slate-500">
                     Rilevazione {formatItDate(mimit.extractedDate)}
                   </span>
                 </>
@@ -829,10 +829,10 @@ export function FuelCarSimulatorPage({
                   },
                 }))
               }
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs ${
                 state.secondCar.enabled
-                  ? 'bg-blue-700 text-white hover:bg-blue-800'
-                  : 'bg-slate-900 text-white hover:bg-slate-800'
+                  ? 'bg-gradient-to-r from-indigo-600 to-blue-700 text-white hover:from-indigo-700 hover:to-blue-800 shadow-blue-600/20'
+                  : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-blue-600/20'
               }`}
             >
               {state.secondCar.enabled ? (
@@ -851,9 +851,9 @@ export function FuelCarSimulatorPage({
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-blue-900 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <RefreshCw className={`w-3.5 h-3.5 text-blue-700 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               Aggiorna prezzi carburante
             </button>
             <button
@@ -887,19 +887,19 @@ export function FuelCarSimulatorPage({
         aria-label="Indicatori principali spesa per 100 km, mensile e annua"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {/* KPI 1: SPESA 100 KM TOTALE (Carburante + Tagliandi/Gomme + Bollo) */}
-        <div className="bg-white border-2 border-slate-900 rounded-xl p-5 flex flex-col justify-between">
+        {/* KPI 1: SPESA 100 KM TOTALE (Blue/Indigo Featured Card) */}
+        <div className="bg-gradient-to-b from-blue-50/60 via-white to-white border border-blue-200 border-t-4 border-t-blue-600 rounded-xl p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm shadow-blue-500/25 inline-flex items-center justify-center shrink-0">
                   <Fuel className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 leading-tight">
                     Spesa 100 km · TOTALE
                   </h2>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] font-medium text-blue-700">
                     Carburante + Tagliandi/Gomme + Bollo
                   </span>
                 </div>
@@ -914,40 +914,40 @@ export function FuelCarSimulatorPage({
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
               Costo reale al km:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-blue-900">
                 {summary.totalPerKm.toLocaleString('it-IT', { minimumFractionDigits: 3 })} €/km
               </strong>
             </p>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-1 text-xs">
+          <div className="mt-3 pt-2.5 border-t border-blue-100 space-y-1 text-xs">
             <div className="flex items-center justify-between text-sky-900 font-semibold">
               <span>Solo Carburante ({summary.litersPer100Km.toLocaleString('it-IT')} L):</span>
               <span className="font-mono tabular-nums">{formatEur(summary.fuelPer100Km)}</span>
             </div>
-            <div className="flex items-center justify-between text-amber-800">
+            <div className="flex items-center justify-between text-amber-800 font-medium">
               <span>Tagliandi, Gomme e Freni:</span>
               <span className="font-mono tabular-nums">+{formatEur(summary.maintenancePer100Km)}</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
+            <div className="flex items-center justify-between text-violet-800">
               <span>Bollo{state.includeInsuranceAndRevision ? ' + RC/Rev.' : ''}:</span>
               <span className="font-mono tabular-nums">+{formatEur(summary.fixedPer100Km)}</span>
             </div>
           </div>
         </div>
 
-        {/* KPI 2: SPESA MENSILE TAGLIANDI, GOMME & BOLLO (Quanto mettere da parte al mese) */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* KPI 2: SPESA MENSILE TAGLIANDI, GOMME & BOLLO (Amber/Orange Card) */}
+        <div className="bg-gradient-to-b from-amber-50/60 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0">
                 <Wrench className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
-                  Spese Mensili Auto (Extra-Carb.)
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">
+                  Spese Mensili (Extra-Carb.)
                 </h2>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] font-medium text-amber-700">
                   Quota mensile tagliandi, gomme e bollo
                 </span>
               </div>
@@ -960,22 +960,22 @@ export function FuelCarSimulatorPage({
               <span className="text-xs text-slate-500">/ mese</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              Pari a <strong>{formatEur(summary.expensesAnnual)}/anno</strong> (
+              Pari a <strong className="text-amber-900">{formatEur(summary.expensesAnnual)}/anno</strong> (
               <strong>{formatEur(summary.expensesPer100Km)}</strong>/100km)
             </p>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
-            <div className="flex items-center justify-between text-amber-900 font-medium">
+          <div className="mt-3 pt-2.5 border-t border-amber-100 space-y-1 text-xs">
+            <div className="flex items-center justify-between text-amber-900 font-semibold">
               <span>Solo Tagliandi, Gomme e Freni:</span>
               <span className="font-mono tabular-nums">{formatEur(summary.maintenanceMonthly)}/mese</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
+            <div className="flex items-center justify-between text-violet-800">
               <span>Quota mensile Bollo Auto:</span>
               <span className="font-mono tabular-nums">{formatEur(summary.bolloMonthly)}/mese</span>
             </div>
             {state.includeInsuranceAndRevision && (
-              <div className="flex items-center justify-between text-slate-500">
+              <div className="flex items-center justify-between text-slate-600">
                 <span>Quota RC Auto + Revisione:</span>
                 <span className="font-mono tabular-nums">{formatEur(summary.otherFixedMonthly)}/mese</span>
               </div>
@@ -983,18 +983,18 @@ export function FuelCarSimulatorPage({
           </div>
         </div>
 
-        {/* KPI 3: SPESA MEDIA MENSILE TOTALE (Carburante + Tagliandi/Gomme + Bollo) */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* KPI 3: SPESA MEDIA MENSILE TOTALE (Emerald/Teal Card) */}
+        <div className="bg-gradient-to-b from-emerald-50/60 via-white to-white border border-slate-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0">
                 <Gauge className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">
                   Spesa Mensile · TOTALE
                 </h2>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] font-medium text-emerald-700">
                   Per {summary.monthlyKm.toLocaleString('it-IT')} km/mese ({summary.monthlyLiters.toLocaleString('it-IT')} L)
                 </span>
               </div>
@@ -1007,38 +1007,38 @@ export function FuelCarSimulatorPage({
               <span className="text-xs text-slate-500">/ mese</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              Circa <strong>{formatEur(summary.totalDaily)}/giorno</strong> tutto incluso
+              Circa <strong className="text-emerald-900">{formatEur(summary.totalDaily)}/giorno</strong> tutto incluso
             </p>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
+          <div className="mt-3 pt-2.5 border-t border-emerald-100 space-y-1 text-xs">
             <div className="flex items-center justify-between text-sky-900 font-semibold">
               <span>Carburante al mese:</span>
               <span className="font-mono tabular-nums">{formatEur(summary.fuelMonthly)}/mese</span>
             </div>
-            <div className="flex items-center justify-between text-amber-800">
+            <div className="flex items-center justify-between text-amber-800 font-medium">
               <span>Tagliandi e Gomme al mese:</span>
               <span className="font-mono tabular-nums">+{formatEur(summary.maintenanceMonthly)}/mese</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
+            <div className="flex items-center justify-between text-violet-800">
               <span>Bollo{state.includeInsuranceAndRevision ? ' + RC/Rev.' : ''} al mese:</span>
               <span className="font-mono tabular-nums">+{formatEur(summary.fixedMonthly)}/mese</span>
             </div>
           </div>
         </div>
 
-        {/* KPI 4: SPESA TOTALE ANNUA */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* KPI 4: SPESA TOTALE ANNUA (Violet/Purple Card) */}
+        <div className="bg-gradient-to-b from-violet-50/60 via-white to-white border border-slate-200 border-t-4 border-t-violet-600 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-600 to-purple-700 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0">
                 <Car className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">
                   Spesa Annua · TOTALE
                 </h2>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] font-medium text-violet-700">
                   Su {summary.annualKm.toLocaleString('it-IT')} km/anno ({summary.annualLiters.toLocaleString('it-IT')} L)
                 </span>
               </div>
@@ -1051,20 +1051,20 @@ export function FuelCarSimulatorPage({
               <span className="text-xs text-slate-500">/ anno</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              In 5 anni: <strong>{formatEur(summary.totalFiveYears)}</strong>
+              In 5 anni: <strong className="text-violet-900">{formatEur(summary.totalFiveYears)}</strong>
             </p>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
+          <div className="mt-3 pt-2.5 border-t border-violet-100 space-y-1 text-xs">
             <div className="flex items-center justify-between text-sky-900 font-semibold">
               <span>Solo Carburante annuo:</span>
               <span className="font-mono tabular-nums">{formatEur(summary.fuelAnnual)}</span>
             </div>
-            <div className="flex items-center justify-between text-amber-800">
+            <div className="flex items-center justify-between text-amber-800 font-medium">
               <span>Tagliandi, Gomme e Freni:</span>
               <span className="font-mono tabular-nums">+{formatEur(summary.maintenanceAnnual)}</span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
+            <div className="flex items-center justify-between text-violet-800">
               <span>Bollo{state.includeInsuranceAndRevision ? ' + RC/Rev.' : ''} annuo:</span>
               <span className="font-mono tabular-nums">+{formatEur(summary.fixedAnnual)}</span>
             </div>
@@ -1075,18 +1075,18 @@ export function FuelCarSimulatorPage({
       {/* Practical Insights & Monthly/Annual Useful Info Panel */}
       <section
         aria-label="Dettaglio spese mensili, annuali e informazioni utili"
-        className="bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+        className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-2xs"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Quadro Rapido Spesa Mensile, Annuale e Informazioni Pratiche
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Quanto incide ogni singola voce sul tuo budget mensile e ogni quanto tempo dovrai affrontare tagliando e cambio gomme
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-slate-600">
+          <span className="text-xs font-mono tabular-nums text-blue-900 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-lg">
             Percorrenza: <strong>{summary.monthlyKm.toLocaleString('it-IT')} km/mese</strong> (~{summary.dailyKm.toLocaleString('it-IT')} km/giorno)
           </span>
         </div>
@@ -1098,66 +1098,68 @@ export function FuelCarSimulatorPage({
               <span className="font-semibold text-slate-700">
                 Ripartizione della tua spesa totale ({formatEur(summary.totalPer100Km)} ogni 100 km · {formatEur(summary.totalMonthly)}/mese):
               </span>
-              <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums">
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums font-medium">
                 <span className="inline-flex items-center gap-1.5 text-sky-900">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block" />
+                  <span className="w-3 h-3 rounded-xs bg-sky-600 inline-block" />
                   Carburante: {Math.round((summary.fuelAnnual / summary.totalAnnual) * 100)}%
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-amber-900">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
+                  <span className="w-3 h-3 rounded-xs bg-amber-500 inline-block" />
                   Tagliandi &amp; Gomme: {Math.round((summary.maintenanceAnnual / summary.totalAnnual) * 100)}%
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-slate-700">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-500 inline-block" />
+                <span className="inline-flex items-center gap-1.5 text-violet-900">
+                  <span className="w-3 h-3 rounded-xs bg-violet-600 inline-block" />
                   Bollo &amp; Fissi: {Math.round((summary.fixedAnnual / summary.totalAnnual) * 100)}%
                 </span>
               </div>
             </div>
-            <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div className="h-3.5 w-full rounded-full bg-slate-100 overflow-hidden flex shadow-inner">
               <div
                 style={{ width: `${(summary.fuelAnnual / summary.totalAnnual) * 100}%` }}
-                className="bg-sky-600 h-full"
+                className="bg-gradient-to-r from-sky-500 to-blue-600 h-full"
                 title="Quota Carburante"
               />
               <div
                 style={{ width: `${(summary.maintenanceAnnual / summary.totalAnnual) * 100}%` }}
-                className="bg-amber-500 h-full"
+                className="bg-gradient-to-r from-amber-400 to-orange-500 h-full"
                 title="Quota Tagliandi, Gomme e Freni"
               />
               <div
                 style={{ width: `${(summary.fixedAnnual / summary.totalAnnual) * 100}%` }}
-                className="bg-slate-500 h-full"
+                className="bg-gradient-to-r from-violet-500 to-purple-600 h-full"
                 title="Quota Bollo e Spese Fisse"
               />
             </div>
           </div>
         )}
 
-        {/* 4 Useful Monthly & Annual Info Cards */}
+        {/* 4 Useful Monthly & Annual Info Cards (Color-Coded) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
-          {/* Info 1: Costo Pieno 50 L & Quanti pieni al mese/anno */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Pieni da 50 Litri (Mese &amp; Anno)
+          {/* Info 1: Costo Pieno 50 L & Quanti pieni al mese/anno (Sky) */}
+          <div className="bg-sky-50/60 border border-sky-200/80 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sky-800">
+              <Fuel className="w-3.5 h-3.5 text-sky-600 shrink-0" aria-hidden="true" />
+              <span>Pieni da 50 Litri (Mese &amp; Anno)</span>
             </div>
-            <div className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900">
+            <div className="mt-1.5 text-base font-bold font-mono tabular-nums text-sky-950">
               1 pieno = {formatEur(summary.fullTank50LCost)}
             </div>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-1 text-xs text-sky-900/90 leading-relaxed">
               Con {summary.annualKm.toLocaleString('it-IT')} km/anno fai circa{' '}
-              <strong className="font-mono tabular-nums text-slate-900">
+              <strong className="font-mono tabular-nums text-sky-950">
                 {summary.tanks50LPerMonth.toLocaleString('it-IT')} pieni/mese
               </strong>{' '}
               ({summary.tanks50LPerYear.toLocaleString('it-IT')} pieni/anno).
             </p>
           </div>
 
-          {/* Info 2: Accantonamento Mensile Tagliandi + Gomme + Freni */}
-          <div className="bg-amber-50/60 border border-amber-200/80 rounded-lg p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
-              Salvadanaio Mensile Manutenzione
+          {/* Info 2: Accantonamento Mensile Tagliandi + Gomme + Freni (Amber) */}
+          <div className="bg-amber-50/70 border border-amber-200/90 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+              <Wrench className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
+              <span>Salvadanaio Mensile Tagliandi</span>
             </div>
-            <div className="mt-1 text-base font-bold font-mono tabular-nums text-amber-950">
+            <div className="mt-1.5 text-base font-bold font-mono tabular-nums text-amber-950">
               {formatEur(summary.maintenanceMonthly)} / mese
             </div>
             <p className="mt-1 text-xs text-amber-900/90 leading-relaxed">
@@ -1178,38 +1180,40 @@ export function FuelCarSimulatorPage({
             </p>
           </div>
 
-          {/* Info 3: Ogni quanto fai il Tagliando e cambi le Gomme */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Frequenza Tagliando &amp; Gomme
+          {/* Info 3: Ogni quanto fai il Tagliando e cambi le Gomme (Emerald) */}
+          <div className="bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+              <Gauge className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+              <span>Frequenza Tagliando &amp; Gomme</span>
             </div>
-            <div className="mt-1 text-sm font-bold text-slate-900">
+            <div className="mt-1.5 text-sm font-bold text-emerald-950">
               Tagliando ogni{' '}
               <span className="font-mono tabular-nums">
                 {tagliandoItem ? `${tagliandoItem.everyMonths.toLocaleString('it-IT')} mesi` : '—'}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-1 text-xs text-emerald-900/90 leading-relaxed">
               Cambio gomme ogni{' '}
-              <strong className="font-mono tabular-nums text-slate-900">
+              <strong className="font-mono tabular-nums text-emerald-950">
                 {tiresItem ? `${tiresItem.everyYears.toLocaleString('it-IT')} anni` : '—'}
               </strong>{' '}
               ({tiresItem ? `${tiresItem.intervalKm.toLocaleString('it-IT')} km` : '—'}).
             </p>
           </div>
 
-          {/* Info 4: Incidenza Bollo Auto e Costo Giornaliero */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-              Bollo Auto &amp; Costo Giornaliero
+          {/* Info 4: Incidenza Bollo Auto e Costo Giornaliero (Violet) */}
+          <div className="bg-violet-50/60 border border-violet-200/80 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-violet-800">
+              <FileText className="w-3.5 h-3.5 text-violet-600 shrink-0" aria-hidden="true" />
+              <span>Bollo Auto &amp; Costo Giornaliero</span>
             </div>
-            <div className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900">
+            <div className="mt-1.5 text-base font-bold font-mono tabular-nums text-violet-950">
               Bollo: {formatEur(summary.bolloMonthly)}/mese
             </div>
-            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-1 text-xs text-violet-900/90 leading-relaxed">
               Pari a <strong className="font-mono tabular-nums">{formatEur(summary.bolloAnnual)}/anno</strong> (
               {formatEur(summary.bolloPer100Km)}/100km). Spesa giornaliera auto:{' '}
-              <strong className="font-mono tabular-nums text-slate-900">{formatEur(summary.totalDaily)}/gg</strong>.
+              <strong className="font-mono tabular-nums text-violet-950">{formatEur(summary.totalDaily)}/gg</strong>.
             </p>
           </div>
         </div>
@@ -1219,16 +1223,21 @@ export function FuelCarSimulatorPage({
       <section
         id="simulatore-auto-parametri"
         aria-label="Parametri veicolo, carburante e percorrenza annua"
-        className="bg-white border border-slate-200 rounded-xl p-6"
+        className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              1. Configura la tua Auto, il Carburante e i Chilometri Annui
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Seleziona una categoria per precompilare consumi, tagliandi, gomme e bollo medio, oppure personalizza ogni campo
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-sm inline-flex items-center justify-center shrink-0 mt-0.5 shadow-xs shadow-blue-600/20">
+              1
+            </span>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Configura la tua Auto, il Carburante e i Chilometri Annui
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Seleziona una categoria per precompilare consumi, tagliandi, gomme e bollo medio, oppure personalizza ogni campo
+              </p>
+            </div>
           </div>
 
           {/* Quick Vehicle Segment Presets */}
@@ -1240,10 +1249,10 @@ export function FuelCarSimulatorPage({
                   key={preset.id}
                   type="button"
                   onClick={() => handleApplySegmentPreset(preset)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600 shadow-xs shadow-blue-600/20'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50/50 hover:border-blue-200 hover:text-blue-900'
                   }`}
                 >
                   {preset.label}

@@ -562,9 +562,9 @@ export function EnergySimulatorPage({
         id="simulatore-panoramica"
         className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
       >
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 bg-gradient-to-br from-violet-50/45 via-white to-amber-50/35 border border-slate-200 border-l-4 border-l-violet-600 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs">
           <div>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-violet-800">
               <span>Dati ufficiali auto-aggiornati</span>
               <span aria-hidden="true">·</span>
               <span>Luce IT-North: {formatEurPerKwh(officialElecKwh, 4)}</span>
@@ -573,7 +573,7 @@ export function EnergySimulatorPage({
               {data && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums">
+                  <span className="font-mono tabular-nums text-slate-500">
                     Check {formatItTime(data.fetchedAt)}
                   </span>
                 </>
@@ -593,7 +593,7 @@ export function EnergySimulatorPage({
             <button
               type="button"
               onClick={handleAddOffer}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-lg hover:from-violet-700 hover:to-indigo-700 shadow-xs shadow-violet-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Aggiungi offerta da confrontare
@@ -602,9 +602,9 @@ export function EnergySimulatorPage({
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-violet-900 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <RefreshCw className={`w-3.5 h-3.5 text-violet-700 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               Aggiorna indici ufficiali
             </button>
             <button
@@ -634,18 +634,18 @@ export function EnergySimulatorPage({
         aria-label="Indici ufficiali e sintesi risparmio"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {/* Card 1: Indice Ufficiale Luce */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* Card 1: Indice Ufficiale Luce (Sky Accent) */}
+        <div className="bg-gradient-to-b from-sky-50/55 via-white to-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/25 inline-flex items-center justify-center shrink-0">
                 <Zap className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">
                   Indice Ufficiale Luce
                 </h2>
-                <span className="text-[11px] text-slate-500">Ingrosso IT-North (ENTSO-E)</span>
+                <span className="text-[11px] font-medium text-sky-700">Ingrosso IT-North (ENTSO-E)</span>
               </div>
             </div>
             <div className="mt-3.5 flex items-baseline gap-2">
@@ -653,14 +653,14 @@ export function EnergySimulatorPage({
                 {formatEurPerKwh(officialElecKwh, 4)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-600">
               Con perdite di rete (+10%):{' '}
-              <strong className="font-mono tabular-nums text-slate-800">
+              <strong className="font-mono tabular-nums text-sky-900">
                 {formatEurPerKwh(officialElecKwh * 1.1, 4)}
               </strong>
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div className="mt-3 pt-2.5 border-t border-sky-100 text-[11px] text-slate-500 flex items-center justify-between">
             <span>Usato per offerte indicizzate</span>
             <span className="font-mono tabular-nums">
               {data?.electricity.latestWeek ? formatItDate(data.electricity.latestWeek.weekStart) : 'Live'}
@@ -668,18 +668,18 @@ export function EnergySimulatorPage({
           </div>
         </div>
 
-        {/* Card 2: Indice Ufficiale Gas ARERA */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* Card 2: Indice Ufficiale Gas ARERA (Amber Accent) */}
+        <div className="bg-gradient-to-b from-amber-50/55 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0">
                 <Flame className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">
                   Indice Ufficiale Gas
                 </h2>
-                <span className="text-[11px] text-slate-500">ARERA CMEM,m (PSV Italia)</span>
+                <span className="text-[11px] font-medium text-amber-700">ARERA CMEM,m (PSV Italia)</span>
               </div>
             </div>
             <div className="mt-3.5 flex items-baseline gap-2">
@@ -687,14 +687,14 @@ export function EnergySimulatorPage({
                 {formatEurPerSmc(officialGasSmc, 4)}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-600">
               TTF Europa equiv.:{' '}
-              <strong className="font-mono tabular-nums text-slate-800">
+              <strong className="font-mono tabular-nums text-amber-900">
                 {formatEurPerSmc(data?.gas.latestTtf?.ttfEurPerSmc, 3)}
               </strong>
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div className="mt-3 pt-2.5 border-t border-amber-100 text-[11px] text-slate-500 flex items-center justify-between">
             <span>Materia gas naturale</span>
             <span className="font-mono tabular-nums">
               {data?.gas.latestArera ? formatMonthLabel(data.gas.latestArera.month) : 'Live'}
@@ -702,18 +702,18 @@ export function EnergySimulatorPage({
           </div>
         </div>
 
-        {/* Card 3: Offerta Più Conveniente */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* Card 3: Offerta Più Conveniente (Emerald Accent) */}
+        <div className="bg-gradient-to-b from-emerald-50/60 via-white to-white border border-emerald-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0">
                 <Award className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight truncate">
+                <h2 className="text-sm font-bold text-slate-900 leading-tight truncate">
                   {bestResult ? bestResult.offer.providerName : 'Migliore Offerta'}
                 </h2>
-                <span className="text-[11px] text-emerald-700 font-medium truncate block">
+                <span className="text-[11px] text-emerald-700 font-semibold truncate block">
                   {bestResult ? bestResult.offer.offerName : '—'}
                 </span>
               </div>
@@ -724,10 +724,10 @@ export function EnergySimulatorPage({
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              pari a <strong>{bestResult ? formatEur(bestResult.combinedTotalMonth) : '—'}</strong> /mese (IVA incl.)
+              pari a <strong className="text-emerald-900">{bestResult ? formatEur(bestResult.combinedTotalMonth) : '—'}</strong> /mese (IVA incl.)
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-emerald-700 font-medium flex items-center justify-between">
+          <div className="mt-3 pt-2.5 border-t border-emerald-100 text-[11px] text-emerald-800 font-semibold flex items-center justify-between">
             <span>
               {bestResult && worstResult && calculatedResults.length > 1
                 ? `Risparmio max: ${formatEur(worstResult.combinedTotalYear - bestResult.combinedTotalYear)}/anno`
@@ -736,18 +736,18 @@ export function EnergySimulatorPage({
           </div>
         </div>
 
-        {/* Card 4: Confronto Media Nazionale Eurostat */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* Card 4: Confronto Media Nazionale Eurostat (Violet Accent) */}
+        <div className="bg-gradient-to-b from-violet-50/55 via-white to-white border border-slate-200 border-t-4 border-t-violet-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0">
                 <Receipt className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
+                <h2 className="text-sm font-bold text-slate-900 leading-tight">
                   Media Bollette Italia
                 </h2>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] font-medium text-violet-700">
                   Eurostat ({eurostatBenchmarkYear?.period ?? '—'})
                 </span>
               </div>
@@ -757,12 +757,12 @@ export function EnergySimulatorPage({
                 {eurostatBenchmarkYear ? `${formatEur(eurostatBenchmarkYear.totalYear)}/anno` : '—'}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500 font-mono tabular-nums">
+            <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
               Luce {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.elecYear) : '—'} · Gas{' '}
               {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.gasYear) : '—'}
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+          <div className="mt-3 pt-2.5 border-t border-violet-100 text-[11px] text-slate-500 flex items-center justify-between">
             <span>A parità di {annualKwh} kWh e {annualSmc} Smc</span>
           </div>
         </div>

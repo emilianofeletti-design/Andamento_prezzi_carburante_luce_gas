@@ -45820,7 +45820,7 @@ function EnergyDelta({ value, label }) {
 	const color = isUp ? "text-red-700" : isDown ? "text-emerald-700" : "text-slate-600";
 	const Icon = isUp ? TrendingUp : isDown ? TrendingDown : Minus;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: `inline-flex items-center gap-1 text-xs font-medium font-mono tabular-nums ${color}`,
+		className: `inline-flex items-center gap-1 text-xs font-semibold font-mono tabular-nums ${color}`,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
 			className: "w-3.5 h-3.5 shrink-0",
 			"aria-hidden": "true"
@@ -45839,10 +45839,10 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 				id: "energia-panoramica",
 				className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6",
+					className: "lg:col-span-7 bg-gradient-to-br from-amber-50/45 via-white to-sky-50/35 border border-slate-200 border-l-4 border-l-amber-500 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500",
+							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-amber-800",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Energy-Charts / ENTSO-E (CC BY 4.0)" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -45859,7 +45859,7 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 									"aria-hidden": "true",
 									children: "·"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono tabular-nums",
+									className: "font-mono tabular-nums text-slate-500",
 									children: ["Ultimo check ", formatItTime(data.fetchedAt)]
 								})] })
 							]
@@ -45874,18 +45874,21 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 						})
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center gap-3 pt-2",
-						children: [onOpenSimulator && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: [onOpenSimulator && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onOpenSimulator,
-							className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-							children: "Simula la tua bolletta annua"
+							className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-lg hover:from-violet-700 hover:to-indigo-700 shadow-xs shadow-violet-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calculator, {
+								className: "w-3.5 h-3.5",
+								"aria-hidden": "true"
+							}), "Simula la tua bolletta annua"]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: onRefresh,
 							disabled: loading,
-							className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
+							className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
-								className: `w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`,
+								className: `w-3.5 h-3.5 text-amber-700 ${loading ? "animate-spin" : ""}`,
 								"aria-hidden": "true"
 							}), "Aggiorna dati luce e gas"]
 						})]
@@ -45922,22 +45925,22 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+						className: "bg-gradient-to-b from-sky-50/55 via-white to-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Luce Ingrosso (Sett.)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
-									children: "IT-North"
+									className: "text-[11px] font-medium text-sky-700",
+									children: "Borsa Elettrica IT-North"
 								})] })]
 							}),
 							loading && !latestWeek ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -45962,40 +45965,40 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 								})
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+							className: "mt-4 pt-3 border-t border-sky-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "truncate",
 								children: [
 									"Oggi:",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-mono tabular-nums text-slate-800",
+										className: "font-mono tabular-nums text-sky-900",
 										children: formatEurPerMwh(data?.electricity.latestDay?.eurPerMwh)
 									})
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "shrink-0 font-mono tabular-nums",
+								className: "shrink-0 font-mono tabular-nums text-slate-500",
 								children: latestWeek ? formatItDate(latestWeek.weekStart) : "—"
 							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+						className: "bg-gradient-to-b from-amber-50/55 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Gas ARERA CMEM,m"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
-									children: "PSV Italia"
+									className: "text-[11px] font-medium text-amber-700",
+									children: "Indice PSV Italia"
 								})] })]
 							}),
 							loading && !latestArera ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -46020,33 +46023,33 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 								})
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+							className: "mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "truncate",
+								className: "truncate font-medium text-amber-900",
 								children: "Tutela Vulnerabilità"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "shrink-0 font-mono tabular-nums",
+								className: "shrink-0 font-mono tabular-nums text-slate-500",
 								children: latestArera ? formatMonthLabel(latestArera.month) : "—"
 							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+						className: "bg-gradient-to-b from-violet-50/55 via-white to-white border border-slate-200 border-t-4 border-t-violet-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Gas Europeo TTF"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
-									children: "U.S. EIA / FRED"
+									className: "text-[11px] font-medium text-violet-700",
+									children: "Benchmark U.S. EIA / FRED"
 								})] })]
 							}),
 							loading && !latestTtf ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -46067,40 +46070,40 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 								})
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+							className: "mt-4 pt-3 border-t border-violet-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 								className: "truncate",
 								children: [
 									"Equiv. grezzo:",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-mono tabular-nums text-slate-800",
+										className: "font-mono tabular-nums text-violet-900",
 										children: formatEurPerSmc(latestTtf?.ttfEurPerSmc)
 									})
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "shrink-0 font-mono tabular-nums",
+								className: "shrink-0 font-mono tabular-nums text-slate-500",
 								children: latestTtf ? formatMonthLabel(latestTtf.month) : "—"
 							})]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+						className: "bg-gradient-to-b from-emerald-50/55 via-white to-white border border-slate-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Receipt, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Bolletta Domestica IT"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
-									children: "Eurostat"
+									className: "text-[11px] font-medium text-emerald-700",
+									children: "Media Famiglie Eurostat"
 								})] })]
 							}),
 							loading && !latestRetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -46117,19 +46120,22 @@ function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }) {
 								className: "mt-1.5 min-h-[20px] text-xs font-mono tabular-nums text-slate-700",
 								children: [
 									"Gas: ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEurPerKwh(latestRetail?.gasInclTaxKwh) }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-emerald-900",
+										children: formatEurPerKwh(latestRetail?.gasInclTaxKwh)
+									}),
 									" (~",
 									formatEurPerSmc(latestRetail?.gasInclTaxSmc),
 									")"
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+							className: "mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "truncate",
 								children: "Media consumatori finali"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "shrink-0 font-mono tabular-nums",
+								className: "shrink-0 font-mono tabular-nums text-slate-500",
 								children: latestRetail ? latestRetail.period : "—"
 							})]
 						})]
@@ -46513,10 +46519,10 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 				id: "simulatore-panoramica",
 				className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6",
+					className: "lg:col-span-7 bg-gradient-to-br from-violet-50/45 via-white to-amber-50/35 border border-slate-200 border-l-4 border-l-violet-600 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500",
+							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-violet-800",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Dati ufficiali auto-aggiornati" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -46533,7 +46539,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 									"aria-hidden": "true",
 									children: "·"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono tabular-nums",
+									className: "font-mono tabular-nums text-slate-500",
 									children: ["Check ", formatItTime(data.fetchedAt)]
 								})] })
 							]
@@ -46560,7 +46566,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
 								onClick: handleAddOffer,
-								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 rounded-lg hover:from-violet-700 hover:to-indigo-700 shadow-xs shadow-violet-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
 									className: "w-3.5 h-3.5",
 									"aria-hidden": "true"
@@ -46570,9 +46576,9 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								type: "button",
 								onClick: onRefresh,
 								disabled: loading,
-								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
+								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-violet-900 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
-									className: `w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`,
+									className: `w-3.5 h-3.5 text-violet-700 ${loading ? "animate-spin" : ""}`,
 									"aria-hidden": "true"
 								}), "Aggiorna indici ufficiali"]
 							}),
@@ -46603,21 +46609,21 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-sky-50/55 via-white to-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Zap, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Indice Ufficiale Luce"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
+									className: "text-[11px] font-medium text-sky-700",
 									children: "Ingrosso IT-North (ENTSO-E)"
 								})] })]
 							}),
@@ -46629,18 +46635,18 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "mt-1 text-xs text-slate-500",
+								className: "mt-1 text-xs text-slate-600",
 								children: [
 									"Con perdite di rete (+10%):",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-mono tabular-nums text-slate-800",
+										className: "font-mono tabular-nums text-sky-900",
 										children: formatEurPerKwh(officialElecKwh * 1.1, 4)
 									})
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
+							className: "mt-3 pt-2.5 border-t border-sky-100 text-[11px] text-slate-500 flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Usato per offerte indicizzate" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "font-mono tabular-nums",
 								children: data?.electricity.latestWeek ? formatItDate(data.electricity.latestWeek.weekStart) : "Live"
@@ -46648,21 +46654,21 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-amber-50/55 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Indice Ufficiale Gas"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
+									className: "text-[11px] font-medium text-amber-700",
 									children: "ARERA CMEM,m (PSV Italia)"
 								})] })]
 							}),
@@ -46674,18 +46680,18 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "mt-1 text-xs text-slate-500",
+								className: "mt-1 text-xs text-slate-600",
 								children: [
 									"TTF Europa equiv.:",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-										className: "font-mono tabular-nums text-slate-800",
+										className: "font-mono tabular-nums text-amber-900",
 										children: formatEurPerSmc(data?.gas.latestTtf?.ttfEurPerSmc, 3)
 									})
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
+							className: "mt-3 pt-2.5 border-t border-amber-100 text-[11px] text-slate-500 flex items-center justify-between",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Materia gas naturale" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "font-mono tabular-nums",
 								children: data?.gas.latestArera ? formatMonthLabel(data.gas.latestArera.month) : "Live"
@@ -46693,12 +46699,12 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-emerald-50/60 via-white to-white border border-emerald-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Award, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
@@ -46706,10 +46712,10 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "min-w-0",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										className: "text-sm font-semibold text-slate-800 leading-tight truncate",
+										className: "text-sm font-bold text-slate-900 leading-tight truncate",
 										children: bestResult ? bestResult.offer.providerName : "Migliore Offerta"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] text-emerald-700 font-medium truncate block",
+										className: "text-[11px] text-emerald-700 font-semibold truncate block",
 										children: bestResult ? bestResult.offer.offerName : "—"
 									})]
 								})]
@@ -46725,31 +46731,34 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
 								children: [
 									"pari a ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: bestResult ? formatEur(bestResult.combinedTotalMonth) : "—" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-emerald-900",
+										children: bestResult ? formatEur(bestResult.combinedTotalMonth) : "—"
+									}),
 									" /mese (IVA incl.)"
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-emerald-700 font-medium flex items-center justify-between",
+							className: "mt-3 pt-2.5 border-t border-emerald-100 text-[11px] text-emerald-800 font-semibold flex items-center justify-between",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: bestResult && worstResult && calculatedResults.length > 1 ? `Risparmio max: ${formatEur(worstResult.combinedTotalYear - bestResult.combinedTotalYear)}/anno` : "Offerta attiva" })
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-violet-50/55 via-white to-white border border-slate-200 border-t-4 border-t-violet-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Receipt, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Media Bollette Italia"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-[11px] text-slate-500",
+									className: "text-[11px] font-medium text-violet-700",
 									children: [
 										"Eurostat (",
 										eurostatBenchmarkYear?.period ?? "—",
@@ -46765,7 +46774,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-								className: "mt-1 text-xs text-slate-500 font-mono tabular-nums",
+								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
 								children: [
 									"Luce ",
 									eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.elecYear) : "—",
@@ -46775,7 +46784,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
+							className: "mt-3 pt-2.5 border-t border-violet-100 text-[11px] text-slate-500 flex items-center justify-between",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 								"A parità di ",
 								annualKwh,
@@ -48107,10 +48116,10 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 				id: "simulatore-auto-panoramica",
 				className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6",
+					className: "lg:col-span-7 bg-gradient-to-br from-blue-50/50 via-white to-amber-50/30 border border-slate-200 border-l-4 border-l-blue-600 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500",
+							className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-blue-800",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Prezzi MIMIT & MASE auto-aggiornati" }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -48126,7 +48135,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									"aria-hidden": "true",
 									children: "·"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "font-mono tabular-nums",
+									className: "font-mono tabular-nums text-slate-500",
 									children: ["Rilevazione ", formatItDate(mimit.extractedDate)]
 								})] })
 							]
@@ -48163,7 +48172,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										enabled: !prev.secondCar.enabled
 									}
 								})),
-								className: `inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${state.secondCar.enabled ? "bg-blue-700 text-white hover:bg-blue-800" : "bg-slate-900 text-white hover:bg-slate-800"}`,
+								className: `inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs ${state.secondCar.enabled ? "bg-gradient-to-r from-indigo-600 to-blue-700 text-white hover:from-indigo-700 hover:to-blue-800 shadow-blue-600/20" : "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 shadow-blue-600/20"}`,
 								children: state.secondCar.enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRightLeft, {
 									className: "w-3.5 h-3.5",
 									"aria-hidden": "true"
@@ -48176,9 +48185,9 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								type: "button",
 								onClick: onRefresh,
 								disabled: loading,
-								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
+								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-blue-900 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
-									className: `w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`,
+									className: `w-3.5 h-3.5 text-blue-700 ${loading ? "animate-spin" : ""}`,
 									"aria-hidden": "true"
 								}), "Aggiorna prezzi carburante"]
 							}),
@@ -48209,14 +48218,14 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border-2 border-slate-900 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-blue-50/60 via-white to-white border border-blue-200 border-t-4 border-t-blue-600 rounded-xl p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								className: "flex items-center justify-between gap-2",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center gap-2.5",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "w-8 h-8 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center shrink-0",
+										className: "w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-sm shadow-blue-500/25 inline-flex items-center justify-center shrink-0",
 										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
 											className: "w-4 h-4",
 											"aria-hidden": "true"
@@ -48225,7 +48234,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										className: "text-sm font-bold text-slate-900 leading-tight",
 										children: "Spesa 100 km · TOTALE"
 									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] text-slate-500",
+										className: "text-[11px] font-medium text-blue-700",
 										children: "Carburante + Tagliandi/Gomme + Bollo"
 									})] })]
 								})
@@ -48246,13 +48255,13 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									"Costo reale al km:",
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-										className: "text-slate-900",
+										className: "text-blue-900",
 										children: [summary.totalPerKm.toLocaleString("it-IT", { minimumFractionDigits: 3 }), " €/km"]
 									})
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-200 space-y-1 text-xs",
+							className: "mt-3 pt-2.5 border-t border-blue-100 space-y-1 text-xs",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between text-sky-900 font-semibold",
@@ -48266,14 +48275,14 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-amber-800",
+									className: "flex items-center justify-between text-amber-800 font-medium",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tagliandi, Gomme e Freni:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: ["+", formatEur(summary.maintenancePer100Km)]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-slate-600",
+									className: "flex items-center justify-between text-violet-800",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 										"Bollo",
 										state.includeInsuranceAndRevision ? " + RC/Rev." : "",
@@ -48287,21 +48296,21 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-amber-50/60 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wrench, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
-									children: "Spese Mensili Auto (Extra-Carb.)"
+									className: "text-sm font-bold text-slate-900 leading-tight",
+									children: "Spese Mensili (Extra-Carb.)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[11px] text-slate-500",
+									className: "text-[11px] font-medium text-amber-700",
 									children: "Quota mensile tagliandi, gomme e bollo"
 								})] })]
 							}),
@@ -48319,31 +48328,34 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
 								children: [
 									"Pari a ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.expensesAnnual), "/anno"] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+										className: "text-amber-900",
+										children: [formatEur(summary.expensesAnnual), "/anno"]
+									}),
 									" (",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.expensesPer100Km) }),
 									"/100km)"
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs",
+							className: "mt-3 pt-2.5 border-t border-amber-100 space-y-1 text-xs",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-amber-900 font-medium",
+									className: "flex items-center justify-between text-amber-900 font-semibold",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solo Tagliandi, Gomme e Freni:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: [formatEur(summary.maintenanceMonthly), "/mese"]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-slate-600",
+									className: "flex items-center justify-between text-violet-800",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Quota mensile Bollo Auto:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: [formatEur(summary.bolloMonthly), "/mese"]
 									})]
 								}),
 								state.includeInsuranceAndRevision && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-slate-500",
+									className: "flex items-center justify-between text-slate-600",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Quota RC Auto + Revisione:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: [formatEur(summary.otherFixedMonthly), "/mese"]
@@ -48353,21 +48365,21 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-emerald-50/60 via-white to-white border border-slate-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gauge, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Spesa Mensile · TOTALE"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-[11px] text-slate-500",
+									className: "text-[11px] font-medium text-emerald-700",
 									children: [
 										"Per ",
 										summary.monthlyKm.toLocaleString("it-IT"),
@@ -48391,12 +48403,15 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
 								children: [
 									"Circa ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.totalDaily), "/giorno"] }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+										className: "text-emerald-900",
+										children: [formatEur(summary.totalDaily), "/giorno"]
+									}),
 									" tutto incluso"
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs",
+							className: "mt-3 pt-2.5 border-t border-emerald-100 space-y-1 text-xs",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between text-sky-900 font-semibold",
@@ -48406,7 +48421,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-amber-800",
+									className: "flex items-center justify-between text-amber-800 font-medium",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tagliandi e Gomme al mese:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: [
@@ -48417,7 +48432,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-slate-600",
+									className: "flex items-center justify-between text-violet-800",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 										"Bollo",
 										state.includeInsuranceAndRevision ? " + RC/Rev." : "",
@@ -48435,21 +48450,21 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-gradient-to-b from-violet-50/60 via-white to-white border border-slate-200 border-t-4 border-t-violet-600 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "flex items-center gap-2.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0",
+									className: "w-9 h-9 rounded-lg bg-gradient-to-br from-violet-600 to-purple-700 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Car, {
 										className: "w-4 h-4",
 										"aria-hidden": "true"
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
+									className: "text-sm font-bold text-slate-900 leading-tight",
 									children: "Spesa Annua · TOTALE"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-[11px] text-slate-500",
+									className: "text-[11px] font-medium text-violet-700",
 									children: [
 										"Su ",
 										summary.annualKm.toLocaleString("it-IT"),
@@ -48471,10 +48486,13 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
-								children: ["In 5 anni: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.totalFiveYears) })]
+								children: ["In 5 anni: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-violet-900",
+									children: formatEur(summary.totalFiveYears)
+								})]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs",
+							className: "mt-3 pt-2.5 border-t border-violet-100 space-y-1 text-xs",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "flex items-center justify-between text-sky-900 font-semibold",
@@ -48484,14 +48502,14 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-amber-800",
+									className: "flex items-center justify-between text-amber-800 font-medium",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tagliandi, Gomme e Freni:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "font-mono tabular-nums",
 										children: ["+", formatEur(summary.maintenanceAnnual)]
 									})]
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between text-slate-600",
+									className: "flex items-center justify-between text-violet-800",
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 										"Bollo",
 										state.includeInsuranceAndRevision ? " + RC/Rev." : "",
@@ -48508,18 +48526,18 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				"aria-label": "Dettaglio spese mensili, annuali e informazioni utili",
-				className: "bg-white border border-slate-200 rounded-xl p-6 space-y-5",
+				className: "bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-2xs",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							className: "text-base font-semibold text-slate-900",
+							className: "text-base font-bold text-slate-900",
 							children: "Quadro Rapido Spesa Mensile, Annuale e Informazioni Pratiche"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "text-xs text-slate-500 mt-0.5",
 							children: "Quanto incide ogni singola voce sul tuo budget mensile e ogni quanto tempo dovrai affrontare tagliando e cambio gomme"
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "text-xs font-mono tabular-nums text-slate-600",
+							className: "text-xs font-mono tabular-nums text-blue-900 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-lg",
 							children: [
 								"Percorrenza: ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [summary.monthlyKm.toLocaleString("it-IT"), " km/mese"] }),
@@ -48543,12 +48561,12 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									"/mese):"
 								]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums",
+								className: "flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums font-medium",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "inline-flex items-center gap-1.5 text-sky-900",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3 h-3 rounded-xs bg-sky-600 inline-block" }),
 											"Carburante: ",
 											Math.round(summary.fuelAnnual / summary.totalAnnual * 100),
 											"%"
@@ -48557,16 +48575,16 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 										className: "inline-flex items-center gap-1.5 text-amber-900",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3 h-3 rounded-xs bg-amber-500 inline-block" }),
 											"Tagliandi & Gomme: ",
 											Math.round(summary.maintenanceAnnual / summary.totalAnnual * 100),
 											"%"
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "inline-flex items-center gap-1.5 text-slate-700",
+										className: "inline-flex items-center gap-1.5 text-violet-900",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-xs bg-slate-500 inline-block" }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-3 h-3 rounded-xs bg-violet-600 inline-block" }),
 											"Bollo & Fissi: ",
 											Math.round(summary.fixedAnnual / summary.totalAnnual * 100),
 											"%"
@@ -48575,21 +48593,21 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								]
 							})]
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "h-3 w-full rounded-full bg-slate-100 overflow-hidden flex",
+							className: "h-3.5 w-full rounded-full bg-slate-100 overflow-hidden flex shadow-inner",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									style: { width: `${summary.fuelAnnual / summary.totalAnnual * 100}%` },
-									className: "bg-sky-600 h-full",
+									className: "bg-gradient-to-r from-sky-500 to-blue-600 h-full",
 									title: "Quota Carburante"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									style: { width: `${summary.maintenanceAnnual / summary.totalAnnual * 100}%` },
-									className: "bg-amber-500 h-full",
+									className: "bg-gradient-to-r from-amber-400 to-orange-500 h-full",
 									title: "Quota Tagliandi, Gomme e Freni"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									style: { width: `${summary.fixedAnnual / summary.totalAnnual * 100}%` },
-									className: "bg-slate-500 h-full",
+									className: "bg-gradient-to-r from-violet-500 to-purple-600 h-full",
 									title: "Quota Bollo e Spese Fisse"
 								})
 							]
@@ -48599,25 +48617,28 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-slate-50 border border-slate-200/80 rounded-lg p-3.5",
+								className: "bg-sky-50/60 border border-sky-200/80 rounded-xl p-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-semibold uppercase tracking-wider text-slate-500",
-										children: "Pieni da 50 Litri (Mese & Anno)"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sky-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
+											className: "w-3.5 h-3.5 text-sky-600 shrink-0",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pieni da 50 Litri (Mese & Anno)" })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-1 text-base font-bold font-mono tabular-nums text-slate-900",
+										className: "mt-1.5 text-base font-bold font-mono tabular-nums text-sky-950",
 										children: ["1 pieno = ", formatEur(summary.fullTank50LCost)]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-1 text-xs text-slate-600 leading-relaxed",
+										className: "mt-1 text-xs text-sky-900/90 leading-relaxed",
 										children: [
 											"Con ",
 											summary.annualKm.toLocaleString("it-IT"),
 											" km/anno fai circa",
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-												className: "font-mono tabular-nums text-slate-900",
+												className: "font-mono tabular-nums text-sky-950",
 												children: [summary.tanks50LPerMonth.toLocaleString("it-IT"), " pieni/mese"]
 											}),
 											" ",
@@ -48629,14 +48650,17 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-amber-50/60 border border-amber-200/80 rounded-lg p-3.5",
+								className: "bg-amber-50/70 border border-amber-200/90 rounded-xl p-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-semibold uppercase tracking-wider text-amber-800",
-										children: "Salvadanaio Mensile Manutenzione"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wrench, {
+											className: "w-3.5 h-3.5 text-amber-600 shrink-0",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Salvadanaio Mensile Tagliandi" })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-1 text-base font-bold font-mono tabular-nums text-amber-950",
+										className: "mt-1.5 text-base font-bold font-mono tabular-nums text-amber-950",
 										children: [formatEur(summary.maintenanceMonthly), " / mese"]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -48657,14 +48681,17 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-slate-50 border border-slate-200/80 rounded-lg p-3.5",
+								className: "bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-semibold uppercase tracking-wider text-slate-500",
-										children: "Frequenza Tagliando & Gomme"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gauge, {
+											className: "w-3.5 h-3.5 text-emerald-600 shrink-0",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Frequenza Tagliando & Gomme" })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-1 text-sm font-bold text-slate-900",
+										className: "mt-1.5 text-sm font-bold text-emerald-950",
 										children: [
 											"Tagliando ogni",
 											" ",
@@ -48675,12 +48702,12 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-1 text-xs text-slate-600 leading-relaxed",
+										className: "mt-1 text-xs text-emerald-900/90 leading-relaxed",
 										children: [
 											"Cambio gomme ogni",
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-												className: "font-mono tabular-nums text-slate-900",
+												className: "font-mono tabular-nums text-emerald-950",
 												children: tiresItem ? `${tiresItem.everyYears.toLocaleString("it-IT")} anni` : "—"
 											}),
 											" ",
@@ -48692,14 +48719,17 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "bg-slate-50 border border-slate-200/80 rounded-lg p-3.5",
+								className: "bg-violet-50/60 border border-violet-200/80 rounded-xl p-4",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "text-[11px] font-semibold uppercase tracking-wider text-slate-500",
-										children: "Bollo Auto & Costo Giornaliero"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-violet-800",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, {
+											className: "w-3.5 h-3.5 text-violet-600 shrink-0",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Bollo Auto & Costo Giornaliero" })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "mt-1 text-base font-bold font-mono tabular-nums text-slate-900",
+										className: "mt-1.5 text-base font-bold font-mono tabular-nums text-violet-950",
 										children: [
 											"Bollo: ",
 											formatEur(summary.bolloMonthly),
@@ -48707,7 +48737,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-										className: "mt-1 text-xs text-slate-600 leading-relaxed",
+										className: "mt-1 text-xs text-violet-900/90 leading-relaxed",
 										children: [
 											"Pari a ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
@@ -48719,7 +48749,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 											"/100km). Spesa giornaliera auto:",
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-												className: "font-mono tabular-nums text-slate-900",
+												className: "font-mono tabular-nums text-violet-950",
 												children: [formatEur(summary.totalDaily), "/gg"]
 											}),
 											"."
@@ -48734,23 +48764,29 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				id: "simulatore-auto-parametri",
 				"aria-label": "Parametri veicolo, carburante e percorrenza annua",
-				className: "bg-white border border-slate-200 rounded-xl p-6",
+				className: "bg-white border border-slate-200 rounded-xl p-6 shadow-2xs",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-lg font-semibold text-slate-900",
-						children: "1. Configura la tua Auto, il Carburante e i Chilometri Annui"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-slate-500 mt-0.5",
-						children: "Seleziona una categoria per precompilare consumi, tagliandi, gomme e bollo medio, oppure personalizza ogni campo"
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-start gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-sm inline-flex items-center justify-center shrink-0 mt-0.5 shadow-xs shadow-blue-600/20",
+							children: "1"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-lg font-semibold text-slate-900",
+							children: "Configura la tua Auto, il Carburante e i Chilometri Annui"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-500 mt-0.5",
+							children: "Seleziona una categoria per precompilare consumi, tagliandi, gomme e bollo medio, oppure personalizza ogni campo"
+						})] })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex flex-wrap items-center gap-1.5",
 						children: CAR_SEGMENT_PRESETS.map((preset) => {
 							const active = state.carSegmentId === preset.id;
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => handleApplySegmentPreset(preset),
-								className: `px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${active ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`,
+								className: `px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer ${active ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600 shadow-xs shadow-blue-600/20" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50/50 hover:border-blue-200 hover:text-blue-900"}`,
 								children: preset.label
 							}, preset.id);
 						})
@@ -50189,12 +50225,12 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 }
 // src/components/Header.tsx
 function Header({ activePage, onSelectPage, onExportCsv }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-		className: "sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+		className: "sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "h-1 w-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 					href: "#panoramica",
 					onClick: (e) => {
 						e.preventDefault();
@@ -50204,13 +50240,19 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 							behavior: "smooth"
 						});
 					},
-					className: "text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900",
-					children: "Osservatorio Carburanti"
+					className: "inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 via-teal-600 to-sky-600 text-white shadow-sm shadow-emerald-500/20 inline-flex items-center justify-center shrink-0",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
+							className: "w-4 h-4",
+							"aria-hidden": "true"
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Osservatorio Energia" })]
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-					className: "hidden md:flex items-center gap-6 text-sm font-medium text-slate-600",
+					className: "hidden md:flex items-center gap-2 text-sm font-medium",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => {
 								onSelectPage("fuel");
@@ -50219,10 +50261,13 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 									behavior: "smooth"
 								});
 							},
-							className: `transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 cursor-pointer ${activePage === "fuel" ? "text-slate-900 border-slate-900 font-semibold" : "border-transparent hover:text-slate-900 hover:border-slate-300"}`,
-							children: "Carburanti"
+							className: `inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${activePage === "fuel" ? "bg-emerald-50 text-emerald-900 border border-emerald-200/90 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
+								className: `w-4 h-4 ${activePage === "fuel" ? "text-emerald-600" : "text-emerald-500/80"}`,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Carburanti" })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => {
 								onSelectPage("car-simulator");
@@ -50231,10 +50276,13 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 									behavior: "smooth"
 								});
 							},
-							className: `transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 cursor-pointer ${activePage === "car-simulator" ? "text-slate-900 border-slate-900 font-semibold" : "border-transparent hover:text-slate-900 hover:border-slate-300"}`,
-							children: "Simulatore Auto"
+							className: `inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${activePage === "car-simulator" ? "bg-blue-50 text-blue-900 border border-blue-200/90 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Car, {
+								className: `w-4 h-4 ${activePage === "car-simulator" ? "text-blue-600" : "text-blue-500/80"}`,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Simulatore Auto" })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => {
 								onSelectPage("energy");
@@ -50243,10 +50291,13 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 									behavior: "smooth"
 								});
 							},
-							className: `transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 cursor-pointer ${activePage === "energy" ? "text-slate-900 border-slate-900 font-semibold" : "border-transparent hover:text-slate-900 hover:border-slate-300"}`,
-							children: "Luce & Gas"
+							className: `inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${activePage === "energy" ? "bg-amber-50 text-amber-950 border border-amber-200/90 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Flame, {
+								className: `w-4 h-4 ${activePage === "energy" ? "text-amber-600" : "text-amber-500/80"}`,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Luce & Gas" })]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
 							onClick: () => {
 								onSelectPage("simulator");
@@ -50255,8 +50306,11 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 									behavior: "smooth"
 								});
 							},
-							className: `transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 cursor-pointer ${activePage === "simulator" ? "text-slate-900 border-slate-900 font-semibold" : "border-transparent hover:text-slate-900 hover:border-slate-300"}`,
-							children: "Simulatore Bolletta"
+							className: `inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${activePage === "simulator" ? "bg-violet-50 text-violet-950 border border-violet-200/90 font-semibold shadow-2xs" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent"}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calculator, {
+								className: `w-4 h-4 ${activePage === "simulator" ? "text-violet-600" : "text-violet-500/80"}`,
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Simulatore Bolletta" })]
 						})
 					]
 				}),
@@ -50265,7 +50319,7 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: onExportCsv,
-						className: "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 cursor-pointer",
+						className: "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg hover:from-emerald-700 hover:to-teal-700 shadow-xs shadow-emerald-600/20 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
 							className: "w-3.5 h-3.5",
 							"aria-hidden": "true"
@@ -50273,7 +50327,7 @@ function Header({ activePage, onSelectPage, onExportCsv }) {
 					})
 				})
 			]
-		})
+		})]
 	});
 }
 // src/components/KpiStrip.tsx
@@ -50287,7 +50341,7 @@ function DeltaIndicator({ value, label }) {
 	const colorClass = isUp ? "text-red-700" : isDown ? "text-emerald-700" : "text-slate-600";
 	const Icon = isUp ? TrendingUp : isDown ? TrendingDown : Minus;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: `inline-flex items-center gap-1 text-xs font-medium font-mono tabular-nums ${colorClass}`,
+		className: `inline-flex items-center gap-1 text-xs font-semibold font-mono tabular-nums ${colorClass}`,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
 			className: "w-3.5 h-3.5 shrink-0",
 			"aria-hidden": "true"
@@ -50305,7 +50359,7 @@ function OilDeltaIndicator({ change, changePct }) {
 	const Icon = isUp ? TrendingUp : isDown ? TrendingDown : Minus;
 	const sign = change > 0 ? "+" : "";
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: `inline-flex items-center gap-1 text-xs font-medium font-mono tabular-nums ${colorClass}`,
+		className: `inline-flex items-center gap-1 text-xs font-semibold font-mono tabular-nums ${colorClass}`,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
 			className: "w-3.5 h-3.5 shrink-0",
 			"aria-hidden": "true"
@@ -50327,24 +50381,24 @@ function KpiStrip({ latestWeekly, mimit, oil, loadingFuel, loadingOil }) {
 		className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+				className: "bg-gradient-to-b from-emerald-50/55 via-white to-white border border-slate-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex items-center justify-between gap-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0",
+								className: "w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
 									className: "w-4 h-4",
 									"aria-hidden": "true"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-sm font-semibold text-slate-800 leading-tight",
+								className: "text-sm font-bold text-slate-900 leading-tight",
 								children: "Benzina Self"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] text-slate-500",
-								children: "Media MASE"
+								className: "text-[11px] font-medium text-emerald-700",
+								children: "Media Nazionale MASE"
 							})] })]
 						})
 					}),
@@ -50363,42 +50417,42 @@ function KpiStrip({ latestWeekly, mimit, oil, loadingFuel, loadingOil }) {
 						}) : null
 					})
 				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+					className: "mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "truncate",
 						children: [
 							"MIMIT oggi:",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono tabular-nums text-slate-800",
+								className: "font-mono tabular-nums text-emerald-900",
 								children: formatEurPerLiter(mimit?.national.petrolSelf)
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "shrink-0 font-mono tabular-nums",
+						className: "shrink-0 font-mono tabular-nums text-slate-500",
 						children: latestWeekly ? formatItDate(latestWeekly.date) : "—"
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+				className: "bg-gradient-to-b from-amber-50/55 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex items-center justify-between gap-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0",
+								className: "w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gauge, {
 									className: "w-4 h-4",
 									"aria-hidden": "true"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-sm font-semibold text-slate-800 leading-tight",
+								className: "text-sm font-bold text-slate-900 leading-tight",
 								children: "Gasolio Self"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] text-slate-500",
-								children: "Media MASE"
+								className: "text-[11px] font-medium text-amber-700",
+								children: "Media Nazionale MASE"
 							})] })]
 						})
 					}),
@@ -50417,42 +50471,42 @@ function KpiStrip({ latestWeekly, mimit, oil, loadingFuel, loadingOil }) {
 						}) : null
 					})
 				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+					className: "mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "truncate",
 						children: [
 							"MIMIT oggi:",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono tabular-nums text-slate-800",
+								className: "font-mono tabular-nums text-amber-900",
 								children: formatEurPerLiter(mimit?.national.dieselSelf)
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "shrink-0 font-mono tabular-nums",
+						className: "shrink-0 font-mono tabular-nums text-slate-500",
 						children: latestWeekly ? formatItDate(latestWeekly.date) : "—"
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+				className: "bg-gradient-to-b from-sky-50/55 via-white to-white border border-slate-200 border-t-4 border-t-sky-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex items-center justify-between gap-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0",
+								className: "w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-sm shadow-sky-500/25 inline-flex items-center justify-center shrink-0",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Droplets, {
 									className: "w-4 h-4",
 									"aria-hidden": "true"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-sm font-semibold text-slate-800 leading-tight",
+								className: "text-sm font-bold text-slate-900 leading-tight",
 								children: "Petrolio Brent"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] text-slate-500",
-								children: "Spot U.S. EIA"
+								className: "text-[11px] font-medium text-sky-700",
+								children: "Benchmark Europa (EIA)"
 							})] })]
 						})
 					}),
@@ -50474,42 +50528,42 @@ function KpiStrip({ latestWeekly, mimit, oil, loadingFuel, loadingOil }) {
 						}) : null
 					})
 				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+					className: "mt-4 pt-3 border-t border-sky-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "truncate",
 						children: [
 							"Equiv. greggio:",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono tabular-nums text-slate-800",
+								className: "font-mono tabular-nums text-sky-900",
 								children: formatEurPerLiter(oil?.brentEurPerLiter)
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "shrink-0 font-mono tabular-nums",
+						className: "shrink-0 font-mono tabular-nums text-slate-500",
 						children: oil ? formatItDate(oil.brent.latestDate) : "—"
 					})]
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150",
+				className: "bg-gradient-to-b from-violet-50/55 via-white to-white border border-slate-200 border-t-4 border-t-violet-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex items-center justify-between gap-2",
 						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "flex items-center gap-2.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0",
+								className: "w-9 h-9 rounded-lg bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-sm shadow-violet-500/25 inline-flex items-center justify-center shrink-0",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Globe, {
 									className: "w-4 h-4",
 									"aria-hidden": "true"
 								})
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								className: "text-sm font-semibold text-slate-800 leading-tight",
+								className: "text-sm font-bold text-slate-900 leading-tight",
 								children: "Petrolio WTI"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] text-slate-500",
-								children: "Spot U.S. EIA"
+								className: "text-[11px] font-medium text-violet-700",
+								children: "Spot U.S. EIA & BCE"
 							})] })]
 						})
 					}),
@@ -50531,19 +50585,19 @@ function KpiStrip({ latestWeekly, mimit, oil, loadingFuel, loadingOil }) {
 						}) : null
 					})
 				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 gap-2",
+					className: "mt-4 pt-3 border-t border-violet-100 flex items-center justify-between text-xs text-slate-600 gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "truncate",
 						children: [
 							"Spread Brent–WTI:",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono tabular-nums text-slate-800",
+								className: "font-mono tabular-nums text-violet-900",
 								children: oil ? `${oil.brentWtiSpreadUsd > 0 ? "+" : ""}${oil.brentWtiSpreadUsd.toFixed(2)} $` : "—"
 							})
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "shrink-0 font-mono tabular-nums",
+						className: "shrink-0 font-mono tabular-nums text-slate-500",
 						children: ["BCE ", oil ? oil.eurUsd.toFixed(4) : "—"]
 					})]
 				})]
@@ -52222,30 +52276,30 @@ function App() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "relative z-10 md:hidden bg-white border-b border-slate-200 px-4 py-2",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg",
+					className: "grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-lg",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => handleSelectPage("fuel"),
-							className: `py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "fuel" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"}`,
+							className: `py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "fuel" ? "bg-emerald-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
 							children: "Carburanti"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => handleSelectPage("car-simulator"),
-							className: `py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "car-simulator" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"}`,
+							className: `py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "car-simulator" ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
 							children: "Simulatore Auto"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => handleSelectPage("energy"),
-							className: `py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "energy" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"}`,
+							className: `py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "energy" ? "bg-amber-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
 							children: "Luce & Gas"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => handleSelectPage("simulator"),
-							className: `py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "simulator" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"}`,
+							className: `py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${activePage === "simulator" ? "bg-violet-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"}`,
 							children: "Simulatore Bolletta"
 						})
 					]
@@ -52258,10 +52312,10 @@ function App() {
 						id: "panoramica",
 						className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6",
+							className: "lg:col-span-7 bg-gradient-to-br from-emerald-50/45 via-white to-sky-50/35 border border-slate-200 border-l-4 border-l-emerald-500 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500",
+									className: "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-emerald-800",
 									children: [
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open Data ufficiali: MASE / SISEN" }),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -52282,7 +52336,7 @@ function App() {
 											"aria-hidden": "true",
 											children: "·"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-											className: "font-mono tabular-nums",
+											className: "font-mono tabular-nums text-slate-500",
 											children: ["Ultimo check ", formatItTime(oilData.fetchedAt)]
 										})] })
 									]
@@ -52300,16 +52354,6 @@ function App() {
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
-										onClick: handleRefreshAll,
-										disabled: loadingWeekly || loadingMimit || loadingOil,
-										className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
-											className: `w-3.5 h-3.5 ${loadingWeekly || loadingMimit || loadingOil ? "animate-spin" : ""}`,
-											"aria-hidden": "true"
-										}), "Aggiorna tutti i dati"]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										type: "button",
 										onClick: () => {
 											handleSelectPage("car-simulator");
 											window.scrollTo({
@@ -52317,11 +52361,21 @@ function App() {
 												behavior: "smooth"
 											});
 										},
-										className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+										className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:from-blue-700 hover:to-indigo-700 shadow-xs shadow-blue-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Calculator, {
 											className: "w-3.5 h-3.5",
 											"aria-hidden": "true"
-										}), "Simula costo 100 km e manutenzione"]
+										}), "Simula costo 100 km, tagliandi e bollo"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: handleRefreshAll,
+										disabled: loadingWeekly || loadingMimit || loadingOil,
+										className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, {
+											className: `w-3.5 h-3.5 text-emerald-700 ${loadingWeekly || loadingMimit || loadingOil ? "animate-spin" : ""}`,
+											"aria-hidden": "true"
+										}), "Aggiorna tutti i dati"]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 										href: "#variazioni-settimanali",

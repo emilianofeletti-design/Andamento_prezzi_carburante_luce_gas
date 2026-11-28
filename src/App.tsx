@@ -461,12 +461,14 @@ export default function App() {
 
       {/* Mobile-only compact page switcher */}
       <div className="relative z-10 md:hidden bg-white border-b border-slate-200 px-4 py-2">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-lg">
           <button
             type="button"
             onClick={() => handleSelectPage('fuel')}
-            className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activePage === 'fuel' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'fuel'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Carburanti
@@ -474,8 +476,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleSelectPage('car-simulator')}
-            className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activePage === 'car-simulator' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'car-simulator'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Simulatore Auto
@@ -483,8 +487,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleSelectPage('energy')}
-            className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activePage === 'energy' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'energy'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Luce &amp; Gas
@@ -492,8 +498,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleSelectPage('simulator')}
-            className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activePage === 'simulator' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'simulator'
+                ? 'bg-violet-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Simulatore Bolletta
@@ -509,9 +517,9 @@ export default function App() {
               id="panoramica"
               className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
             >
-              <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="lg:col-span-7 bg-gradient-to-br from-emerald-50/45 via-white to-sky-50/35 border border-slate-200 border-l-4 border-l-emerald-500 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xs">
                 <div>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-emerald-800">
                     <span>Open Data ufficiali: MASE / SISEN</span>
                     <span aria-hidden="true">·</span>
                     <span>MIMIT Osservaprezzi ({mimitData ? formatItDate(mimitData.extractedDate) : 'caricamento...'})</span>
@@ -520,7 +528,7 @@ export default function App() {
                     {oilData && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">
+                        <span className="font-mono tabular-nums text-slate-500">
                           Ultimo check {formatItTime(oilData.fetchedAt)}
                         </span>
                       </>
@@ -539,26 +547,26 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={handleRefreshAll}
-                    disabled={loadingWeekly || loadingMimit || loadingOil}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${loadingWeekly || loadingMimit || loadingOil ? 'animate-spin' : ''}`}
-                      aria-hidden="true"
-                    />
-                    Aggiorna tutti i dati
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => {
                       handleSelectPage('car-simulator');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:from-blue-700 hover:to-indigo-700 shadow-xs shadow-blue-600/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
-                    Simula costo 100 km e manutenzione
+                    Simula costo 100 km, tagliandi e bollo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRefreshAll}
+                    disabled={loadingWeekly || loadingMimit || loadingOil}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 text-emerald-700 ${loadingWeekly || loadingMimit || loadingOil ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                    Aggiorna tutti i dati
                   </button>
                   <a
                     href="#variazioni-settimanali"
