@@ -18,6 +18,7 @@ import {
 import type { MimitDailyResponse, OilMarketResponse, WeeklyFuelPoint } from '../types/market.ts';
 import {
   formatCentsDelta,
+  formatEur,
   formatEurPerLiter,
   formatItDate,
   formatMonthYear,
@@ -25,7 +26,7 @@ import {
   formatSignedPct,
 } from '../utils/formatters.ts';
 
-type ChartMode = 'prices' | 'variations' | 'brent';
+type ChartMode = 'variations' | 'prices' | 'brent';
 type FuelFilter = 'both' | 'petrol' | 'diesel';
 
 interface WeeklyFuelChartProps {
@@ -37,21 +38,45 @@ interface WeeklyFuelChartProps {
 }
 
 const WEEK_WINDOWS = [
-  { key: 4, label: '4S' },
-  { key: 12, label: '12S' },
-  { key: 26, label: '26S' },
-  { key: 52, label: '52S' },
-  { key: 104, label: '2A' },
-  { key: 260, label: '5A' },
-  { key: 520, label: '10A' },
-  { key: 0, label: 'MAX' },
+  { key: 4, label: '1 mese' },
+  { key: 12, label: '3 mesi' },
+  { key: 26, label: '6 mesi' },
+  { key: 52, label: '1 anno' },
+  { key: 104, label: '2 anni' },
+  { key: 260, label: '5 anni' },
+  { key: 520, label: '10 anni' },
+  { key: 0, label: 'Dal 2005' },
 ] as const;
+
+const FULL_TANK_LITERS = 50;
 
 interface CustomTooltipPayloadItem {
   dataKey?: string;
   name?: string;
   value?: number;
   payload?: Record<string, unknown>;
+}
+
+function formatAxisEuro(v: number): string {
+  return `${v.toFixed(2).replace('.', ',')} €`;
+}
+
+function formatAxisCents(v: number): string {
+  const sign = v > 0 ? '+' : '';
+  return `${sign}${v.toFixed(0)} cent`;
+}
+
+function variationWord(val: number | null | undefined): {
+  text: string;
+  colorClass: string;
+} {
+  if (val == null || Math.abs(val) < 0.0005) {
+    return { text: 'Invariato', colorClass: 'text-slate-600' };
+  }
+  if (val > 0) {
+    return { text: 'Aumento', colorClass: 'text-red-700' };
+  }
+  return { text: 'Ribasso', colorClass: 'text-emerald-700' };
 }
 
 function PriceTooltip({
@@ -65,45 +90,60 @@ function PriceTooltip({
   const row = payload[0]?.payload as (WeeklyFuelPoint & { brentUsd?: number | null }) | undefined;
   if (!row) return null;
 
+  const petrolStatus = variationWord(row.petrolVar);
+  const dieselStatus = variationWord(row.dieselVar);
+
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm text-xs min-w-[210px]">
-      <div className="font-semibold text-slate-900 pb-2 mb-2 border-b border-slate-100">
-        {formatItDate(row.date)}
+    <div className="bg-white border border-slate-200 rounded-lg p-3.5 shadow-md text-xs min-w-[245px]">
+      <div className="font-semibold text-slate-900 pb-2 mb-2.5 border-b border-slate-100">
+        Settimana del {formatItDate(row.date)}
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-sky-700 font-medium">Benzina Self</span>
-          <span className="font-mono tabular-nums font-semibold text-slate-900">
-            {formatEurPerLiter(row.petrol)}
-          </span>
-        </div>
-        {row.petrolVar != null && (
-          <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500">
-            <span>Var. settimanale</span>
-            <span className={`font-mono tabular-nums ${row.petrolVar > 0 ? 'text-red-700' : row.petrolVar < 0 ? 'text-emerald-700' : 'text-slate-600'}`}>
-              {formatCentsDelta(row.petrolVar)} ({formatSignedPct(row.petrolVarPct)})
+      <div className="space-y-2.5">
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5 text-sky-800 font-semibold">
+              <span className="w-2 h-2 rounded-xs bg-sky-600 inline-block" aria-hidden="true" />
+              Benzina Self
+            </span>
+            <span className="font-mono tabular-nums font-bold text-slate-900">
+              {formatEurPerLiter(row.petrol)}
             </span>
           </div>
-        )}
-        <div className="flex items-center justify-between gap-4 pt-1">
-          <span className="text-amber-700 font-medium">Gasolio (Diesel)</span>
-          <span className="font-mono tabular-nums font-semibold text-slate-900">
-            {formatEurPerLiter(row.diesel)}
-          </span>
+          <div className="mt-0.5 flex items-center justify-between gap-4 text-[11px] text-slate-500">
+            <span>Pieno 50 litri: {formatEur(row.petrol * FULL_TANK_LITERS)}</span>
+            {row.petrolVar != null && (
+              <span className={`font-mono tabular-nums font-medium ${petrolStatus.colorClass}`}>
+                {formatCentsDelta(row.petrolVar)}
+              </span>
+            )}
+          </div>
         </div>
-        {row.dieselVar != null && (
-          <div className="flex items-center justify-between gap-4 text-[11px] text-slate-500">
-            <span>Var. settimanale</span>
-            <span className={`font-mono tabular-nums ${row.dieselVar > 0 ? 'text-red-700' : row.dieselVar < 0 ? 'text-emerald-700' : 'text-slate-600'}`}>
-              {formatCentsDelta(row.dieselVar)} ({formatSignedPct(row.dieselVarPct)})
+
+        <div className="pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between gap-4">
+            <span className="inline-flex items-center gap-1.5 text-amber-800 font-semibold">
+              <span className="w-2 h-2 rounded-xs bg-amber-600 inline-block" aria-hidden="true" />
+              Gasolio (Diesel)
+            </span>
+            <span className="font-mono tabular-nums font-bold text-slate-900">
+              {formatEurPerLiter(row.diesel)}
             </span>
           </div>
-        )}
+          <div className="mt-0.5 flex items-center justify-between gap-4 text-[11px] text-slate-500">
+            <span>Pieno 50 litri: {formatEur(row.diesel * FULL_TANK_LITERS)}</span>
+            {row.dieselVar != null && (
+              <span className={`font-mono tabular-nums font-medium ${dieselStatus.colorClass}`}>
+                {formatCentsDelta(row.dieselVar)}
+              </span>
+            )}
+          </div>
+        </div>
+
         {row.brentUsd != null && (
-          <div className="flex items-center justify-between gap-4 pt-1.5 mt-1.5 border-t border-slate-100">
-            <span className="text-slate-600 font-medium">Brent Crude</span>
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-4">
+            <span className="text-slate-600 font-medium">Petrolio Brent (greggio)</span>
             <span className="font-mono tabular-nums font-semibold text-slate-900">
-              ${row.brentUsd.toFixed(2)} /bbl
+              ${row.brentUsd.toFixed(2).replace('.', ',')} /barile
             </span>
           </div>
         )}
@@ -123,29 +163,51 @@ function VariationTooltip({
   const row = payload[0]?.payload as (WeeklyFuelPoint & { petrolCents: number; dieselCents: number }) | undefined;
   if (!row) return null;
 
+  const petrolStatus = variationWord(row.petrolVar);
+  const dieselStatus = variationWord(row.dieselVar);
+  const petrolTankDelta = row.petrolVar != null ? row.petrolVar * FULL_TANK_LITERS : null;
+  const dieselTankDelta = row.dieselVar != null ? row.dieselVar * FULL_TANK_LITERS : null;
+
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm text-xs min-w-[215px]">
-      <div className="font-semibold text-slate-900 pb-2 mb-2 border-b border-slate-100">
+    <div className="bg-white border border-slate-200 rounded-lg p-3.5 shadow-md text-xs min-w-[250px]">
+      <div className="font-semibold text-slate-900 pb-2 mb-2.5 border-b border-slate-100">
         Settimana del {formatItDate(row.date)}
       </div>
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-sky-700 font-medium">Var. Benzina</span>
-          <span className={`font-mono tabular-nums font-semibold ${row.petrolCents > 0 ? 'text-red-700' : row.petrolCents < 0 ? 'text-emerald-700' : 'text-slate-600'}`}>
-            {formatCentsDelta(row.petrolVar)} ({formatSignedPct(row.petrolVarPct)})
-          </span>
+      <div className="space-y-2.5">
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-sky-800 font-semibold">Benzina · {petrolStatus.text}</span>
+            <span className={`font-mono tabular-nums font-bold ${petrolStatus.colorClass}`}>
+              {formatCentsDelta(row.petrolVar)} ({formatSignedPct(row.petrolVarPct)})
+            </span>
+          </div>
+          <div className="mt-0.5 flex items-center justify-between gap-4 text-[11px] text-slate-500">
+            <span>Prezzo medio: {formatEurPerLiter(row.petrol)}</span>
+            {petrolTankDelta != null && (
+              <span className="font-mono tabular-nums">
+                Su 50 L: {petrolTankDelta > 0 ? '+' : ''}
+                {formatEur(petrolTankDelta)}
+              </span>
+            )}
+          </div>
         </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-amber-700 font-medium">Var. Gasolio</span>
-          <span className={`font-mono tabular-nums font-semibold ${row.dieselCents > 0 ? 'text-red-700' : row.dieselCents < 0 ? 'text-emerald-700' : 'text-slate-600'}`}>
-            {formatCentsDelta(row.dieselVar)} ({formatSignedPct(row.dieselVarPct)})
-          </span>
-        </div>
-        <div className="pt-1.5 mt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Prezzi medi:</span>
-          <span className="font-mono tabular-nums text-slate-700">
-            B {row.petrol.toFixed(3)} · D {row.diesel.toFixed(3)} €/L
-          </span>
+
+        <div className="pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-amber-800 font-semibold">Gasolio · {dieselStatus.text}</span>
+            <span className={`font-mono tabular-nums font-bold ${dieselStatus.colorClass}`}>
+              {formatCentsDelta(row.dieselVar)} ({formatSignedPct(row.dieselVarPct)})
+            </span>
+          </div>
+          <div className="mt-0.5 flex items-center justify-between gap-4 text-[11px] text-slate-500">
+            <span>Prezzo medio: {formatEurPerLiter(row.diesel)}</span>
+            {dieselTankDelta != null && (
+              <span className="font-mono tabular-nums">
+                Su 50 L: {dieselTankDelta > 0 ? '+' : ''}
+                {formatEur(dieselTankDelta)}
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -193,7 +255,30 @@ export function WeeklyFuelChart({
     });
   }, [series, weeks, oilMax]);
 
-  const brentAlignedData = slicedData;
+  const periodStats = useMemo(() => {
+    if (slicedData.length === 0) return null;
+    const first = slicedData[0];
+    const last = slicedData[slicedData.length - 1];
+    const petrolVals = slicedData.map((d) => d.petrol);
+    const dieselVals = slicedData.map((d) => d.diesel);
+    const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
+
+    const petrolNetDelta = last.petrol - first.petrol;
+    const dieselNetDelta = last.diesel - first.diesel;
+
+    return {
+      petrolMin: Math.min(...petrolVals),
+      petrolMax: Math.max(...petrolVals),
+      petrolAvg: avg(petrolVals),
+      dieselMin: Math.min(...dieselVals),
+      dieselMax: Math.max(...dieselVals),
+      dieselAvg: avg(dieselVals),
+      petrolNetDelta,
+      dieselNetDelta,
+      petrolNetPct: first.petrol > 0 ? (petrolNetDelta / first.petrol) * 100 : 0,
+      dieselNetPct: first.diesel > 0 ? (dieselNetDelta / first.diesel) * 100 : 0,
+    };
+  }, [slicedData]);
 
   const petrolTaxPct =
     latest && latest.petrol > 0 && latest.petrolTaxes != null
@@ -205,6 +290,8 @@ export function WeeklyFuelChart({
       : null;
   const dieselPetrolSpread =
     latest ? Number((latest.diesel - latest.petrol).toFixed(3)) : null;
+
+  const activeWindowLabel = WEEK_WINDOWS.find((w) => w.key === weeks)?.label ?? '';
 
   return (
     <section
@@ -221,8 +308,8 @@ export function WeeklyFuelChart({
                 Prezzi Medi e Variazioni Settimanali
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Rilevazioni ufficiali settimanali MASE · Storico completo dal{' '}
-                {series.length > 0 ? formatItDate(series[0].date) : '2005'} ({series.length.toLocaleString('it-IT')} settimane)
+                Medie ufficiali settimanali in Italia (MASE) · Storico dal{' '}
+                {series.length > 0 ? formatItDate(series[0].date) : '2005'}
               </p>
             </div>
 
@@ -237,7 +324,7 @@ export function WeeklyFuelChart({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Variazioni (¢/L)
+                Variazioni (cent/L)
               </button>
               <button
                 type="button"
@@ -248,7 +335,7 @@ export function WeeklyFuelChart({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Andamento (€/L)
+                Prezzo nel tempo (€/L)
               </button>
               <button
                 type="button"
@@ -259,7 +346,7 @@ export function WeeklyFuelChart({
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Confronto Brent
+                Confronto Petrolio
               </button>
             </div>
           </div>
@@ -267,7 +354,22 @@ export function WeeklyFuelChart({
           {/* Sub-toolbar: Fuel filter + Timeframe */}
           <div className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div className="flex items-center gap-2">
-              {mode === 'variations' ? (
+              {mode === 'brent' ? (
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 bg-sky-600 inline-block" aria-hidden="true" />
+                    Benzina (€/L, scala sinistra)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 bg-amber-600 inline-block" aria-hidden="true" />
+                    Gasolio (€/L, scala sinistra)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-3 h-0.5 border-b-2 border-dashed border-slate-900 inline-block" aria-hidden="true" />
+                    Petrolio Brent ($/barile, scala destra)
+                  </span>
+                </div>
+              ) : (
                 <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
                   <button
                     type="button"
@@ -297,23 +399,6 @@ export function WeeklyFuelChart({
                     Solo Gasolio
                   </button>
                 </div>
-              ) : (
-                <div className="flex items-center gap-4 text-xs text-slate-600">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block" aria-hidden="true" />
-                    Benzina Self (€/L)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" aria-hidden="true" />
-                    Gasolio Auto (€/L)
-                  </span>
-                  {mode === 'brent' && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-xs bg-slate-800 inline-block" aria-hidden="true" />
-                      Brent Crude ($/bbl)
-                    </span>
-                  )}
-                </div>
               )}
             </div>
 
@@ -325,7 +410,7 @@ export function WeeklyFuelChart({
                     key={w.key}
                     type="button"
                     onClick={() => setWeeks(w.key)}
-                    className={`px-2.5 py-1 text-xs font-mono font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -337,6 +422,58 @@ export function WeeklyFuelChart({
               })}
             </div>
           </div>
+
+          {/* Plain-Italian Reading Guide & Period Summary */}
+          <div className="py-2.5 mb-3 border-y border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+            {mode === 'variations' ? (
+              <>
+                <span>
+                  <strong className="text-slate-800 font-semibold">Come si legge:</strong>{' '}
+                  {fuelFilter === 'both'
+                    ? 'Sopra 0 = prezzo salito · Sotto 0 = prezzo sceso. Passa il mouse sulle barre per i dettagli sul pieno.'
+                    : 'Barre rosse sopra 0 = aumento alla pompa · Barre verdi sotto 0 = risparmio alla pompa.'}
+                </span>
+                {periodStats && (
+                  <span className="font-mono tabular-nums text-slate-700 shrink-0">
+                    Bilancio ({activeWindowLabel}): B{' '}
+                    <strong className={periodStats.petrolNetDelta > 0 ? 'text-red-700' : 'text-emerald-700'}>
+                      {formatCentsDelta(periodStats.petrolNetDelta)}
+                    </strong>{' '}
+                    · D{' '}
+                    <strong className={periodStats.dieselNetDelta > 0 ? 'text-red-700' : 'text-emerald-700'}>
+                      {formatCentsDelta(periodStats.dieselNetDelta)}
+                    </strong>
+                  </span>
+                )}
+              </>
+            ) : mode === 'prices' ? (
+              <>
+                <span>
+                  <strong className="text-slate-800 font-semibold">Come si legge:</strong>{' '}
+                  Prezzo medio alla pompa in €/litro{fuelFilter !== 'both' ? ' · Linea tratteggiata = media del periodo' : ''}.
+                </span>
+                {periodStats && (
+                  <span className="font-mono tabular-nums text-slate-700 shrink-0">
+                    {fuelFilter === 'diesel'
+                      ? `Media ${formatEurPerLiter(periodStats.dieselAvg)} · Min/Max ${periodStats.dieselMin.toFixed(3).replace('.', ',')}–${periodStats.dieselMax.toFixed(3).replace('.', ',')} €`
+                      : `Media ${formatEurPerLiter(periodStats.petrolAvg)} · Min/Max ${periodStats.petrolMin.toFixed(3).replace('.', ',')}–${periodStats.petrolMax.toFixed(3).replace('.', ',')} €`}
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                <span>
+                  <strong className="text-slate-800 font-semibold">Come si legge:</strong>{' '}
+                  I rialzi o cali del petrolio (linea tratteggiata) si riflettono di solito alla pompa dopo 1–3 settimane.
+                </span>
+                {latest && (
+                  <span className="font-mono tabular-nums text-slate-700 shrink-0">
+                    Oggi pieno 50 L: B {formatEur(latest.petrol * FULL_TANK_LITERS)} · D {formatEur(latest.diesel * FULL_TANK_LITERS)}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         {/* Chart Area */}
@@ -347,30 +484,31 @@ export function WeeklyFuelChart({
             </div>
           ) : mode === 'variations' ? (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={slicedData} margin={{ top: 10, right: 12, left: -8, bottom: 4 }}>
+              <BarChart data={slicedData} margin={{ top: 12, right: 12, left: 4, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis
                   dataKey="shortDate"
-                  tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono' }}
+                  tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={{ stroke: '#CBD5E1' }}
-                  minTickGap={22}
+                  minTickGap={24}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono' }}
+                  width={62}
+                  tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v: number) => `${v > 0 ? '+' : ''}${v.toFixed(0)}¢`}
+                  tickFormatter={formatAxisCents}
                 />
-                <Tooltip content={<VariationTooltip />} cursor={{ fill: 'rgba(15, 23, 42, 0.04)' }} />
-                <ReferenceLine y={0} stroke="#64748B" strokeWidth={1} />
+                <Tooltip content={<VariationTooltip />} cursor={{ fill: 'rgba(15, 23, 42, 0.05)' }} />
+                <ReferenceLine y={0} stroke="#475569" strokeWidth={1.5} />
                 <Legend
-                  wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
+                  wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: '#334155' }}
                 />
                 {(fuelFilter === 'both' || fuelFilter === 'petrol') && (
                   <Bar
                     dataKey="petrolCents"
-                    name="Var. Benzina (¢/L)"
+                    name={fuelFilter === 'both' ? 'Benzina (cent/L)' : 'Variazione Benzina (cent/L)'}
                     radius={[3, 3, 0, 0]}
                     maxBarSize={22}
                     fill="#0284C7"
@@ -388,7 +526,7 @@ export function WeeklyFuelChart({
                 {(fuelFilter === 'both' || fuelFilter === 'diesel') && (
                   <Bar
                     dataKey="dieselCents"
-                    name="Var. Gasolio (¢/L)"
+                    name={fuelFilter === 'both' ? 'Gasolio (cent/L)' : 'Variazione Gasolio (cent/L)'}
                     radius={[3, 3, 0, 0]}
                     maxBarSize={22}
                     fill="#D97706"
@@ -407,7 +545,7 @@ export function WeeklyFuelChart({
             </ResponsiveContainer>
           ) : mode === 'prices' ? (
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={slicedData} margin={{ top: 10, right: 12, left: -4, bottom: 4 }}>
+              <AreaChart data={slicedData} margin={{ top: 12, right: 12, left: 4, bottom: 4 }}>
                 <defs>
                   <linearGradient id="petrolFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#0284C7" stopOpacity={0.14} />
@@ -421,63 +559,97 @@ export function WeeklyFuelChart({
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis
                   dataKey="shortDate"
-                  tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono' }}
+                  tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={{ stroke: '#CBD5E1' }}
                   minTickGap={24}
                 />
                 <YAxis
+                  width={60}
                   domain={['auto', 'auto']}
-                  tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono' }}
+                  tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v: number) => `${v.toFixed(2)} €`}
+                  tickFormatter={formatAxisEuro}
                 />
                 <Tooltip content={<PriceTooltip />} />
-                <Area
-                  type="monotone"
-                  dataKey="petrol"
-                  name="Benzina"
-                  stroke="#0284C7"
-                  strokeWidth={2}
-                  fill="url(#petrolFill)"
-                  activeDot={{ r: 4 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="diesel"
-                  name="Gasolio"
-                  stroke="#D97706"
-                  strokeWidth={2}
-                  fill="url(#dieselFill)"
-                  activeDot={{ r: 4 }}
-                />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: '#334155' }} />
+                {fuelFilter === 'petrol' && periodStats && (
+                  <ReferenceLine
+                    y={periodStats.petrolAvg}
+                    stroke="#0369A1"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `Media ${periodStats.petrolAvg.toFixed(3).replace('.', ',')} €`,
+                      position: 'insideTopRight',
+                      fill: '#0369A1',
+                      fontSize: 11,
+                    }}
+                  />
+                )}
+                {fuelFilter === 'diesel' && periodStats && (
+                  <ReferenceLine
+                    y={periodStats.dieselAvg}
+                    stroke="#B45309"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `Media ${periodStats.dieselAvg.toFixed(3).replace('.', ',')} €`,
+                      position: 'insideTopRight',
+                      fill: '#B45309',
+                      fontSize: 11,
+                    }}
+                  />
+                )}
+                {(fuelFilter === 'both' || fuelFilter === 'petrol') && (
+                  <Area
+                    type="monotone"
+                    dataKey="petrol"
+                    name="Benzina Self (€/L)"
+                    stroke="#0284C7"
+                    strokeWidth={2.2}
+                    fill="url(#petrolFill)"
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
+                  />
+                )}
+                {(fuelFilter === 'both' || fuelFilter === 'diesel') && (
+                  <Area
+                    type="monotone"
+                    dataKey="diesel"
+                    name="Gasolio Self (€/L)"
+                    stroke="#D97706"
+                    strokeWidth={2.2}
+                    fill="url(#dieselFill)"
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
+                  />
+                )}
               </AreaChart>
             </ResponsiveContainer>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={brentAlignedData} margin={{ top: 10, right: 8, left: -4, bottom: 4 }}>
+              <ComposedChart data={slicedData} margin={{ top: 12, right: 8, left: 4, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                 <XAxis
                   dataKey="shortDate"
-                  tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono' }}
+                  tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={{ stroke: '#CBD5E1' }}
                   minTickGap={24}
                 />
                 <YAxis
                   yAxisId="left"
+                  width={58}
                   domain={['auto', 'auto']}
-                  tick={{ fontSize: 11, fill: '#64748B', fontFamily: 'IBM Plex Mono' }}
+                  tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v: number) => `${v.toFixed(2)} €`}
+                  tickFormatter={formatAxisEuro}
                 />
                 <YAxis
                   yAxisId="right"
+                  width={48}
                   orientation="right"
                   domain={['auto', 'auto']}
-                  tick={{ fontSize: 11, fill: '#334155', fontFamily: 'IBM Plex Mono' }}
+                  tick={{ fontSize: 12, fill: '#0F172A', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(v: number) => `$${v.toFixed(0)}`}
@@ -489,8 +661,9 @@ export function WeeklyFuelChart({
                   dataKey="petrol"
                   name="Benzina (€/L)"
                   stroke="#0284C7"
-                  strokeWidth={2}
+                  strokeWidth={2.2}
                   dot={false}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
                 />
                 <Line
                   yAxisId="left"
@@ -498,19 +671,21 @@ export function WeeklyFuelChart({
                   dataKey="diesel"
                   name="Gasolio (€/L)"
                   stroke="#D97706"
-                  strokeWidth={2}
+                  strokeWidth={2.2}
                   dot={false}
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
                 />
                 <Line
                   yAxisId="right"
                   type="monotone"
                   dataKey="brentUsd"
-                  name="Brent ($/bbl)"
+                  name="Petrolio Brent ($/barile)"
                   stroke="#0F172A"
                   strokeWidth={2}
-                  strokeDasharray="4 3"
+                  strokeDasharray="5 4"
                   dot={false}
                   connectNulls
+                  activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
                 />
               </ComposedChart>
             </ResponsiveContainer>
@@ -522,25 +697,25 @@ export function WeeklyFuelChart({
       <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
         <div>
           <h3 className="text-base font-semibold text-slate-900">
-            Struttura Prezzo e MIMIT Oggi
+            Cosa c&apos;è dentro 1 Litro e Prezzi Oggi
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Scomposizione fiscale MASE e confronto Self / Servito
+            Quota del carburante vs tasse (accise e IVA) e media distributori
           </p>
 
           {/* Tax Breakdown: Benzina */}
           <div className="mt-5 pt-4 border-t border-slate-100">
             <div className="flex items-baseline justify-between text-xs">
               <span className="font-semibold text-slate-800">Benzina Self</span>
-              <span className="font-mono tabular-nums text-slate-500">
-                {petrolTaxPct !== null ? `${petrolTaxPct}% imposte` : '—'}
+              <span className="font-mono tabular-nums text-slate-600">
+                {petrolTaxPct !== null ? `${petrolTaxPct}% sono tasse` : '—'}
               </span>
             </div>
-            <div className="mt-2 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div className="mt-2 h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
               <div
                 className="bg-sky-600 h-full transition-all duration-300"
                 style={{ width: petrolTaxPct !== null ? `${100 - petrolTaxPct}%` : '50%' }}
-                title="Prezzo industriale netto"
+                title="Costo industriale del carburante"
               />
               <div
                 className="bg-slate-300 h-full transition-all duration-300"
@@ -549,8 +724,8 @@ export function WeeklyFuelChart({
               />
             </div>
             <div className="mt-2 flex items-center justify-between text-xs text-slate-600 font-mono tabular-nums">
-              <span>Netto: {formatEurPerLiter(latest?.petrolNet)}</span>
-              <span>Accise+IVA: {formatEurPerLiter(latest?.petrolTaxes)}</span>
+              <span>Carburante: {formatEurPerLiter(latest?.petrolNet)}</span>
+              <span>Tasse: {formatEurPerLiter(latest?.petrolTaxes)}</span>
             </div>
           </div>
 
@@ -558,15 +733,15 @@ export function WeeklyFuelChart({
           <div className="mt-5 pt-4 border-t border-slate-100">
             <div className="flex items-baseline justify-between text-xs">
               <span className="font-semibold text-slate-800">Gasolio (Diesel) Self</span>
-              <span className="font-mono tabular-nums text-slate-500">
-                {dieselTaxPct !== null ? `${dieselTaxPct}% imposte` : '—'}
+              <span className="font-mono tabular-nums text-slate-600">
+                {dieselTaxPct !== null ? `${dieselTaxPct}% sono tasse` : '—'}
               </span>
             </div>
-            <div className="mt-2 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div className="mt-2 h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
               <div
                 className="bg-amber-600 h-full transition-all duration-300"
                 style={{ width: dieselTaxPct !== null ? `${100 - dieselTaxPct}%` : '50%' }}
-                title="Prezzo industriale netto"
+                title="Costo industriale del carburante"
               />
               <div
                 className="bg-slate-300 h-full transition-all duration-300"
@@ -575,18 +750,26 @@ export function WeeklyFuelChart({
               />
             </div>
             <div className="mt-2 flex items-center justify-between text-xs text-slate-600 font-mono tabular-nums">
-              <span>Netto: {formatEurPerLiter(latest?.dieselNet)}</span>
-              <span>Accise+IVA: {formatEurPerLiter(latest?.dieselTaxes)}</span>
+              <span>Carburante: {formatEurPerLiter(latest?.dieselNet)}</span>
+              <span>Tasse: {formatEurPerLiter(latest?.dieselTaxes)}</span>
             </div>
           </div>
 
           {/* Spread Gasolio - Benzina */}
-          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-medium text-slate-600">Differenziale Gasolio – Benzina</div>
-              <div className="text-[11px] text-slate-400">Prezzo finale MASE</div>
+              <div className="text-xs font-medium text-slate-700">Differenza Gasolio – Benzina</div>
+              <div className="text-[11px] text-slate-500">
+                {dieselPetrolSpread == null
+                  ? 'Media settimanale MASE'
+                  : dieselPetrolSpread < 0
+                    ? 'Il gasolio costa meno della benzina'
+                    : dieselPetrolSpread > 0
+                      ? 'Il gasolio costa più della benzina'
+                      : 'Prezzi allineati'}
+              </div>
             </div>
-            <div className="text-right font-mono tabular-nums">
+            <div className="text-right font-mono tabular-nums shrink-0">
               <div className="text-sm font-semibold text-slate-900">
                 {dieselPetrolSpread !== null
                   ? `${dieselPetrolSpread > 0 ? '+' : ''}${dieselPetrolSpread.toLocaleString('it-IT', { minimumFractionDigits: 3 })} €/L`
@@ -602,7 +785,7 @@ export function WeeklyFuelChart({
         {/* MIMIT Self vs Servito */}
         <div className="mt-5 pt-4 border-t border-slate-200">
           <div className="flex items-baseline justify-between mb-3">
-            <span className="text-xs font-semibold text-slate-800">Rilevazione MIMIT Oggi</span>
+            <span className="text-xs font-semibold text-slate-800">Prezzi ai Distributori Oggi (MIMIT)</span>
             <span className="text-[11px] text-slate-500 font-mono tabular-nums">
               {mimit ? `${mimit.totalStations.toLocaleString('it-IT')} impianti` : '—'}
             </span>
@@ -611,13 +794,15 @@ export function WeeklyFuelChart({
             <div className="flex items-center justify-between">
               <span className="text-slate-600">Benzina Self / Servito</span>
               <span className="font-mono tabular-nums font-medium text-slate-900">
-                {mimit?.national.petrolSelf?.toFixed(3) ?? '—'} · {mimit?.national.petrolServito?.toFixed(3) ?? '—'} €/L
+                {mimit?.national.petrolSelf?.toFixed(3).replace('.', ',') ?? '—'} ·{' '}
+                {mimit?.national.petrolServito?.toFixed(3).replace('.', ',') ?? '—'} €/L
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-600">Gasolio Self / Servito</span>
               <span className="font-mono tabular-nums font-medium text-slate-900">
-                {mimit?.national.dieselSelf?.toFixed(3) ?? '—'} · {mimit?.national.dieselServito?.toFixed(3) ?? '—'} €/L
+                {mimit?.national.dieselSelf?.toFixed(3).replace('.', ',') ?? '—'} ·{' '}
+                {mimit?.national.dieselServito?.toFixed(3).replace('.', ',') ?? '—'} €/L
               </span>
             </div>
             <div className="flex items-center justify-between">

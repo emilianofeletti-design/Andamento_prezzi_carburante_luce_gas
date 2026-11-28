@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { CrudeOilSection } from './components/CrudeOilSection.tsx';
 import { EnergyPage } from './components/EnergyPage.tsx';
@@ -21,8 +21,21 @@ function getInitialPage(): ActivePage {
   return 'fuel';
 }
 
+function downloadCsvText(filename: string, csvText: string) {
+  const blob = new Blob(['\uFEFF' + csvText], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState<ActivePage>(getInitialPage);
+  const staticModeRef = useRef<boolean>(false);
 
   const [weeklyData, setWeeklyData] = useState<WeeklyFuelResponse | null>(null);
   const [mimitData, setMimitData] = useState<MimitDailyResponse | null>(null);
@@ -39,77 +52,125 @@ export default function App() {
   const [loadingOil, setLoadingOil] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const fetchWeekly = useCallback(async (force = false) => {
-    setLoadingWeekly(true);
-    try {
-      const res = await fetch(`/api/fuel/weekly?weeks=all${force ? '&refresh=1' : ''}`);
-      if (!res.ok) throw new Error('Impossibile caricare i dati settimanali MASE.');
-      const json = (await res.json()) as WeeklyFuelResponse;
-      setWeeklyData(json);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Errore nel caricamento dati MASE.');
-    } finally {
-      setLoadingWeekly(false);
-    }
-  }, []);
-
-  const fetchMimit = useCallback(async (force = false) => {
-    setLoadingMimit(true);
-    try {
-      const res = await fetch(`/api/fuel/daily-mimit${force ? '?refresh=1' : ''}`);
-      if (!res.ok) throw new Error('Impossibile caricare le medie giornaliere MIMIT.');
-      const json = (await res.json()) as MimitDailyResponse;
-      setMimitData(json);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Errore nel caricamento dati MIMIT.');
-    } finally {
-      setLoadingMimit(false);
-    }
-  }, []);
-
-  const fetchOil = useCallback(async (range: string, force = false) => {
-    setLoadingOil(true);
-    try {
-      const res = await fetch(`/api/oil/realtime?range=${encodeURIComponent(range)}${force ? '&refresh=1' : ''}`);
-      if (!res.ok) throw new Error('Impossibile caricare i dati ufficiali del petrolio greggio.');
-      const json = (await res.json()) as OilMarketResponse;
-      setOilData(json);
-      if (range === 'max') {
-        setOilMaxData(json);
+  const fetchWithStaticFallback = useCallback(
+    async <T,>(apiUrl: string, staticUrl: string, errorLabel: string): Promise<T> => {
+      if (!staticModeRef.current) {
+        try {
+          const res = await fetch(apiUrl);
+          const contentType = res.headers.get('content-type') ?? '';
+          if (res.ok && contentType.includes('application/json')) {
+            return (await res.json()) as T;
+          }
+          // Static hosts (e.g. GitHub Pages) return 404 or HTML for /api/*
+          if (res.status === 404 || res.status === 405 || contentType.includes('text/html')) {
+            staticModeRef.current = true;
+          }
+        } catch {
+          staticModeRef.current = true;
+        }
       }
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Errore nel caricamento dati petrolio.');
-    } finally {
-      setLoadingOil(false);
-    }
-  }, []);
+
+      const staticRes = await fetch(staticUrl);
+      if (!staticRes.ok) {
+        throw new Error(errorLabel);
+      }
+      return (await staticRes.json()) as T;
+    },
+    []
+  );
+
+  const fetchWeekly = useCallback(
+    async (force = false) => {
+      setLoadingWeekly(true);
+      try {
+        const json = await fetchWithStaticFallback<WeeklyFuelResponse>(
+          `/api/fuel/weekly?weeks=all${force ? '&refresh=1' : ''}`,
+          './data/fuel-weekly.json',
+          'Impossibile caricare i dati settimanali MASE.'
+        );
+        setWeeklyData(json);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Errore nel caricamento dati MASE.');
+      } finally {
+        setLoadingWeekly(false);
+      }
+    },
+    [fetchWithStaticFallback]
+  );
+
+  const fetchMimit = useCallback(
+    async (force = false) => {
+      setLoadingMimit(true);
+      try {
+        const json = await fetchWithStaticFallback<MimitDailyResponse>(
+          `/api/fuel/daily-mimit${force ? '?refresh=1' : ''}`,
+          './data/fuel-daily-mimit.json',
+          'Impossibile caricare le medie giornaliere MIMIT.'
+        );
+        setMimitData(json);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Errore nel caricamento dati MIMIT.');
+      } finally {
+        setLoadingMimit(false);
+      }
+    },
+    [fetchWithStaticFallback]
+  );
+
+  const fetchOil = useCallback(
+    async (range: string, force = false) => {
+      setLoadingOil(true);
+      try {
+        const json = await fetchWithStaticFallback<OilMarketResponse>(
+          `/api/oil/realtime?range=${encodeURIComponent(range)}${force ? '&refresh=1' : ''}`,
+          `./data/oil-${encodeURIComponent(range)}.json`,
+          'Impossibile caricare i dati ufficiali del petrolio greggio.'
+        );
+        setOilData(json);
+        if (range === 'max') {
+          setOilMaxData(json);
+        }
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Errore nel caricamento dati petrolio.');
+      } finally {
+        setLoadingOil(false);
+      }
+    },
+    [fetchWithStaticFallback]
+  );
 
   const fetchOilMax = useCallback(async () => {
     try {
-      const res = await fetch('/api/oil/realtime?range=max');
-      if (res.ok) {
-        const json = (await res.json()) as OilMarketResponse;
-        setOilMaxData(json);
-      }
+      const json = await fetchWithStaticFallback<OilMarketResponse>(
+        '/api/oil/realtime?range=max',
+        './data/oil-max.json',
+        'Impossibile caricare storico Brent.'
+      );
+      setOilMaxData(json);
     } catch {
       // Non-blocking secondary overlay fetch
     }
-  }, []);
+  }, [fetchWithStaticFallback]);
 
-  const fetchEnergy = useCallback(async (force = false) => {
-    setLoadingEnergy(true);
-    setEnergyError(null);
-    try {
-      const res = await fetch(`/api/energy/market${force ? '?refresh=1' : ''}`);
-      if (!res.ok) throw new Error('Impossibile caricare i dati ufficiali di luce e gas.');
-      const json = (await res.json()) as EnergyMarketResponse;
-      setEnergyData(json);
-    } catch (err) {
-      setEnergyError(err instanceof Error ? err.message : 'Errore nel caricamento dati luce e gas.');
-    } finally {
-      setLoadingEnergy(false);
-    }
-  }, []);
+  const fetchEnergy = useCallback(
+    async (force = false) => {
+      setLoadingEnergy(true);
+      setEnergyError(null);
+      try {
+        const json = await fetchWithStaticFallback<EnergyMarketResponse>(
+          `/api/energy/market${force ? '?refresh=1' : ''}`,
+          './data/energy-market.json',
+          'Impossibile caricare i dati ufficiali di luce e gas.'
+        );
+        setEnergyData(json);
+      } catch (err) {
+        setEnergyError(err instanceof Error ? err.message : 'Errore nel caricamento dati luce e gas.');
+      } finally {
+        setLoadingEnergy(false);
+      }
+    },
+    [fetchWithStaticFallback]
+  );
 
   useEffect(() => {
     void fetchWeekly();
@@ -159,6 +220,86 @@ export default function App() {
   };
 
   const handleExportCsv = () => {
+    if (activePage === 'energy' && energyData) {
+      const header = [
+        'Settimana_Luce',
+        'Luce_EUR_MWh',
+        'Luce_EUR_kWh',
+        'Var_Luce_EUR_MWh',
+        'Var_Luce_Pct',
+      ].join(';');
+      const elecLines = energyData.electricity.weeklySeries
+        .slice()
+        .reverse()
+        .map((row) =>
+          [
+            row.weekStart,
+            row.eurPerMwh.toFixed(2),
+            row.eurPerKwh.toFixed(4),
+            row.varEurMwh != null ? row.varEurMwh.toFixed(2) : '',
+            row.varPct != null ? row.varPct.toFixed(2) : '',
+          ].join(';')
+        );
+      const gasHeader = [
+        '',
+        'Mese_Gas',
+        'ARERA_CMEMm_EUR_Smc',
+        'ARERA_CMEMm_EUR_MWh',
+        'Var_ARERA_EUR_Smc',
+        'TTF_EUR_MWh',
+        'TTF_USD_MMBtu',
+      ].join(';');
+      const gasLines = energyData.gas.monthlySeries
+        .slice()
+        .reverse()
+        .map((row) =>
+          [
+            row.month,
+            row.areraEurPerSmc != null ? row.areraEurPerSmc.toFixed(4) : '',
+            row.areraEurPerMwh != null ? row.areraEurPerMwh.toFixed(2) : '',
+            row.areraVarSmc != null ? row.areraVarSmc.toFixed(4) : '',
+            row.ttfEurPerMwh != null ? row.ttfEurPerMwh.toFixed(2) : '',
+            row.ttfUsdPerMmbtu != null ? row.ttfUsdPerMmbtu.toFixed(2) : '',
+          ].join(';')
+        );
+      downloadCsvText('prezzi_luce_e_gas_italia.csv', [header, ...elecLines, gasHeader, ...gasLines].join('\n'));
+      return;
+    }
+
+    if (activePage === 'fuel' && weeklyData?.series.length) {
+      const header = [
+        'Data_Rilevazione',
+        'Benzina_EUR_L',
+        'Var_Settimanale_Benzina_EUR_L',
+        'Var_Settimanale_Benzina_Pct',
+        'Benzina_Netto_Tasse_EUR_L',
+        'Gasolio_EUR_L',
+        'Var_Settimanale_Gasolio_EUR_L',
+        'Var_Settimanale_Gasolio_Pct',
+        'Gasolio_Netto_Tasse_EUR_L',
+        'GPL_EUR_L',
+      ].join(';');
+      const lines = weeklyData.series
+        .slice()
+        .reverse()
+        .map((row) =>
+          [
+            row.date,
+            row.petrol.toFixed(4),
+            row.petrolVar != null ? row.petrolVar.toFixed(4) : '',
+            row.petrolVarPct != null ? row.petrolVarPct.toFixed(2) : '',
+            row.petrolNet != null ? row.petrolNet.toFixed(4) : '',
+            row.diesel.toFixed(4),
+            row.dieselVar != null ? row.dieselVar.toFixed(4) : '',
+            row.dieselVarPct != null ? row.dieselVarPct.toFixed(2) : '',
+            row.dieselNet != null ? row.dieselNet.toFixed(4) : '',
+            row.gpl != null ? row.gpl.toFixed(4) : '',
+          ].join(';')
+        );
+      downloadCsvText('prezzi_settimanali_carburanti_mase.csv', [header, ...lines].join('\n'));
+      return;
+    }
+
     const link = document.createElement('a');
     if (activePage === 'energy') {
       link.href = '/api/energy/export/csv';

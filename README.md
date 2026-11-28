@@ -56,21 +56,27 @@ NODE_ENV=production npm start
 
 ---
 
-## Pubblicazione gratuita da GitHub
+## Pubblicazione gratuita su GitHub Pages
 
-Poiché l'applicazione include un server **Node.js / Express** (`server.ts`) necessario per scaricare e aggregare i dataset CSV/JSON ministeriali evitando blocchi CORS nel browser, **non** va pubblicata come sito puramente statico su GitHub Pages, ma su un servizio gratuito che supporta Node.js:
+Il repository è già pronto per **GitHub Pages** in modalità 100% statica (con dati ufficiali pre-generati in `public/data/` e cartella `docs/` già pronta, più export CSV lato browser):
 
-1. Carica il codice su un repository pubblico su **GitHub**.
-2. Collega il repository a un piano gratuito tra:
-   - **Render** (Web Service gratuito — Build Command: `npm install && npm run build`, Start Command: `NODE_ENV=production npm start`)
-   - **Koyeb** o **Fly.io** (piano free tier Node.js)
-3. Imposta la variabile d'ambiente `NODE_ENV=production` (non è necessaria nessuna chiave API).
+### Opzione A — Pubblicazione automatica con aggiornamento giornaliero (Consigliata)
+1. Carica il progetto su un repository pubblico su **GitHub**.
+2. Vai su **Settings → Pages → Build and deployment → Source** e seleziona **GitHub Actions**.
+3. Il workflow `.github/workflows/deploy-pages.yml` scarica automaticamente ogni giorno alle `09:00 UTC` gli Open Data aggiornati (MASE, MIMIT, U.S. EIA/FRED, BCE, Energy-Charts, ARERA, Eurostat), compila l'app e pubblica il sito su `https://<tuo-utente>.github.io/<nome-repo>/`.
+
+### Opzione B — Avvio immediato dalla cartella `/docs` (senza configurare Actions)
+1. Carica il progetto su **GitHub**.
+2. Vai su **Settings → Pages → Build and deployment → Source** → **Deploy from a branch**, seleziona il branch `main` e la cartella **`/docs`**, poi salva.
+3. Il sito sarà subito online con l'ultima build già inclusa nella cartella `docs/`. Per rigenerare in locale dati e build statica esegui `npm run build:pages`.
+
+*(In alternativa, per eseguire anche il server Node.js live `/api/*` su richiesta, puoi usare piani gratuiti come Render, Koyeb o Fly.io con `npm install && npm run build` e `NODE_ENV=production npm start`.)*
 
 ---
 
-## Endpoint API interni
+## Endpoint API interni (modalità server)
 
-Il server Express espone le seguenti rotte JSON/CSV con caching in memoria e validazione dei parametri:
+Quando avviato con `server.ts`, il server Express espone le seguenti rotte JSON/CSV con caching in memoria (su GitHub Pages il frontend usa automaticamente gli snapshot JSON generati in `public/data/`):
 
 - `GET /api/fuel/weekly?weeks=all` — Serie storica settimanale MASE dal 2005 (prezzi finali, netto industriale, imposte e variazioni).
 - `GET /api/fuel/daily-mimit` — Medie giornaliere nazionali (Self/Servito) e regionali elaborate dai CSV MIMIT.
@@ -84,12 +90,18 @@ Il server Express espone le seguenti rotte JSON/CSV con caching in memoria e val
 ## Struttura del progetto
 
 ```text
+├── .github/workflows/
+│   └── deploy-pages.yml            # Workflow GitHub Actions (aggiornamento dati giornaliero + deploy Pages)
+├── docs/                           # Build statica pronta per GitHub Pages ("Deploy from a branch -> /docs")
+├── public/data/                    # Snapshot JSON degli Open Data ufficiali per uso statico
+├── scripts/
+│   └── generate-static-data.ts     # Generatore snapshot Open Data in public/data/
 ├── server.ts                       # Server Express (API REST + Vite dev middleware / static prod)
 ├── server/
 │   ├── fuelService.ts              # Client e cache per MASE, MIMIT, U.S. EIA (FRED) e BCE
 │   └── energyService.ts            # Client e cache per Energy-Charts, ARERA, Eurostat e FRED Gas
 ├── src/
-│   ├── App.tsx                     # Layout principale, navigazione Carburanti / Luce & Gas e refresh
+│   ├── App.tsx                     # Layout principale, fallback statico GitHub Pages ed export CSV
 │   ├── types/market.ts             # Tipi TypeScript condivisi
 │   ├── utils/formatters.ts         # Formattazione numerica e date in italiano
 │   └── components/
