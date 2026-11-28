@@ -1,4 +1,15 @@
-import { AlertCircle, Minus, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  AlertCircle,
+  Flame,
+  Globe,
+  Minus,
+  Receipt,
+  RefreshCw,
+  TrendingDown,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
+import heroEnergyImg from '../assets/images/hero_energy_grid_1795901259058.jpg';
 import type { EnergyMarketResponse } from '../types/market.ts';
 import {
   formatEurPerKwh,
@@ -11,6 +22,7 @@ import {
   formatSignedPct,
   formatUsd,
 } from '../utils/formatters.ts';
+import { EditorialImage } from './EditorialImage.tsx';
 import { EnergyCharts } from './EnergyCharts.tsx';
 import { EnergyHistoryTable } from './EnergyHistoryTable.tsx';
 
@@ -46,41 +58,65 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPagePro
 
   return (
     <div className="space-y-8">
-      {/* Hero & Metadata Strip */}
-      <section id="energia-panoramica" className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-            Prezzi Luce e Gas Naturale in Italia
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
-            <span>Open Data ufficiali: Energy-Charts / ENTSO-E (CC BY 4.0)</span>
-            <span aria-hidden="true">·</span>
-            <span>ARERA CMEM,m</span>
-            <span aria-hidden="true">·</span>
-            <span>Eurostat</span>
-            <span aria-hidden="true">·</span>
-            <span>U.S. EIA / FRED &amp; BCE</span>
-            {data && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
-                  Ultimo check {formatItTime(data.fetchedAt)}
-                </span>
-              </>
-            )}
+      {/* Editorial 2-Column Hero Split */}
+      <section
+        id="energia-panoramica"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+      >
+        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+              <span>Energy-Charts / ENTSO-E (CC BY 4.0)</span>
+              <span aria-hidden="true">·</span>
+              <span>ARERA CMEM,m</span>
+              <span aria-hidden="true">·</span>
+              <span>Eurostat &amp; U.S. EIA</span>
+              {data && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">
+                    Ultimo check {formatItTime(data.fetchedAt)}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <h1 className="mt-3 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-[1.12]">
+              Prezzi Luce e Gas Naturale in Italia
+            </h1>
+
+            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+              Controlla le variazioni settimanali dell&apos;elettricità all&apos;ingrosso, l&apos;indice ufficiale ARERA del gas per le famiglie e quanto pesano tasse e oneri sulla bolletta finale.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Aggiorna dati luce e gas
+            </button>
+            <a
+              href="#energia-variazioni"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+            >
+              Vai ai grafici
+            </a>
           </div>
         </div>
 
-        <div className="flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Aggiorna dati luce e gas
-          </button>
+        <div className="lg:col-span-5 flex">
+          <EditorialImage
+            src={heroEnergyImg}
+            alt="Rete elettrica e impianti solari sulle colline italiane all'alba"
+            kicker="Mercato elettrico e gas"
+            caption="Prezzi all'ingrosso Italia Nord, tariffe ARERA e composizione bolletta"
+            className="w-full min-h-[220px] lg:h-full"
+          />
         </div>
       </section>
 
@@ -106,16 +142,21 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPagePro
       {/* 4-Column KPI Strip */}
       <section aria-label="Indicatori principali luce e gas" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1: Luce Settimanale */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
           <div>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-700">Luce Ingrosso (Sett.)</h2>
-              <span className="text-xs text-slate-500">IT-North</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+                <Zap className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Luce Ingrosso (Sett.)</h2>
+                <span className="text-[11px] text-slate-500">IT-North</span>
+              </div>
             </div>
             {loading && !latestWeek ? (
-              <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+              <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
             ) : (
-              <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+              <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
                 <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                   {formatEurPerKwh(latestWeek?.eurPerKwh)}
                 </span>
@@ -147,16 +188,21 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPagePro
         </div>
 
         {/* KPI 2: Gas ARERA CMEM,m */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
           <div>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-700">Gas ARERA CMEM,m</h2>
-              <span className="text-xs text-slate-500">PSV Italia</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+                <Flame className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Gas ARERA CMEM,m</h2>
+                <span className="text-[11px] text-slate-500">PSV Italia</span>
+              </div>
             </div>
             {loading && !latestArera ? (
-              <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+              <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
             ) : (
-              <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+              <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
                 <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                   {formatEurPerSmc(latestArera?.areraEurPerSmc)}
                 </span>
@@ -183,16 +229,21 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPagePro
         </div>
 
         {/* KPI 3: Gas Europeo TTF */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
           <div>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-700">Gas Europeo TTF</h2>
-              <span className="text-xs text-slate-500">U.S. EIA / FRED</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0">
+                <Globe className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Gas Europeo TTF</h2>
+                <span className="text-[11px] text-slate-500">U.S. EIA / FRED</span>
+              </div>
             </div>
             {loading && !latestTtf ? (
-              <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+              <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
             ) : (
-              <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+              <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
                 <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                   {formatEurPerMwh(latestTtf?.ttfEurPerMwh)}
                 </span>
@@ -224,16 +275,21 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPagePro
         </div>
 
         {/* KPI 4: Bolletta Domestica Italia (Eurostat) */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
           <div>
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-700">Bolletta Domestica IT</h2>
-              <span className="text-xs text-slate-500">Eurostat</span>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+                <Receipt className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Bolletta Domestica IT</h2>
+                <span className="text-[11px] text-slate-500">Eurostat</span>
+              </div>
             </div>
             {loading && !latestRetail ? (
-              <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+              <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
             ) : (
-              <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+              <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
                 <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                   {formatEurPerKwh(latestRetail?.elecInclTax)}
                 </span>

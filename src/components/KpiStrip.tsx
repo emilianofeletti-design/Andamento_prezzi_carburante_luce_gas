@@ -1,4 +1,4 @@
-import { TrendingDown, TrendingUp, Minus } from 'lucide-react';
+import { Droplets, Fuel, Gauge, Globe, Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { MimitDailyResponse, OilMarketResponse, WeeklyFuelPoint } from '../types/market.ts';
 import {
   formatCentsDelta,
@@ -61,7 +61,6 @@ function OilDeltaIndicator({
   const isUp = change > 0.001;
   const isDown = change < -0.001;
 
-  // For commodities, up is green/emerald or neutral financial convention; let's pair explicit sign & arrow
   const colorClass = isUp
     ? 'text-emerald-700'
     : isDown
@@ -92,16 +91,23 @@ export function KpiStrip({
   return (
     <section aria-label="Indicatori principali" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* KPI 1: Benzina */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
         <div>
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-700">Benzina Self</h2>
-            <span className="text-xs text-slate-500">Media MASE</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+                <Fuel className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Benzina Self</h2>
+                <span className="text-[11px] text-slate-500">Media MASE</span>
+              </div>
+            </div>
           </div>
           {loadingFuel && !latestWeekly ? (
-            <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+            <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
           ) : (
-            <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+            <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                 {formatEurPerLiter(latestWeekly?.petrol)}
               </span>
@@ -131,16 +137,23 @@ export function KpiStrip({
       </div>
 
       {/* KPI 2: Gasolio / Diesel */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
         <div>
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-700">Gasolio (Diesel) Self</h2>
-            <span className="text-xs text-slate-500">Media MASE</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+                <Gauge className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Gasolio Self</h2>
+                <span className="text-[11px] text-slate-500">Media MASE</span>
+              </div>
+            </div>
           </div>
           {loadingFuel && !latestWeekly ? (
-            <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+            <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
           ) : (
-            <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+            <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                 {formatEurPerLiter(latestWeekly?.diesel)}
               </span>
@@ -170,16 +183,23 @@ export function KpiStrip({
       </div>
 
       {/* KPI 3: Petrolio Brent */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
         <div>
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-700">Petrolio Brent</h2>
-            <span className="text-xs text-slate-500">Spot U.S. EIA</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 inline-flex items-center justify-center shrink-0">
+                <Droplets className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Petrolio Brent</h2>
+                <span className="text-[11px] text-slate-500">Spot U.S. EIA</span>
+              </div>
+            </div>
           </div>
           {loadingOil && !oil ? (
-            <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+            <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
           ) : (
-            <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+            <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                 {formatUsd(oil?.brent.price)}
               </span>
@@ -209,16 +229,23 @@ export function KpiStrip({
       </div>
 
       {/* KPI 4: Petrolio WTI */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-slate-300 transition-colors duration-150">
         <div>
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-700">Petrolio WTI</h2>
-            <span className="text-xs text-slate-500">Spot U.S. EIA</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 inline-flex items-center justify-center shrink-0">
+                <Globe className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800 leading-tight">Petrolio WTI</h2>
+                <span className="text-[11px] text-slate-500">Spot U.S. EIA</span>
+              </div>
+            </div>
           </div>
           {loadingOil && !oil ? (
-            <div className="mt-3 h-9 w-36 bg-slate-100 rounded animate-pulse" />
+            <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
           ) : (
-            <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+            <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                 {formatUsd(oil?.wti.price)}
               </span>

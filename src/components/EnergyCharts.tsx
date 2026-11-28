@@ -15,6 +15,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import italianGasImg from '../assets/images/italian_gas_network_1795901260181.jpg';
+import { EditorialImage } from './EditorialImage.tsx';
 import type { EnergyMarketResponse, MonthlyGasPoint, WeeklyElectricityPoint } from '../types/market.ts';
 import {
   formatEur,
@@ -560,6 +562,13 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
       {/* Right Breakdown Card (4 cols) */}
       <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
         <div>
+          <EditorialImage
+            src={italianGasImg}
+            alt="Infrastruttura energetica domestica con pannelli solari e tubazioni in rame"
+            kicker="Spesa famiglie · Eurostat"
+            caption="Com'è composta la bolletta di casa"
+            className="h-36 mb-4"
+          />
           <h3 className="text-base font-semibold text-slate-900">
             Com&apos;è fatta la Bolletta e Prezzo di Domani
           </h3>

@@ -13,6 +13,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import crudeMaritimeImg from '../assets/images/crude_oil_maritime_1795901260849.jpg';
+import { EditorialImage } from './EditorialImage.tsx';
 import type { OilMarketResponse, WeeklyFuelPoint } from '../types/market.ts';
 import {
   formatEur,
@@ -432,12 +434,19 @@ export function CrudeOilSection({
           </div>
         </div>
 
-        <div className="lg:col-span-4 lg:border-l lg:border-slate-100 lg:pl-6 flex flex-col justify-between">
+        <div className="lg:col-span-4 lg:border-l lg:border-slate-100 lg:pl-6 flex flex-col justify-between gap-4">
           <div>
+            <EditorialImage
+              src={crudeMaritimeImg}
+              alt="Piattaforma offshore e petroliera al tramonto"
+              kicker="Mercato globale"
+              caption="Greggio Brent & WTI · 1 barile = 159 litri"
+              className="h-36 mb-4"
+            />
             <h3 className="text-sm font-semibold text-slate-900">
               Riepilogo Greggio &amp; Cambio Euro
             </h3>
-            <div className="mt-3 divide-y divide-slate-100 text-xs">
+            <div className="mt-2.5 divide-y divide-slate-100 text-xs">
               <div className="py-2.5 flex items-center justify-between">
                 <span className="text-slate-500">Data rilevazione EIA</span>
                 <span className="font-mono tabular-nums font-medium text-slate-900">

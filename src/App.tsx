@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
+import abstractCanvasImg from './assets/images/abstract_energy_canvas_1795901260617.jpg';
+import heroFuelImg from './assets/images/hero_fuel_station_1795901258695.jpg';
 import { CrudeOilSection } from './components/CrudeOilSection.tsx';
+import { EditorialImage } from './components/EditorialImage.tsx';
 import { EnergyPage } from './components/EnergyPage.tsx';
 import { Header, type ActivePage } from './components/Header.tsx';
 import { KpiStrip } from './components/KpiStrip.tsx';
@@ -314,7 +317,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-900">
+    <div className="relative min-h-screen flex flex-col bg-[#F5F6F8] text-slate-900">
+      {/* Subtle architectural limestone surface backdrop */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-16 h-[420px] overflow-hidden opacity-[0.18] z-0"
+        aria-hidden="true"
+      >
+        <img
+          src={abstractCanvasImg}
+          alt=""
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F5F6F8]/65 to-[#F5F6F8]" />
+      </div>
+
       <Header
         activePage={activePage}
         onSelectPage={handleSelectPage}
@@ -322,7 +338,7 @@ export default function App() {
       />
 
       {/* Mobile-only compact page switcher */}
-      <div className="md:hidden bg-white border-b border-slate-200 px-4 py-2">
+      <div className="relative z-10 md:hidden bg-white border-b border-slate-200 px-4 py-2">
         <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
           <button
             type="button"
@@ -345,45 +361,75 @@ export default function App() {
         </div>
       </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {activePage === 'fuel' ? (
           <>
-            {/* Page Title & Metadata Strip */}
-            <section id="panoramica" className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
-                  Prezzi Carburanti Italia e Petrolio Greggio
-                </h1>
-                <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
-                  <span>Open Data ufficiali: MASE / SISEN</span>
-                  <span aria-hidden="true">·</span>
-                  <span>MIMIT Osservaprezzi ({mimitData ? formatItDate(mimitData.extractedDate) : 'caricamento...'})</span>
-                  <span aria-hidden="true">·</span>
-                  <span>U.S. EIA (FRED) &amp; BCE</span>
-                  {oilData && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
-                        Ultimo check {formatItTime(oilData.fetchedAt)}
-                      </span>
-                    </>
-                  )}
+            {/* Editorial 2-Column Hero Split */}
+            <section
+              id="panoramica"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+            >
+              <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
+                    <span>Open Data ufficiali: MASE / SISEN</span>
+                    <span aria-hidden="true">·</span>
+                    <span>MIMIT Osservaprezzi ({mimitData ? formatItDate(mimitData.extractedDate) : 'caricamento...'})</span>
+                    <span aria-hidden="true">·</span>
+                    <span>U.S. EIA (FRED) &amp; BCE</span>
+                    {oilData && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">
+                          Ultimo check {formatItTime(oilData.fetchedAt)}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  <h1 className="mt-3 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-[1.12]">
+                    Prezzi Carburanti Italia e Petrolio Greggio
+                  </h1>
+
+                  <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                    Analizza le medie settimanali di benzina e gasolio dal 2005, il confronto tra Self e Servito nelle regioni italiane e l&apos;impatto del petrolio Brent e WTI sul costo del pieno.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleRefreshAll}
+                    disabled={loadingWeekly || loadingMimit || loadingOil}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${loadingWeekly || loadingMimit || loadingOil ? 'animate-spin' : ''}`}
+                      aria-hidden="true"
+                    />
+                    Aggiorna tutti i dati
+                  </button>
+                  <a
+                    href="#variazioni-settimanali"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Vai ai grafici
+                  </a>
                 </div>
               </div>
 
-              <div className="flex items-center shrink-0">
-                <button
-                  type="button"
-                  onClick={handleRefreshAll}
-                  disabled={loadingWeekly || loadingMimit || loadingOil}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 ${loadingWeekly || loadingMimit || loadingOil ? 'animate-spin' : ''}`}
-                    aria-hidden="true"
-                  />
-                  Aggiorna tutti i dati
-                </button>
+              <div className="lg:col-span-5 flex">
+                <EditorialImage
+                  src={heroFuelImg}
+                  alt="Stazione di servizio moderna al tramonto sulle colline italiane"
+                  kicker="Monitoraggio rete nazionale"
+                  caption={
+                    mimitData
+                      ? `${mimitData.totalStations.toLocaleString('it-IT')} distributori rilevati ogni giorno dal MIMIT`
+                      : 'Prezzi medi ufficiali su tutto il territorio italiano'
+                  }
+                  className="w-full min-h-[220px] lg:h-full"
+                />
               </div>
             </section>
 
@@ -452,7 +498,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white mt-12">
+      <footer className="relative z-10 border-t border-slate-200 bg-white mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-slate-500">
           <div className="space-y-1">
             <div>
