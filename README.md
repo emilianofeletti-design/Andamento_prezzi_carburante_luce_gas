@@ -1,11 +1,114 @@
-<div align="center">
+# Osservatorio Carburanti, Greggio, Luce & Gas
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Applicazione web full-stack (React + TypeScript + Express) per il monitoraggio dei prezzi medi ufficiali in Italia di **Benzina e Gasolio**, del **Petrolio Greggio (Brent e WTI)** e delle variazioni di **Energia Elettrica e Gas Naturale** da fonti **100% Open Data pubbliche** e senza chiavi API a pagamento.
 
-  <h1>Built with AI Studio</h2>
+## Funzionalità principali
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Carburanti — Medie nazionali e variazioni settimanali (dal 2005):** grafico interattivo delle variazioni settimanali (`¢/L`), andamento dei prezzi (`€/L`), confronto con il petrolio Brent, scomposizione fiscale (netto industriale vs accise e IVA) ed esportazione in CSV.
+- **Carburanti — Rilevazione giornaliera e medie regionali:** elaborazione dei dati ufficiali MIMIT su oltre 21.000 impianti attivi in Italia, con confronto **Self-Service / Servito**, ricerca per regione, ordinamento e scostamento rispetto alla media nazionale.
+- **Petrolio greggio (Brent & WTI) e cambio EUR/USD:** serie storiche giornaliere ufficiali dal 1987 ad oggi ed equivalente in `€/barile` e `€/litro` al cambio ufficiale della Banca Centrale Europea.
+- **Luce & Gas — Variazioni e storico tariffe:** pagina dedicata con le variazioni settimanali e l'andamento del prezzo elettrico all'ingrosso Italia Nord (`€/MWh` e `€/kWh` dal 2018 + prezzi giorno-prima), indice mensile **ARERA CMEM,m** (`€/Smc`, `€/MWh`), benchmark europeo **TTF** dal 1990 e prezzi finali in bolletta per famiglie italiane (netto vs imposte/oneri da **Eurostat**), con export CSV dedicato.
+- **Aggiornamento automatico e caching:** la pagina si aggiorna automaticamente ogni 30 minuti e il backend mantiene una cache in memoria per garantire risposte rapide e rispettare i limiti dei portali pubblici.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+---
 
-</div>
+## Fonti dati ufficiali e licenze
+
+Tutti i dati mostrati dall'applicazione provengono da portali pubblici ufficiali e sono liberamente pubblicabili rispettando l'attribuzione della fonte:
+
+| Dato | Ente / Fonte | Endpoint utilizzato | Frequenza aggiornamento | Licenza |
+| :--- | :--- | :--- | :--- | :--- |
+| **Prezzi medi settimanali carburanti (dal 2005)** | **MASE / SISEN** (Ministero dell'Ambiente e della Sicurezza Energetica) | `sisen.mase.gov.it/dgsaie/api/v1/weekly-prices/report` | Settimanale (martedì) | [IODL 2.0](https://www.dati.gov.it/content/italian-open-data-license-v20) |
+| **Prezzi giornalieri impianti & anagrafica** | **MIMIT** (Ministero delle Imprese e del Made in Italy — Osservaprezzi Carburanti) | `www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv` & `anagrafica_impianti_attivi.csv` | Giornaliera (ore 08:00) | [IODL 2.0](https://www.dati.gov.it/content/italian-open-data-license-v20) |
+| **Energia Elettrica Italia Nord (dal 2018)** | **Energy-Charts / ENTSO-E** (Fraunhofer ISE / SMARD) | `api.energy-charts.info/price?bzn=IT-North` | Giornaliera (Day-Ahead) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| **Gas Naturale Italia (CMEM,m)** | **ARERA** (Autorità di Regolazione per Energia Reti e Ambiente) | `www.arera.it/area-operatori/prezzi-e-tariffe/valore-cmemm-vulnerabili` | Mensile | Dati pubblici istituzionali |
+| **Bollette domestiche Italia (Luce & Gas)** | **Eurostat** (`nrg_pc_204`, `nrg_pc_202`) | `ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/` | Semestrale | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| **Petrolio Brent/WTI (dal 1986/87) & Gas TTF (dal 1990)** | **U.S. EIA / IMF** via **FRED** (Federal Reserve Bank of St. Louis) | `fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU`, `DCOILWTICO`, `PNGASEUUSDM` | Giornaliera / Mensile | **Public Domain** (U.S. Gov.) |
+| **Tasso di cambio EUR/USD** | **Banca Centrale Europea (BCE / ECB Data Portal)** | `data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A` | Giornaliera (giorni lavorativi CET) | Open Data BCE |
+
+---
+
+## Requisiti e avvio in locale
+
+- **Node.js** `>= 22.6` (consigliato Node 22 LTS)
+- **npm** `>= 10`
+
+```bash
+# 1. Clona il repository
+git clone https://github.com/<tuo-utente>/osservatorio-carburanti.git
+cd osservatorio-carburanti
+
+# 2. Installa le dipendenze
+npm install
+
+# 3. Avvia in modalità sviluppo (Express + Vite sulla porta 3000)
+npm run dev
+```
+
+Apri il browser su `http://localhost:3000`.
+
+### Build e avvio in produzione
+
+```bash
+npm run build
+NODE_ENV=production npm start
+```
+
+---
+
+## Pubblicazione gratuita da GitHub
+
+Poiché l'applicazione include un server **Node.js / Express** (`server.ts`) necessario per scaricare e aggregare i dataset CSV/JSON ministeriali evitando blocchi CORS nel browser, **non** va pubblicata come sito puramente statico su GitHub Pages, ma su un servizio gratuito che supporta Node.js:
+
+1. Carica il codice su un repository pubblico su **GitHub**.
+2. Collega il repository a un piano gratuito tra:
+   - **Render** (Web Service gratuito — Build Command: `npm install && npm run build`, Start Command: `NODE_ENV=production npm start`)
+   - **Koyeb** o **Fly.io** (piano free tier Node.js)
+3. Imposta la variabile d'ambiente `NODE_ENV=production` (non è necessaria nessuna chiave API).
+
+---
+
+## Endpoint API interni
+
+Il server Express espone le seguenti rotte JSON/CSV con caching in memoria e validazione dei parametri:
+
+- `GET /api/fuel/weekly?weeks=all` — Serie storica settimanale MASE dal 2005 (prezzi finali, netto industriale, imposte e variazioni).
+- `GET /api/fuel/daily-mimit` — Medie giornaliere nazionali (Self/Servito) e regionali elaborate dai CSV MIMIT.
+- `GET /api/oil/realtime?range=3mo` — Serie ufficiali Brent/WTI (U.S. EIA via FRED) e cambio EUR/USD BCE (`1mo`, `3mo`, `1y`, `5y`, `10y`, `max`).
+- `GET /api/export/csv` — Esportazione CSV delle rilevazioni settimanali carburanti MASE.
+- `GET /api/energy/market` — Dati aggregati luce (Energy-Charts / ENTSO-E dal 2018), gas (ARERA CMEM,m + FRED TTF dal 1990) e bollette domestiche Eurostat.
+- `GET /api/energy/export/csv` — Esportazione CSV delle serie settimanali luce e mensili gas.
+
+---
+
+## Struttura del progetto
+
+```text
+├── server.ts                       # Server Express (API REST + Vite dev middleware / static prod)
+├── server/
+│   ├── fuelService.ts              # Client e cache per MASE, MIMIT, U.S. EIA (FRED) e BCE
+│   └── energyService.ts            # Client e cache per Energy-Charts, ARERA, Eurostat e FRED Gas
+├── src/
+│   ├── App.tsx                     # Layout principale, navigazione Carburanti / Luce & Gas e refresh
+│   ├── types/market.ts             # Tipi TypeScript condivisi
+│   ├── utils/formatters.ts         # Formattazione numerica e date in italiano
+│   └── components/
+│       ├── Header.tsx              # Barra superiore (navigazione pagine ed export CSV)
+│       ├── KpiStrip.tsx            # Schede KPI Carburanti & Greggio
+│       ├── WeeklyFuelChart.tsx     # Grafici variazioni/andamento carburanti e struttura fiscale
+│       ├── CrudeOilSection.tsx     # Grafici Brent/WTI e trasmissione greggio -> pompa
+│       ├── RegionalAndHistorySection.tsx # Tabella medie regionali MIMIT e storico MASE
+│       ├── EnergyPage.tsx          # Pagina dedicata Luce & Gas (KPI e layout)
+│       ├── EnergyCharts.tsx        # Grafici variazioni luce, gas ARERA/TTF e struttura bolletta
+│       └── EnergyHistoryTable.tsx  # Tabelle storiche luce, gas e bollette Eurostat
+├── LICENSE                         # Licenza MIT per il codice sorgente
+└── README.md
+```
+
+---
+
+## Licenza e Note Legali
+
+- **Codice sorgente:** rilasciato sotto licenza **MIT** (vedi file `LICENSE`).
+- **Dati:** restano di proprietà e sotto le rispettive licenze aperte dei relativi enti emittenti (MASE, MIMIT, Energy-Charts / ENTSO-E, ARERA, Eurostat, U.S. EIA / FRED, BCE).
+- **Disclaimer:** i dati e i grafici presenti in questa applicazione sono forniti esclusivamente a scopo informativo e statistico e non costituiscono consulenza finanziaria, fiscale o commerciale.

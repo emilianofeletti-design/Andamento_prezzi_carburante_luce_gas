@@ -1,0 +1,6 @@
+{
+  "name": "Osservatorio Carburanti & Greggio",
+  "description": "Monitoraggio ufficiale dei prezzi medi di benzina e gasolio in Italia, variazioni settimanali e quotazioni del petrolio greggio in tempo reale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
