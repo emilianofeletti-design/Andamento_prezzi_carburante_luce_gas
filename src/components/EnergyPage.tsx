@@ -31,6 +31,7 @@ interface EnergyPageProps {
   loading: boolean;
   errorMsg: string | null;
   onRefresh: () => void;
+  onOpenSimulator?: () => void;
 }
 
 function EnergyDelta({ value, label }: { value: number | null | undefined; label: string }) {
@@ -50,7 +51,7 @@ function EnergyDelta({ value, label }: { value: number | null | undefined; label
   );
 }
 
-export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPageProps) {
+export function EnergyPage({ data, loading, errorMsg, onRefresh, onOpenSimulator }: EnergyPageProps) {
   const latestWeek = data?.electricity.latestWeek ?? null;
   const latestArera = data?.gas.latestArera ?? null;
   const latestTtf = data?.gas.latestTtf ?? null;
@@ -91,21 +92,24 @@ export function EnergyPage({ data, loading, errorMsg, onRefresh }: EnergyPagePro
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
+            {onOpenSimulator && (
+              <button
+                type="button"
+                onClick={onOpenSimulator}
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Simula la tua bolletta annua
+              </button>
+            )}
             <button
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
               Aggiorna dati luce e gas
             </button>
-            <a
-              href="#energia-variazioni"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
-            >
-              Vai ai grafici
-            </a>
           </div>
         </div>
 

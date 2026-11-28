@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 
-export type ActivePage = 'fuel' | 'energy';
+export type ActivePage = 'fuel' | 'energy' | 'simulator';
 
 interface HeaderProps {
   activePage: ActivePage;
@@ -53,6 +53,21 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
           >
             Luce &amp; Gas
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              onSelectPage('simulator');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 cursor-pointer ${
+              activePage === 'simulator'
+                ? 'text-slate-900 border-slate-900 font-semibold'
+                : 'border-transparent hover:text-slate-900 hover:border-slate-300'
+            }`}
+          >
+            Simulatore Bolletta
+          </button>
+
           {activePage === 'fuel' ? (
             <>
               <a
@@ -67,14 +82,8 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
               >
                 Greggio
               </a>
-              <a
-                href="#medie-regionali"
-                className="hover:text-slate-900 transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-slate-300"
-              >
-                Regioni
-              </a>
             </>
-          ) : (
+          ) : activePage === 'energy' ? (
             <>
               <a
                 href="#energia-variazioni"
@@ -87,6 +96,21 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
                 className="hover:text-slate-900 transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-slate-300"
               >
                 Storico
+              </a>
+            </>
+          ) : (
+            <>
+              <a
+                href="#simulatore-offerte"
+                className="hover:text-slate-900 transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-slate-300"
+              >
+                Offerte
+              </a>
+              <a
+                href="#simulatore-confronto"
+                className="hover:text-slate-900 transition-colors duration-150 whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:border-slate-300"
+              >
+                Confronto
               </a>
             </>
           )}

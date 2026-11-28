@@ -5,6 +5,10 @@ import heroFuelImg from './assets/images/hero_fuel_station_1795901258695.jpg';
 import { CrudeOilSection } from './components/CrudeOilSection.tsx';
 import { EditorialImage } from './components/EditorialImage.tsx';
 import { EnergyPage } from './components/EnergyPage.tsx';
+import {
+  EnergySimulatorPage,
+  type CalculatedOfferResult,
+} from './components/EnergySimulatorPage.tsx';
 import { Header, type ActivePage } from './components/Header.tsx';
 import { KpiStrip } from './components/KpiStrip.tsx';
 import { RegionalAndHistorySection } from './components/RegionalAndHistorySection.tsx';
@@ -18,8 +22,9 @@ import type {
 import { formatItDate, formatItTime } from './utils/formatters.ts';
 
 function getInitialPage(): ActivePage {
-  if (typeof window !== 'undefined' && window.location.hash === '#luce-gas') {
-    return 'energy';
+  if (typeof window !== 'undefined') {
+    if (window.location.hash === '#luce-gas') return 'energy';
+    if (window.location.hash === '#simulatore') return 'simulator';
   }
   return 'fuel';
 }
@@ -48,6 +53,11 @@ export default function App() {
   const [energyData, setEnergyData] = useState<EnergyMarketResponse | null>(null);
   const [loadingEnergy, setLoadingEnergy] = useState<boolean>(false);
   const [energyError, setEnergyError] = useState<string | null>(null);
+  const simulatorExportRef = useRef<{
+    results: CalculatedOfferResult[];
+    annualKwh: number;
+    annualSmc: number;
+  }>({ results: [], annualKwh: 2700, annualSmc: 1200 });
 
   const [oilRange, setOilRange] = useState<string>('3mo');
   const [loadingWeekly, setLoadingWeekly] = useState<boolean>(true);
@@ -183,9 +193,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Lazy-fetch energy data on page switch (or immediately if initial hash is #luce-gas)
+  // Lazy-fetch energy data on page switch (or immediately if initial hash is #luce-gas / #simulatore)
   useEffect(() => {
-    if (activePage === 'energy' && !energyData && !loadingEnergy) {
+    if ((activePage === 'energy' || activePage === 'simulator') && !energyData && !loadingEnergy) {
       void fetchEnergy();
     }
   }, [activePage, energyData, loadingEnergy, fetchEnergy]);
@@ -206,7 +216,13 @@ export default function App() {
   const handleSelectPage = (page: ActivePage) => {
     setActivePage(page);
     if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', page === 'energy' ? '#luce-gas' : '#carburanti');
+      const hash =
+        page === 'energy'
+          ? '#luce-gas'
+          : page === 'simulator'
+            ? '#simulatore'
+            : '#carburanti';
+      window.history.replaceState(null, '', hash);
     }
   };
 
@@ -222,7 +238,50 @@ export default function App() {
     void fetchOil(oilRange, true);
   };
 
+  const handleSimulatorComputedChange = useCallback(
+    (results: CalculatedOfferResult[], annualKwh: number, annualSmc: number) => {
+      simulatorExportRef.current = { results, annualKwh, annualSmc };
+    },
+    []
+  );
+
   const handleExportCsv = () => {
+    if (activePage === 'simulator' && simulatorExportRef.current.results.length > 0) {
+      const { results, annualKwh, annualSmc } = simulatorExportRef.current;
+      const header = [
+        'Fornitore',
+        'Offerta',
+        'Tipo_Tariffa',
+        'Consumo_Annuo_kWh',
+        'Consumo_Annuo_Smc',
+        'Prezzo_Effettivo_Luce_EUR_kWh',
+        'Totale_Annuo_Luce_IVA_Incl_EUR',
+        'Prezzo_Effettivo_Gas_EUR_Smc',
+        'Totale_Annuo_Gas_IVA_Incl_EUR',
+        'Totale_Annuo_Luce_Gas_EUR',
+        'Spesa_Media_Mensile_EUR',
+      ].join(';');
+      const lines = results.map((r) =>
+        [
+          r.offer.providerName,
+          r.offer.offerName,
+          r.offer.pricingType === 'indexed' ? 'Indicizzato_PUN_ARERA' : 'Prezzo_Fisso',
+          annualKwh,
+          annualSmc,
+          r.effectiveElecUnitKwh.toFixed(4),
+          r.elecTotalYear.toFixed(2),
+          r.effectiveGasUnitSmc.toFixed(4),
+          r.gasTotalYear.toFixed(2),
+          r.combinedTotalYear.toFixed(2),
+          r.combinedTotalMonth.toFixed(2),
+        ].join(';')
+      );
+      downloadCsvText(
+        'simulazione_bolletta_annua_luce_gas.csv',
+        [header, ...lines].join('\n')
+      );
+      return;
+    }
     if (activePage === 'energy' && energyData) {
       const header = [
         'Settimana_Luce',
@@ -339,7 +398,7 @@ export default function App() {
 
       {/* Mobile-only compact page switcher */}
       <div className="relative z-10 md:hidden bg-white border-b border-slate-200 px-4 py-2">
-        <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg">
           <button
             type="button"
             onClick={() => handleSelectPage('fuel')}
@@ -347,7 +406,7 @@ export default function App() {
               activePage === 'fuel' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
             }`}
           >
-            Carburanti &amp; Greggio
+            Carburanti
           </button>
           <button
             type="button"
@@ -357,6 +416,15 @@ export default function App() {
             }`}
           >
             Luce &amp; Gas
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSelectPage('simulator')}
+            className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'simulator' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            Simulatore
           </button>
         </div>
       </div>
@@ -488,12 +556,23 @@ export default function App() {
               loadingWeekly={loadingWeekly}
             />
           </>
-        ) : (
+        ) : activePage === 'energy' ? (
           <EnergyPage
             data={energyData}
             loading={loadingEnergy}
             errorMsg={energyError}
             onRefresh={() => void fetchEnergy(true)}
+            onOpenSimulator={() => {
+              handleSelectPage('simulator');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        ) : (
+          <EnergySimulatorPage
+            data={energyData}
+            loading={loadingEnergy}
+            onRefresh={() => void fetchEnergy(true)}
+            onComputedResultsChange={handleSimulatorComputedChange}
           />
         )}
       </main>
