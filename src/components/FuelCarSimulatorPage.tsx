@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRightLeft,
   Car,
   Check,
+  FileText,
   Fuel,
   Gauge,
+  Info,
+  Plus,
   RefreshCw,
   RotateCcw,
   Settings2,
   ShieldCheck,
+  Trash2,
   Wrench,
 } from 'lucide-react';
 import {
@@ -29,18 +34,42 @@ import {
 } from '../utils/formatters.ts';
 import { EditorialImage } from './EditorialImage.tsx';
 
-export type CarFuelType = 'petrol_self' | 'diesel_self' | 'gpl' | 'petrol_servito' | 'diesel_servito' | 'custom';
+export type CarFuelType =
+  | 'petrol_self'
+  | 'diesel_self'
+  | 'gpl'
+  | 'petrol_servito'
+  | 'diesel_servito'
+  | 'custom';
 
 export interface MaintenanceIntervalItem {
   id: string;
   label: string;
+  shortLabel: string;
   description: string;
   costEur: number;
   intervalKm: number;
   enabled: boolean;
 }
 
+export interface SecondCarComparisonConfig {
+  enabled: boolean;
+  name: string;
+  segmentId: string;
+  fuelType: CarFuelType;
+  customFuelPriceEurL: number;
+  kmPerLiter: number;
+  tagliandoCost: number;
+  tagliandoKm: number;
+  tiresCost: number;
+  tiresKm: number;
+  brakesExtraPer100Km: number;
+  bolloAnnualEur: number;
+  insuranceAnnualEur: number;
+}
+
 export interface CarSimulatorState {
+  carName: string;
   carSegmentId: string;
   fuelType: CarFuelType;
   selectedRegion: string; // 'national' or region name from MIMIT
@@ -49,46 +78,74 @@ export interface CarSimulatorState {
   kmPerLiter: number; // e.g. 16.5 km/L (100 / kmPerLiter = L/100km)
   includeMaintenance: boolean;
   maintenanceItems: MaintenanceIntervalItem[];
-  includeFixedAnnualCosts: boolean;
+  // Bollo & Fixed Annual Costs (separated so Bollo is always clear and active by default)
+  includeBollo: boolean;
+  bolloPowerKw: number;
   bolloAnnualEur: number;
+  includeInsuranceAndRevision: boolean;
   insuranceAnnualEur: number;
   revisionBiennialEur: number;
+  // Optional 2nd car comparison
+  secondCar: SecondCarComparisonConfig;
 }
 
 export interface ComputedCarCostSummary {
+  carName: string;
   fuelPriceEurL: number;
   fuelLabel: string;
   annualKm: number;
+  monthlyKm: number;
+  dailyKm: number;
   kmPerLiter: number;
   litersPer100Km: number;
+  monthlyLiters: number;
   annualLiters: number;
+  fullTank50LCost: number;
+  tanks50LPerMonth: number;
+  tanks50LPerYear: number;
   // Fuel only
   fuelPer100Km: number;
   fuelPerKm: number;
+  fuelDaily: number;
   fuelMonthly: number;
   fuelAnnual: number;
-  // Maintenance (km-based)
+  // Maintenance (km-based: tagliandi, gomme, freni, straordinaria)
   maintenancePer100Km: number;
   maintenanceMonthly: number;
   maintenanceAnnual: number;
   maintenanceBreakdown: Array<{
     id: string;
     label: string;
+    shortLabel: string;
     costEur: number;
     intervalKm: number;
+    everyMonths: number;
+    everyYears: number;
     per100Km: number;
     monthly: number;
     annual: number;
   }>;
-  // Fixed annual (optional)
+  // Bollo + Fixed annual (Bollo, RC Auto, Revisione)
+  bolloPer100Km: number;
+  bolloMonthly: number;
+  bolloAnnual: number;
+  otherFixedPer100Km: number;
+  otherFixedMonthly: number;
+  otherFixedAnnual: number;
   fixedPer100Km: number;
   fixedMonthly: number;
   fixedAnnual: number;
-  // Grand Totals
+  // Non-fuel expenses combined (Manutenzione + Bollo + Fissi)
+  expensesPer100Km: number;
+  expensesMonthly: number;
+  expensesAnnual: number;
+  // Grand Totals (Carburante + Tagliandi/Gomme + Bollo/Fissi)
   totalPer100Km: number;
   totalPerKm: number;
+  totalDaily: number;
   totalMonthly: number;
   totalAnnual: number;
+  totalFiveYears: number;
 }
 
 interface FuelCarSimulatorPageProps {
@@ -99,7 +156,7 @@ interface FuelCarSimulatorPageProps {
   onComputedSummaryChange?: (summary: ComputedCarCostSummary) => void;
 }
 
-const STORAGE_KEY_CAR_SIM = 'osservatorio_car_fuel_simulator_v1';
+const STORAGE_KEY_CAR_SIM = 'osservatorio_car_fuel_simulator_v2';
 
 interface CarSegmentPreset {
   id: string;
@@ -107,6 +164,7 @@ interface CarSegmentPreset {
   subtitle: string;
   defaultFuelType: CarFuelType;
   kmPerLiter: number;
+  powerKw: number;
   tagliandoCost: number;
   tagliandoKm: number;
   tiresCost: number;
@@ -123,9 +181,10 @@ const CAR_SEGMENT_PRESETS: CarSegmentPreset[] = [
   {
     id: 'citycar',
     label: 'Citycar / Utilitaria',
-    subtitle: 'Es. Panda, Ypsilon, Clio · ~18,5 km/L',
+    subtitle: 'Es. Panda, Ypsilon, Clio · ~18,5 km/L · 51 kW',
     defaultFuelType: 'petrol_self',
     kmPerLiter: 18.5,
+    powerKw: 51,
     tagliandoCost: 210,
     tagliandoKm: 15000,
     tiresCost: 340,
@@ -134,15 +193,16 @@ const CAR_SEGMENT_PRESETS: CarSegmentPreset[] = [
     brakesKm: 45000,
     extraMaintCost: 380,
     extraMaintKm: 80000,
-    bolloEur: 150,
+    bolloEur: 132,
     insuranceEur: 480,
   },
   {
     id: 'compact',
     label: 'Berlina / Compatta Media',
-    subtitle: 'Es. Golf, Tipo, Focus · ~16,5 km/L',
+    subtitle: 'Es. Golf, Tipo, Focus · ~16,5 km/L · 85 kW',
     defaultFuelType: 'petrol_self',
     kmPerLiter: 16.5,
+    powerKw: 85,
     tagliandoCost: 270,
     tagliandoKm: 15000,
     tiresCost: 420,
@@ -151,15 +211,16 @@ const CAR_SEGMENT_PRESETS: CarSegmentPreset[] = [
     brakesKm: 45000,
     extraMaintCost: 480,
     extraMaintKm: 85000,
-    bolloEur: 210,
+    bolloEur: 219,
     insuranceEur: 560,
   },
   {
     id: 'suv_diesel',
     label: 'SUV / Crossover Diesel',
-    subtitle: 'Es. Tiguan, Tonale, Qashqai · ~17,5 km/L',
+    subtitle: 'Es. Tiguan, Tonale, Qashqai · ~17,5 km/L · 110 kW',
     defaultFuelType: 'diesel_self',
     kmPerLiter: 17.5,
+    powerKw: 110,
     tagliandoCost: 330,
     tagliandoKm: 20000,
     tiresCost: 560,
@@ -168,15 +229,16 @@ const CAR_SEGMENT_PRESETS: CarSegmentPreset[] = [
     brakesKm: 40000,
     extraMaintCost: 620,
     extraMaintKm: 90000,
-    bolloEur: 290,
+    bolloEur: 297,
     insuranceEur: 680,
   },
   {
     id: 'gpl_commuter',
     label: 'Auto a GPL Pendolare',
-    subtitle: 'Es. Duster/Sandero/Captur GPL · ~13,5 km/L',
+    subtitle: 'Es. Duster, Sandero, Captur GPL · ~13,5 km/L · 74 kW',
     defaultFuelType: 'gpl',
     kmPerLiter: 13.5,
+    powerKw: 74,
     tagliandoCost: 250,
     tagliandoKm: 15000,
     tiresCost: 380,
@@ -185,8 +247,26 @@ const CAR_SEGMENT_PRESETS: CarSegmentPreset[] = [
     brakesKm: 45000,
     extraMaintCost: 420,
     extraMaintKm: 80000,
-    bolloEur: 175,
+    bolloEur: 191,
     insuranceEur: 520,
+  },
+  {
+    id: 'full_hybrid',
+    label: 'Ibrida Full Hybrid',
+    subtitle: 'Es. Yaris/Corolla Cross Hybrid · ~22,5 km/L · 85 kW',
+    defaultFuelType: 'petrol_self',
+    kmPerLiter: 22.5,
+    powerKw: 85,
+    tagliandoCost: 260,
+    tagliandoKm: 15000,
+    tiresCost: 420,
+    tiresKm: 50000,
+    brakesCost: 220,
+    brakesKm: 65000,
+    extraMaintCost: 400,
+    extraMaintKm: 90000,
+    bolloEur: 219,
+    insuranceEur: 540,
   },
 ];
 
@@ -197,11 +277,21 @@ const MILEAGE_PRESETS = [
   { km: 25000, label: '25.000 km/anno (Pendolare)' },
 ] as const;
 
+/** Calcolo tariffa standard nazionale Bollo Auto (Euro 4/5/6: 2,58 €/kW fino a 100 kW + 3,87 €/kW oltre 100 kW) */
+function estimateBolloFromKw(kw: number): number {
+  const safeKw = Math.max(0, kw);
+  if (safeKw <= 100) {
+    return Math.round(safeKw * 2.58);
+  }
+  return Math.round(100 * 2.58 + (safeKw - 100) * 3.87);
+}
+
 function buildDefaultMaintenanceItems(preset: CarSegmentPreset): MaintenanceIntervalItem[] {
   return [
     {
       id: 'tagliando',
       label: 'Tagliando ordinario (olio, filtri, controlli)',
+      shortLabel: 'Tagliando ordinario',
       description: 'Manutenzione periodica programmata',
       costEur: preset.tagliandoCost,
       intervalKm: preset.tagliandoKm,
@@ -210,6 +300,7 @@ function buildDefaultMaintenanceItems(preset: CarSegmentPreset): MaintenanceInte
     {
       id: 'tires',
       label: 'Pneumatici (treno 4 gomme + montaggio)',
+      shortLabel: 'Consumo Gomme',
       description: 'Sostituzione per usura battistrada e convergenza',
       costEur: preset.tiresCost,
       intervalKm: preset.tiresKm,
@@ -218,6 +309,7 @@ function buildDefaultMaintenanceItems(preset: CarSegmentPreset): MaintenanceInte
     {
       id: 'brakes',
       label: 'Freni (pastiglie e dischi)',
+      shortLabel: 'Pastiglie e Dischi Freni',
       description: 'Materiale d’attrito impianto frenante',
       costEur: preset.brakesCost,
       intervalKm: preset.brakesKm,
@@ -226,6 +318,7 @@ function buildDefaultMaintenanceItems(preset: CarSegmentPreset): MaintenanceInte
     {
       id: 'extra',
       label: 'Batteria, cinghia/distribuzione e imprevisti',
+      shortLabel: 'Distribuzione / Straordinaria',
       description: 'Componenti a lunga percorrenza (batteria 12V, cinghia, candele/ammortizzatori)',
       costEur: preset.extraMaintCost,
       intervalKm: preset.extraMaintKm,
@@ -234,8 +327,31 @@ function buildDefaultMaintenanceItems(preset: CarSegmentPreset): MaintenanceInte
   ];
 }
 
+function buildDefaultSecondCar(): SecondCarComparisonConfig {
+  const gplPreset = CAR_SEGMENT_PRESETS[3]; // Auto GPL Pendolare
+  return {
+    enabled: false,
+    name: '2ª Auto (es. Auto a GPL)',
+    segmentId: gplPreset.id,
+    fuelType: gplPreset.defaultFuelType,
+    customFuelPriceEurL: 0.72,
+    kmPerLiter: gplPreset.kmPerLiter,
+    tagliandoCost: gplPreset.tagliandoCost,
+    tagliandoKm: gplPreset.tagliandoKm,
+    tiresCost: gplPreset.tiresCost,
+    tiresKm: gplPreset.tiresKm,
+    brakesExtraPer100Km: Number(
+      (((gplPreset.brakesCost / gplPreset.brakesKm) + (gplPreset.extraMaintCost / gplPreset.extraMaintKm)) * 100).toFixed(2)
+    ),
+    bolloAnnualEur: gplPreset.bolloEur,
+    insuranceAnnualEur: gplPreset.insuranceEur,
+  };
+}
+
 function getInitialCarState(): CarSimulatorState {
-  const defaultPreset = CAR_SEGMENT_PRESETS[1]; // Berlina / Compatta Media (420€ gomme ogni 50.000 km)
+  const defaultPreset = CAR_SEGMENT_PRESETS[1]; // Berlina / Compatta Media
+  const defaultSecondCar = buildDefaultSecondCar();
+
   if (typeof window !== 'undefined') {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY_CAR_SIM);
@@ -243,6 +359,7 @@ function getInitialCarState(): CarSimulatorState {
         const parsed = JSON.parse(raw) as Partial<CarSimulatorState>;
         if (parsed && typeof parsed.annualKm === 'number' && Array.isArray(parsed.maintenanceItems)) {
           return {
+            carName: parsed.carName ?? 'La mia Auto (1ª Auto)',
             carSegmentId: parsed.carSegmentId ?? defaultPreset.id,
             fuelType: parsed.fuelType ?? 'petrol_self',
             selectedRegion: parsed.selectedRegion ?? 'national',
@@ -250,11 +367,17 @@ function getInitialCarState(): CarSimulatorState {
             annualKm: parsed.annualKm,
             kmPerLiter: parsed.kmPerLiter ?? defaultPreset.kmPerLiter,
             includeMaintenance: parsed.includeMaintenance ?? true,
-            maintenanceItems: parsed.maintenanceItems,
-            includeFixedAnnualCosts: parsed.includeFixedAnnualCosts ?? false,
+            maintenanceItems: parsed.maintenanceItems.map((it) => ({
+              ...it,
+              shortLabel: it.shortLabel ?? it.label.split('(')[0].trim(),
+            })),
+            includeBollo: parsed.includeBollo ?? true,
+            bolloPowerKw: parsed.bolloPowerKw ?? defaultPreset.powerKw,
             bolloAnnualEur: parsed.bolloAnnualEur ?? defaultPreset.bolloEur,
+            includeInsuranceAndRevision: parsed.includeInsuranceAndRevision ?? false,
             insuranceAnnualEur: parsed.insuranceAnnualEur ?? defaultPreset.insuranceEur,
             revisionBiennialEur: parsed.revisionBiennialEur ?? 79,
+            secondCar: parsed.secondCar ?? defaultSecondCar,
           };
         }
       }
@@ -264,6 +387,7 @@ function getInitialCarState(): CarSimulatorState {
   }
 
   return {
+    carName: 'La mia Auto (1ª Auto)',
     carSegmentId: defaultPreset.id,
     fuelType: defaultPreset.defaultFuelType,
     selectedRegion: 'national',
@@ -272,10 +396,13 @@ function getInitialCarState(): CarSimulatorState {
     kmPerLiter: defaultPreset.kmPerLiter,
     includeMaintenance: true,
     maintenanceItems: buildDefaultMaintenanceItems(defaultPreset),
-    includeFixedAnnualCosts: false,
+    includeBollo: true,
+    bolloPowerKw: defaultPreset.powerKw,
     bolloAnnualEur: defaultPreset.bolloEur,
+    includeInsuranceAndRevision: false,
     insuranceAnnualEur: defaultPreset.insuranceEur,
     revisionBiennialEur: 79,
+    secondCar: defaultSecondCar,
   };
 }
 
@@ -297,8 +424,8 @@ export function FuelCarSimulatorPage({
     }
   }, [state]);
 
-  // Resolve official fuel price based on selected fuelType and region
-  const resolvedFuel = useMemo(() => {
+  // Resolve official fuel prices based on selected region
+  const officialPrices = useMemo(() => {
     const regionObj =
       state.selectedRegion !== 'national'
         ? mimit?.regions.find((r) => r.region === state.selectedRegion) ?? null
@@ -315,39 +442,59 @@ export function FuelCarSimulatorPage({
     const petrolServito = regionObj?.petrolServito ?? nationalPetrolServito;
     const dieselServito = regionObj?.dieselServito ?? nationalDieselServito;
     const gpl = nationalGpl;
-
     const regionSuffix = regionObj ? ` (${regionObj.region})` : ' (Media Italia)';
 
-    switch (state.fuelType) {
-      case 'petrol_self':
-        return { price: petrolSelf, label: `Benzina Self${regionSuffix}`,allPrices: { petrolSelf, dieselSelf, gpl } };
-      case 'diesel_self':
-        return { price: dieselSelf, label: `Gasolio Self${regionSuffix}`, allPrices: { petrolSelf, dieselSelf, gpl } };
-      case 'gpl':
-        return { price: gpl, label: 'GPL Auto (Media MIMIT)', allPrices: { petrolSelf, dieselSelf, gpl } };
-      case 'petrol_servito':
-        return { price: petrolServito, label: `Benzina Servito${regionSuffix}`, allPrices: { petrolSelf, dieselSelf, gpl } };
-      case 'diesel_servito':
-        return { price: dieselServito, label: `Gasolio Servito${regionSuffix}`, allPrices: { petrolSelf, dieselSelf, gpl } };
-      case 'custom':
-        return {
-          price: Math.max(0.1, state.customFuelPriceEurL),
-          label: 'Prezzo Personalizzato',
-          allPrices: { petrolSelf, dieselSelf, gpl },
-        };
-    }
-  }, [state.fuelType, state.selectedRegion, state.customFuelPriceEurL, mimit, latestWeekly]);
+    const resolveForType = (type: CarFuelType, customPrice: number) => {
+      switch (type) {
+        case 'petrol_self':
+          return { price: petrolSelf, label: `Benzina Self${regionSuffix}` };
+        case 'diesel_self':
+          return { price: dieselSelf, label: `Gasolio Self${regionSuffix}` };
+        case 'gpl':
+          return { price: gpl, label: 'GPL Auto (Media MIMIT)' };
+        case 'petrol_servito':
+          return { price: petrolServito, label: `Benzina Servito${regionSuffix}` };
+        case 'diesel_servito':
+          return { price: dieselServito, label: `Gasolio Servito${regionSuffix}` };
+        case 'custom':
+          return { price: Math.max(0.1, customPrice), label: 'Prezzo Personalizzato' };
+      }
+    };
+
+    return {
+      petrolSelf,
+      dieselSelf,
+      petrolServito,
+      dieselServito,
+      gpl,
+      regionSuffix,
+      resolveForType,
+    };
+  }, [state.selectedRegion, mimit, latestWeekly]);
+
+  const resolvedFuel = useMemo(
+    () => officialPrices.resolveForType(state.fuelType, state.customFuelPriceEurL),
+    [officialPrices, state.fuelType, state.customFuelPriceEurL]
+  );
 
   const summary = useMemo<ComputedCarCostSummary>(() => {
     const safeKmPerLiter = Math.max(1, state.kmPerLiter);
     const litersPer100Km = 100 / safeKmPerLiter;
     const annualKm = Math.max(0, state.annualKm);
+    const monthlyKm = annualKm / 12;
+    const dailyKm = annualKm / 365;
     const annualLiters = (annualKm / 100) * litersPer100Km;
+    const monthlyLiters = annualLiters / 12;
+
+    const fullTank50LCost = 50 * resolvedFuel.price;
+    const tanks50LPerYear = annualLiters / 50;
+    const tanks50LPerMonth = tanks50LPerYear / 12;
 
     const fuelPer100Km = litersPer100Km * resolvedFuel.price;
     const fuelPerKm = fuelPer100Km / 100;
     const fuelAnnual = annualLiters * resolvedFuel.price;
     const fuelMonthly = fuelAnnual / 12;
+    const fuelDaily = fuelAnnual / 365;
 
     const maintenanceBreakdown = state.maintenanceItems
       .filter((item) => state.includeMaintenance && item.enabled && item.intervalKm > 0)
@@ -355,98 +502,211 @@ export function FuelCarSimulatorPage({
         const per100Km = (item.costEur / item.intervalKm) * 100;
         const annual = (annualKm / item.intervalKm) * item.costEur;
         const monthly = annual / 12;
+        const everyYears = annualKm > 0 ? item.intervalKm / annualKm : 0;
+        const everyMonths = everyYears * 12;
         return {
           id: item.id,
           label: item.label,
+          shortLabel: item.shortLabel ?? item.label.split('(')[0].trim(),
           costEur: item.costEur,
           intervalKm: item.intervalKm,
-          per100Km,
-          monthly,
-          annual,
+          everyMonths: Number(everyMonths.toFixed(1)),
+          everyYears: Number(everyYears.toFixed(1)),
+          per100Km: Number(per100Km.toFixed(2)),
+          monthly: Number(monthly.toFixed(2)),
+          annual: Number(annual.toFixed(2)),
         };
       });
 
-    const maintenancePer100Km = maintenanceBreakdown.reduce((acc, cur) => acc + cur.per100Km, 0);
-    const maintenanceAnnual = maintenanceBreakdown.reduce((acc, cur) => acc + cur.annual, 0);
+    const maintenancePer100Km = maintenanceBreakdown.reduce(
+      (acc, cur) => acc + (cur.costEur / cur.intervalKm) * 100,
+      0
+    );
+    const maintenanceAnnual = maintenanceBreakdown.reduce(
+      (acc, cur) => acc + (annualKm / cur.intervalKm) * cur.costEur,
+      0
+    );
     const maintenanceMonthly = maintenanceAnnual / 12;
 
-    const fixedAnnual = state.includeFixedAnnualCosts
-      ? Math.max(0, state.bolloAnnualEur) +
-        Math.max(0, state.insuranceAnnualEur) +
-        Math.max(0, state.revisionBiennialEur) / 2
-      : 0;
-    const fixedMonthly = fixedAnnual / 12;
-    const fixedPer100Km = annualKm > 0 ? (fixedAnnual / annualKm) * 100 : 0;
+    const bolloAnnual = state.includeBollo ? Math.max(0, state.bolloAnnualEur) : 0;
+    const bolloMonthly = bolloAnnual / 12;
+    const bolloPer100Km = annualKm > 0 ? (bolloAnnual / annualKm) * 100 : 0;
 
-    const totalPer100Km = fuelPer100Km + maintenancePer100Km + fixedPer100Km;
+    const otherFixedAnnual = state.includeInsuranceAndRevision
+      ? Math.max(0, state.insuranceAnnualEur) + Math.max(0, state.revisionBiennialEur) / 2
+      : 0;
+    const otherFixedMonthly = otherFixedAnnual / 12;
+    const otherFixedPer100Km = annualKm > 0 ? (otherFixedAnnual / annualKm) * 100 : 0;
+
+    const fixedAnnual = bolloAnnual + otherFixedAnnual;
+    const fixedMonthly = fixedAnnual / 12;
+    const fixedPer100Km = bolloPer100Km + otherFixedPer100Km;
+
+    const expensesPer100Km = maintenancePer100Km + fixedPer100Km;
+    const expensesMonthly = maintenanceMonthly + fixedMonthly;
+    const expensesAnnual = maintenanceAnnual + fixedAnnual;
+
+    const totalPer100Km = fuelPer100Km + expensesPer100Km;
     const totalPerKm = totalPer100Km / 100;
-    const totalAnnual = fuelAnnual + maintenanceAnnual + fixedAnnual;
+    const totalAnnual = fuelAnnual + expensesAnnual;
     const totalMonthly = totalAnnual / 12;
+    const totalDaily = totalAnnual / 365;
+    const totalFiveYears = totalAnnual * 5;
 
     return {
+      carName: state.carName || '1ª Auto',
       fuelPriceEurL: resolvedFuel.price,
       fuelLabel: resolvedFuel.label,
       annualKm,
+      monthlyKm: Math.round(monthlyKm),
+      dailyKm: Number(dailyKm.toFixed(1)),
       kmPerLiter: safeKmPerLiter,
       litersPer100Km: Number(litersPer100Km.toFixed(2)),
+      monthlyLiters: Number(monthlyLiters.toFixed(1)),
       annualLiters: Number(annualLiters.toFixed(1)),
+      fullTank50LCost: Number(fullTank50LCost.toFixed(2)),
+      tanks50LPerMonth: Number(tanks50LPerMonth.toFixed(1)),
+      tanks50LPerYear: Number(tanks50LPerYear.toFixed(1)),
       fuelPer100Km: Number(fuelPer100Km.toFixed(2)),
       fuelPerKm: Number(fuelPerKm.toFixed(3)),
+      fuelDaily: Number(fuelDaily.toFixed(2)),
       fuelMonthly: Number(fuelMonthly.toFixed(2)),
       fuelAnnual: Number(fuelAnnual.toFixed(2)),
       maintenancePer100Km: Number(maintenancePer100Km.toFixed(2)),
       maintenanceMonthly: Number(maintenanceMonthly.toFixed(2)),
       maintenanceAnnual: Number(maintenanceAnnual.toFixed(2)),
       maintenanceBreakdown,
+      bolloPer100Km: Number(bolloPer100Km.toFixed(2)),
+      bolloMonthly: Number(bolloMonthly.toFixed(2)),
+      bolloAnnual: Number(bolloAnnual.toFixed(2)),
+      otherFixedPer100Km: Number(otherFixedPer100Km.toFixed(2)),
+      otherFixedMonthly: Number(otherFixedMonthly.toFixed(2)),
+      otherFixedAnnual: Number(otherFixedAnnual.toFixed(2)),
+      fixedPer100Km: Number(fixedPer100Km.toFixed(2)),
+      fixedMonthly: Number(fixedMonthly.toFixed(2)),
+      fixedAnnual: Number(fixedAnnual.toFixed(2)),
+      expensesPer100Km: Number(expensesPer100Km.toFixed(2)),
+      expensesMonthly: Number(expensesMonthly.toFixed(2)),
+      expensesAnnual: Number(expensesAnnual.toFixed(2)),
+      totalPer100Km: Number(totalPer100Km.toFixed(2)),
+      totalPerKm: Number(totalPerKm.toFixed(3)),
+      totalDaily: Number(totalDaily.toFixed(2)),
+      totalMonthly: Number(totalMonthly.toFixed(2)),
+      totalAnnual: Number(totalAnnual.toFixed(2)),
+      totalFiveYears: Number(totalFiveYears.toFixed(2)),
+    };
+  }, [state, resolvedFuel]);
+
+  // Compute optional 2nd Car summary on the same annualKm
+  const secondCarSummary = useMemo(() => {
+    const sc = state.secondCar;
+    const fuelResolved = officialPrices.resolveForType(sc.fuelType, sc.customFuelPriceEurL);
+    const safeKmL = Math.max(1, sc.kmPerLiter);
+    const liters100 = 100 / safeKmL;
+    const annualKm = Math.max(0, state.annualKm);
+
+    const fuelPer100Km = liters100 * fuelResolved.price;
+    const fuelAnnual = (annualKm / 100) * fuelPer100Km;
+    const fuelMonthly = fuelAnnual / 12;
+
+    const tagliandoPer100 = sc.tagliandoKm > 0 ? (sc.tagliandoCost / sc.tagliandoKm) * 100 : 0;
+    const tiresPer100 = sc.tiresKm > 0 ? (sc.tiresCost / sc.tiresKm) * 100 : 0;
+    const maintPer100Km = state.includeMaintenance
+      ? tagliandoPer100 + tiresPer100 + Math.max(0, sc.brakesExtraPer100Km)
+      : 0;
+    const maintAnnual = (annualKm / 100) * maintPer100Km;
+    const maintMonthly = maintAnnual / 12;
+
+    const bolloAnnual = state.includeBollo ? Math.max(0, sc.bolloAnnualEur) : 0;
+    const otherFixedAnnual = state.includeInsuranceAndRevision
+      ? Math.max(0, sc.insuranceAnnualEur) + Math.max(0, state.revisionBiennialEur) / 2
+      : 0;
+    const fixedAnnual = bolloAnnual + otherFixedAnnual;
+    const fixedMonthly = fixedAnnual / 12;
+    const fixedPer100Km = annualKm > 0 ? (fixedAnnual / annualKm) * 100 : 0;
+
+    const totalPer100Km = fuelPer100Km + maintPer100Km + fixedPer100Km;
+    const totalAnnual = fuelAnnual + maintAnnual + fixedAnnual;
+    const totalMonthly = totalAnnual / 12;
+
+    return {
+      name: sc.name || '2ª Auto',
+      fuelLabel: fuelResolved.label,
+      fuelPriceEurL: fuelResolved.price,
+      litersPer100Km: Number(liters100.toFixed(2)),
+      fuelPer100Km: Number(fuelPer100Km.toFixed(2)),
+      fuelMonthly: Number(fuelMonthly.toFixed(2)),
+      fuelAnnual: Number(fuelAnnual.toFixed(2)),
+      maintPer100Km: Number(maintPer100Km.toFixed(2)),
+      maintMonthly: Number(maintMonthly.toFixed(2)),
+      maintAnnual: Number(maintAnnual.toFixed(2)),
       fixedPer100Km: Number(fixedPer100Km.toFixed(2)),
       fixedMonthly: Number(fixedMonthly.toFixed(2)),
       fixedAnnual: Number(fixedAnnual.toFixed(2)),
       totalPer100Km: Number(totalPer100Km.toFixed(2)),
-      totalPerKm: Number(totalPerKm.toFixed(3)),
       totalMonthly: Number(totalMonthly.toFixed(2)),
       totalAnnual: Number(totalAnnual.toFixed(2)),
     };
-  }, [state, resolvedFuel]);
+  }, [
+    state.secondCar,
+    state.annualKm,
+    state.includeMaintenance,
+    state.includeBollo,
+    state.includeInsuranceAndRevision,
+    state.revisionBiennialEur,
+    officialPrices,
+  ]);
 
   useEffect(() => {
     onComputedSummaryChange?.(summary);
   }, [summary, onComputedSummaryChange]);
 
-  // Comparison chart data across timeframes & across fuel types (Benzina vs Gasolio vs GPL)
+  // Comparison chart data across fuel types (and 2nd car if enabled)
   const fuelComparisonChartData = useMemo(() => {
-    const { petrolSelf, dieselSelf, gpl } = resolvedFuel.allPrices;
+    const { petrolSelf, dieselSelf, gpl } = officialPrices;
     const kmFactor = state.annualKm / 100;
     const liters100 = 100 / Math.max(1, state.kmPerLiter);
 
-    // Also compute equivalent Diesel (~15% more efficient) and GPL (~20% more consumption) for realistic benchmark
     const rows = [
       {
-        name: 'La tua configurazione',
+        name: state.carName || '1ª Auto (Attuale)',
         carburante: summary.fuelAnnual,
         manutenzione: summary.maintenanceAnnual,
-        costiFissi: summary.fixedAnnual,
+        bolloEFissi: summary.fixedAnnual,
       },
+    ];
+
+    if (state.secondCar.enabled) {
+      rows.push({
+        name: secondCarSummary.name,
+        carburante: secondCarSummary.fuelAnnual,
+        manutenzione: secondCarSummary.maintAnnual,
+        bolloEFissi: secondCarSummary.fixedAnnual,
+      });
+    }
+
+    rows.push(
       {
-        name: 'Stessa auto a Benzina Self',
+        name: 'Stessa auto Benzina',
         carburante: Number((liters100 * petrolSelf * kmFactor).toFixed(2)),
         manutenzione: summary.maintenanceAnnual,
-        costiFissi: summary.fixedAnnual,
+        bolloEFissi: summary.fixedAnnual,
       },
       {
         name: 'Equiv. Gasolio (+15% km/L)',
         carburante: Number(((100 / (state.kmPerLiter * 1.15)) * dieselSelf * kmFactor).toFixed(2)),
         manutenzione: Number((summary.maintenanceAnnual * 1.05).toFixed(2)),
-        costiFissi: summary.fixedAnnual,
+        bolloEFissi: summary.fixedAnnual,
       },
       {
         name: 'Equiv. GPL (-18% km/L)',
         carburante: Number(((100 / (state.kmPerLiter * 0.82)) * gpl * kmFactor).toFixed(2)),
         manutenzione: Number((summary.maintenanceAnnual * 1.04).toFixed(2)),
-        costiFissi: summary.fixedAnnual,
-      },
-    ];
+        bolloEFissi: summary.fixedAnnual,
+      }
+    );
     return rows;
-  }, [resolvedFuel, state.annualKm, state.kmPerLiter, summary]);
+  }, [officialPrices, state.annualKm, state.kmPerLiter, state.carName, state.secondCar.enabled, summary, secondCarSummary]);
 
   const handleApplySegmentPreset = (preset: CarSegmentPreset) => {
     setState((prev) => ({
@@ -455,8 +715,31 @@ export function FuelCarSimulatorPage({
       fuelType: preset.defaultFuelType,
       kmPerLiter: preset.kmPerLiter,
       maintenanceItems: buildDefaultMaintenanceItems(preset),
+      bolloPowerKw: preset.powerKw,
       bolloAnnualEur: preset.bolloEur,
       insuranceAnnualEur: preset.insuranceEur,
+    }));
+  };
+
+  const handleApplySecondCarPreset = (preset: CarSegmentPreset) => {
+    setState((prev) => ({
+      ...prev,
+      secondCar: {
+        ...prev.secondCar,
+        name: `2ª Auto (${preset.label})`,
+        segmentId: preset.id,
+        fuelType: preset.defaultFuelType,
+        kmPerLiter: preset.kmPerLiter,
+        tagliandoCost: preset.tagliandoCost,
+        tagliandoKm: preset.tagliandoKm,
+        tiresCost: preset.tiresCost,
+        tiresKm: preset.tiresKm,
+        brakesExtraPer100Km: Number(
+          (((preset.brakesCost / preset.brakesKm) + (preset.extraMaintCost / preset.extraMaintKm)) * 100).toFixed(2)
+        ),
+        bolloAnnualEur: preset.bolloEur,
+        insuranceAnnualEur: preset.insuranceEur,
+      },
     }));
   };
 
@@ -476,6 +759,7 @@ export function FuelCarSimulatorPage({
   const handleReset = () => {
     const defaultPreset = CAR_SEGMENT_PRESETS[1];
     setState({
+      carName: 'La mia Auto (1ª Auto)',
       carSegmentId: defaultPreset.id,
       fuelType: defaultPreset.defaultFuelType,
       selectedRegion: 'national',
@@ -484,14 +768,19 @@ export function FuelCarSimulatorPage({
       kmPerLiter: defaultPreset.kmPerLiter,
       includeMaintenance: true,
       maintenanceItems: buildDefaultMaintenanceItems(defaultPreset),
-      includeFixedAnnualCosts: false,
+      includeBollo: true,
+      bolloPowerKw: defaultPreset.powerKw,
       bolloAnnualEur: defaultPreset.bolloEur,
+      includeInsuranceAndRevision: false,
       insuranceAnnualEur: defaultPreset.insuranceEur,
       revisionBiennialEur: 79,
+      secondCar: buildDefaultSecondCar(),
     });
   };
 
   const litersPer100Input = Number((100 / Math.max(1, state.kmPerLiter)).toFixed(1));
+  const tagliandoItem = summary.maintenanceBreakdown.find((i) => i.id === 'tagliando');
+  const tiresItem = summary.maintenanceBreakdown.find((i) => i.id === 'tires');
 
   return (
     <div className="space-y-8">
@@ -519,11 +808,11 @@ export function FuelCarSimulatorPage({
             </div>
 
             <h1 className="mt-3 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-[1.12]">
-              Simulatore Spesa Auto: 100 km, Mese, Anno e Manutenzione
+              Simulatore Spesa Auto: 100 km, Mese, Anno, Tagliandi, Gomme e Bollo
             </h1>
 
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-              Calcola quanto spendi di <strong>solo carburante</strong> e quanto ti costa realmente l&apos;auto <strong>ogni 100 km, al mese e all&apos;anno</strong> includendo tagliandi ordinari, consumo gomme e freni (con stime attendibili precompilate o personalizzabili in base alla frequenza in km, es. <em>gomme 420 € ogni 50.000 km</em>).
+              Visualizza subito sia la spesa per <strong>100 km Solo Carburante</strong> sia la <strong>Spesa per 100 km Totale (Carburante + Tagliandi, Gomme, Freni e Bollo)</strong>, con il dettaglio di quanto spendi o devi mettere da parte <strong>ogni mese</strong> e <strong>ogni anno</strong> e la possibilità opzionale di confrontare una <strong>2ª Auto</strong>.
             </p>
           </div>
 
@@ -533,15 +822,29 @@ export function FuelCarSimulatorPage({
               onClick={() =>
                 setState((prev) => ({
                   ...prev,
-                  includeMaintenance: !prev.includeMaintenance,
+                  secondCar: {
+                    ...prev.secondCar,
+                    enabled: !prev.secondCar.enabled,
+                  },
                 }))
               }
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                state.secondCar.enabled
+                  ? 'bg-blue-700 text-white hover:bg-blue-800'
+                  : 'bg-slate-900 text-white hover:bg-slate-800'
+              }`}
             >
-              <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
-              {state.includeMaintenance
-                ? 'Modalità attiva: Carburante + Manutenzione'
-                : 'Modalità attiva: Solo Carburante'}
+              {state.secondCar.enabled ? (
+                <>
+                  <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  Confronto 2ª Auto attivo (Clicca per nascondere)
+                </>
+              ) : (
+                <>
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  Confronta con una 2ª Auto (opzionale)
+                </>
+              )}
             </button>
             <button
               type="button"
@@ -558,7 +861,7 @@ export function FuelCarSimulatorPage({
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Ripristina stime medie
+              Ripristina valori medi
             </button>
           </div>
         </div>
@@ -568,50 +871,71 @@ export function FuelCarSimulatorPage({
             src={heroFuelImg}
             alt="Stazione di servizio moderna al tramonto"
             kicker="Costo chilometrico reale"
-            caption="Carburante ufficiale MIMIT/MASE + usura pneumatici, tagliandi e freni"
+            caption="Carburante ufficiale MIMIT/MASE + tagliandi, usura gomme, freni e bollo"
             className="w-full min-h-[220px] lg:h-full"
           />
         </div>
       </section>
 
-      {/* 4-Column Live Result Strip: Spesa 100 km (Solo Carburante vs Completa), Mensile e Annua */}
+      {/* 4-Column Primary KPI Strip:
+          1) 100 km TOTALE (Carburante + Spese) & Solo Carburante
+          2) Spesa Mensile Tagliandi, Gomme & Bollo (Accantonamento)
+          3) Spesa Media Mensile TOTALE (Carburante + Spese)
+          4) Spesa Annua TOTALE (Carburante + Spese) */}
       <section
-        aria-label="Risultati costo per 100 km, mensile e annuo"
+        aria-label="Indicatori principali spesa per 100 km, mensile e annua"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {/* KPI 1: Spesa per 100 km SOLO CARBURANTE */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
+        {/* KPI 1: SPESA 100 KM TOTALE (Carburante + Tagliandi/Gomme + Bollo) */}
+        <div className="bg-white border-2 border-slate-900 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
-                <Fuel className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-sm font-semibold text-slate-800 leading-tight">
-                  100 km · Solo Carburante
-                </h2>
-                <span className="text-[11px] text-slate-500">
-                  {summary.litersPer100Km.toLocaleString('it-IT')} L/100km a {formatEurPerLiter(summary.fuelPriceEurL)}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center shrink-0">
+                  <Fuel className="w-4 h-4" aria-hidden="true" />
                 </span>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 leading-tight">
+                    Spesa 100 km · TOTALE
+                  </h2>
+                  <span className="text-[11px] text-slate-500">
+                    Carburante + Tagliandi/Gomme + Bollo
+                  </span>
+                </div>
               </div>
             </div>
+
             <div className="mt-3.5 flex items-baseline gap-2">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
-                {formatEur(summary.fuelPer100Km)}
+                {formatEur(summary.totalPer100Km)}
               </span>
-              <span className="text-xs text-slate-500">/ 100 km</span>
+              <span className="text-xs font-medium text-slate-500">/ 100 km</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              pari a <strong>{summary.fuelPerKm.toLocaleString('it-IT', { minimumFractionDigits: 3 })} €/km</strong>
+              Costo reale al km:{' '}
+              <strong className="text-slate-900">
+                {summary.totalPerKm.toLocaleString('it-IT', { minimumFractionDigits: 3 })} €/km
+              </strong>
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Resa: {summary.kmPerLiter.toLocaleString('it-IT')} km/L</span>
-            <span className="font-mono tabular-nums">{summary.annualLiters.toLocaleString('it-IT')} L/anno</span>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-200 space-y-1 text-xs">
+            <div className="flex items-center justify-between text-sky-900 font-semibold">
+              <span>Solo Carburante ({summary.litersPer100Km.toLocaleString('it-IT')} L):</span>
+              <span className="font-mono tabular-nums">{formatEur(summary.fuelPer100Km)}</span>
+            </div>
+            <div className="flex items-center justify-between text-amber-800">
+              <span>Tagliandi, Gomme e Freni:</span>
+              <span className="font-mono tabular-nums">+{formatEur(summary.maintenancePer100Km)}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>Bollo{state.includeInsuranceAndRevision ? ' + RC/Rev.' : ''}:</span>
+              <span className="font-mono tabular-nums">+{formatEur(summary.fixedPer100Km)}</span>
+            </div>
           </div>
         </div>
 
-        {/* KPI 2: Spesa per 100 km MANUTENZIONE & GOMME */}
+        {/* KPI 2: SPESA MENSILE TAGLIANDI, GOMME & BOLLO (Quanto mettere da parte al mese) */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -620,33 +944,45 @@ export function FuelCarSimulatorPage({
               </span>
               <div>
                 <h2 className="text-sm font-semibold text-slate-800 leading-tight">
-                  100 km · Tagliandi e Gomme
+                  Spese Mensili Auto (Extra-Carb.)
                 </h2>
                 <span className="text-[11px] text-slate-500">
-                  Usura chilometrica programmata
+                  Quota mensile tagliandi, gomme e bollo
                 </span>
               </div>
             </div>
+
             <div className="mt-3.5 flex items-baseline gap-2">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
-                {formatEur(summary.maintenancePer100Km)}
+                {formatEur(summary.expensesMonthly)}
               </span>
-              <span className="text-xs text-slate-500">/ 100 km</span>
+              <span className="text-xs text-slate-500">/ mese</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              <strong>{formatEur(summary.maintenanceMonthly)}</strong>/mese ·{' '}
-              <strong>{formatEur(summary.maintenanceAnnual)}</strong>/anno
+              Pari a <strong>{formatEur(summary.expensesAnnual)}/anno</strong> (
+              <strong>{formatEur(summary.expensesPer100Km)}</strong>/100km)
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Totale 100 km (Carb.+Manut.)</span>
-            <strong className="font-mono tabular-nums text-slate-900">
-              {formatEur(summary.totalPer100Km)}
-            </strong>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
+            <div className="flex items-center justify-between text-amber-900 font-medium">
+              <span>Solo Tagliandi, Gomme e Freni:</span>
+              <span className="font-mono tabular-nums">{formatEur(summary.maintenanceMonthly)}/mese</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>Quota mensile Bollo Auto:</span>
+              <span className="font-mono tabular-nums">{formatEur(summary.bolloMonthly)}/mese</span>
+            </div>
+            {state.includeInsuranceAndRevision && (
+              <div className="flex items-center justify-between text-slate-500">
+                <span>Quota RC Auto + Revisione:</span>
+                <span className="font-mono tabular-nums">{formatEur(summary.otherFixedMonthly)}/mese</span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* KPI 3: Spesa MENSILE */}
+        {/* KPI 3: SPESA MEDIA MENSILE TOTALE (Carburante + Tagliandi/Gomme + Bollo) */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -655,13 +991,14 @@ export function FuelCarSimulatorPage({
               </span>
               <div>
                 <h2 className="text-sm font-semibold text-slate-800 leading-tight">
-                  Spesa Media Mensile
+                  Spesa Mensile · TOTALE
                 </h2>
                 <span className="text-[11px] text-slate-500">
-                  Per {Math.round(summary.annualKm / 12).toLocaleString('it-IT')} km/mese
+                  Per {summary.monthlyKm.toLocaleString('it-IT')} km/mese ({summary.monthlyLiters.toLocaleString('it-IT')} L)
                 </span>
               </div>
             </div>
+
             <div className="mt-3.5 flex items-baseline gap-2">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                 {formatEur(summary.totalMonthly)}
@@ -669,16 +1006,27 @@ export function FuelCarSimulatorPage({
               <span className="text-xs text-slate-500">/ mese</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              Solo carburante: <strong>{formatEur(summary.fuelMonthly)}/mese</strong>
+              Circa <strong>{formatEur(summary.totalDaily)}/giorno</strong> tutto incluso
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Quota manutenzione</span>
-            <span className="font-mono tabular-nums">{formatEur(summary.maintenanceMonthly)}/mese</span>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
+            <div className="flex items-center justify-between text-sky-900 font-semibold">
+              <span>Carburante al mese:</span>
+              <span className="font-mono tabular-nums">{formatEur(summary.fuelMonthly)}/mese</span>
+            </div>
+            <div className="flex items-center justify-between text-amber-800">
+              <span>Tagliandi e Gomme al mese:</span>
+              <span className="font-mono tabular-nums">+{formatEur(summary.maintenanceMonthly)}/mese</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>Bollo{state.includeInsuranceAndRevision ? ' + RC/Rev.' : ''} al mese:</span>
+              <span className="font-mono tabular-nums">+{formatEur(summary.fixedMonthly)}/mese</span>
+            </div>
           </div>
         </div>
 
-        {/* KPI 4: Spesa ANNUA */}
+        {/* KPI 4: SPESA TOTALE ANNUA */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5">
@@ -687,13 +1035,14 @@ export function FuelCarSimulatorPage({
               </span>
               <div>
                 <h2 className="text-sm font-semibold text-slate-800 leading-tight">
-                  Spesa Totale Annua
+                  Spesa Annua · TOTALE
                 </h2>
                 <span className="text-[11px] text-slate-500">
-                  Su {summary.annualKm.toLocaleString('it-IT')} km/anno
+                  Su {summary.annualKm.toLocaleString('it-IT')} km/anno ({summary.annualLiters.toLocaleString('it-IT')} L)
                 </span>
               </div>
             </div>
+
             <div className="mt-3.5 flex items-baseline gap-2">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
                 {formatEur(summary.totalAnnual)}
@@ -701,14 +1050,166 @@ export function FuelCarSimulatorPage({
               <span className="text-xs text-slate-500">/ anno</span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              Solo carburante: <strong>{formatEur(summary.fuelAnnual)}/anno</strong>
+              In 5 anni: <strong>{formatEur(summary.totalFiveYears)}</strong>
             </p>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
-            <span>Costo reale al km</span>
-            <strong className="font-mono tabular-nums text-slate-900">
-              {summary.totalPerKm.toLocaleString('it-IT', { minimumFractionDigits: 3 })} €/km
-            </strong>
+
+          <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs">
+            <div className="flex items-center justify-between text-sky-900 font-semibold">
+              <span>Solo Carburante annuo:</span>
+              <span className="font-mono tabular-nums">{formatEur(summary.fuelAnnual)}</span>
+            </div>
+            <div className="flex items-center justify-between text-amber-800">
+              <span>Tagliandi, Gomme e Freni:</span>
+              <span className="font-mono tabular-nums">+{formatEur(summary.maintenanceAnnual)}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>Bollo{state.includeInsuranceAndRevision ? ' + RC/Rev.' : ''} annuo:</span>
+              <span className="font-mono tabular-nums">+{formatEur(summary.fixedAnnual)}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Practical Insights & Monthly/Annual Useful Info Panel */}
+      <section
+        aria-label="Dettaglio spese mensili, annuali e informazioni utili"
+        className="bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Quadro Rapido Spesa Mensile, Annuale e Informazioni Pratiche
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Quanto incide ogni singola voce sul tuo budget mensile e ogni quanto tempo dovrai affrontare tagliando e cambio gomme
+            </p>
+          </div>
+          <span className="text-xs font-mono tabular-nums text-slate-600">
+            Percorrenza: <strong>{summary.monthlyKm.toLocaleString('it-IT')} km/mese</strong> (~{summary.dailyKm.toLocaleString('it-IT')} km/giorno)
+          </span>
+        </div>
+
+        {/* Visual Proportion Bar (Carburante vs Tagliandi/Gomme vs Bollo/Fissi) */}
+        {summary.totalAnnual > 0 && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-slate-700">
+                Ripartizione della tua spesa totale ({formatEur(summary.totalPer100Km)} ogni 100 km · {formatEur(summary.totalMonthly)}/mese):
+              </span>
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1.5 text-sky-900">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block" />
+                  Carburante: {Math.round((summary.fuelAnnual / summary.totalAnnual) * 100)}%
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-amber-900">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" />
+                  Tagliandi &amp; Gomme: {Math.round((summary.maintenanceAnnual / summary.totalAnnual) * 100)}%
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-slate-700">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-500 inline-block" />
+                  Bollo &amp; Fissi: {Math.round((summary.fixedAnnual / summary.totalAnnual) * 100)}%
+                </span>
+              </div>
+            </div>
+            <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+              <div
+                style={{ width: `${(summary.fuelAnnual / summary.totalAnnual) * 100}%` }}
+                className="bg-sky-600 h-full"
+                title="Quota Carburante"
+              />
+              <div
+                style={{ width: `${(summary.maintenanceAnnual / summary.totalAnnual) * 100}%` }}
+                className="bg-amber-500 h-full"
+                title="Quota Tagliandi, Gomme e Freni"
+              />
+              <div
+                style={{ width: `${(summary.fixedAnnual / summary.totalAnnual) * 100}%` }}
+                className="bg-slate-500 h-full"
+                title="Quota Bollo e Spese Fisse"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* 4 Useful Monthly & Annual Info Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+          {/* Info 1: Costo Pieno 50 L & Quanti pieni al mese/anno */}
+          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Pieni da 50 Litri (Mese &amp; Anno)
+            </div>
+            <div className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900">
+              1 pieno = {formatEur(summary.fullTank50LCost)}
+            </div>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              Con {summary.annualKm.toLocaleString('it-IT')} km/anno fai circa{' '}
+              <strong className="font-mono tabular-nums text-slate-900">
+                {summary.tanks50LPerMonth.toLocaleString('it-IT')} pieni/mese
+              </strong>{' '}
+              ({summary.tanks50LPerYear.toLocaleString('it-IT')} pieni/anno).
+            </p>
+          </div>
+
+          {/* Info 2: Accantonamento Mensile Tagliandi + Gomme + Freni */}
+          <div className="bg-amber-50/60 border border-amber-200/80 rounded-lg p-3.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
+              Salvadanaio Mensile Manutenzione
+            </div>
+            <div className="mt-1 text-base font-bold font-mono tabular-nums text-amber-950">
+              {formatEur(summary.maintenanceMonthly)} / mese
+            </div>
+            <p className="mt-1 text-xs text-amber-900/90 leading-relaxed">
+              {summary.maintenanceBreakdown.length > 0 ? (
+                <>
+                  Include{' '}
+                  {summary.maintenanceBreakdown.map((m, idx) => (
+                    <span key={m.id}>
+                      {idx > 0 ? ' + ' : ''}
+                      <strong>{formatEur(m.monthly)}</strong> ({m.shortLabel.toLowerCase()})
+                    </span>
+                  ))}
+                  .
+                </>
+              ) : (
+                'Manutenzione disattivata nel calcolo.'
+              )}
+            </p>
+          </div>
+
+          {/* Info 3: Ogni quanto fai il Tagliando e cambi le Gomme */}
+          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Frequenza Tagliando &amp; Gomme
+            </div>
+            <div className="mt-1 text-sm font-bold text-slate-900">
+              Tagliando ogni{' '}
+              <span className="font-mono tabular-nums">
+                {tagliandoItem ? `${tagliandoItem.everyMonths.toLocaleString('it-IT')} mesi` : '—'}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              Cambio gomme ogni{' '}
+              <strong className="font-mono tabular-nums text-slate-900">
+                {tiresItem ? `${tiresItem.everyYears.toLocaleString('it-IT')} anni` : '—'}
+              </strong>{' '}
+              ({tiresItem ? `${tiresItem.intervalKm.toLocaleString('it-IT')} km` : '—'}).
+            </p>
+          </div>
+
+          {/* Info 4: Incidenza Bollo Auto e Costo Giornaliero */}
+          <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-3.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Bollo Auto &amp; Costo Giornaliero
+            </div>
+            <div className="mt-1 text-base font-bold font-mono tabular-nums text-slate-900">
+              Bollo: {formatEur(summary.bolloMonthly)}/mese
+            </div>
+            <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              Pari a <strong className="font-mono tabular-nums">{formatEur(summary.bolloAnnual)}/anno</strong> (
+              {formatEur(summary.bolloPer100Km)}/100km). Spesa giornaliera auto:{' '}
+              <strong className="font-mono tabular-nums text-slate-900">{formatEur(summary.totalDaily)}/gg</strong>.
+            </p>
           </div>
         </div>
       </section>
@@ -722,10 +1223,10 @@ export function FuelCarSimulatorPage({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              1. Scegli Tipo di Auto, Carburante e Chilometri Annui
+              1. Configura la tua Auto, il Carburante e i Chilometri Annui
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Seleziona una categoria di auto per caricare stime realistiche di consumi, tagliandi e gomme, oppure inserisci i tuoi dati esatti
+              Seleziona una categoria per precompilare consumi, tagliandi, gomme e bollo medio, oppure personalizza ogni campo
             </p>
           </div>
 
@@ -848,7 +1349,7 @@ export function FuelCarSimulatorPage({
               </div>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              Modifica <strong>km/L</strong> oppure <strong>L/100km</strong>: si convertono in automatico
+              Inserisci <strong>km/L</strong> oppure <strong>L/100km</strong>: si convertono in automatico
             </p>
           </div>
 
@@ -871,11 +1372,21 @@ export function FuelCarSimulatorPage({
               }
               className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900 cursor-pointer"
             >
-              <option value="petrol_self">Benzina Self ({formatEurPerLiter(mimit?.national.petrolSelf ?? latestWeekly?.petrol)})</option>
-              <option value="diesel_self">Gasolio Self ({formatEurPerLiter(mimit?.national.dieselSelf ?? latestWeekly?.diesel)})</option>
-              <option value="gpl">GPL Auto ({formatEurPerLiter(mimit?.national.gpl ?? latestWeekly?.gpl)})</option>
-              <option value="petrol_servito">Benzina Servito ({formatEurPerLiter(mimit?.national.petrolServito)})</option>
-              <option value="diesel_servito">Gasolio Servito ({formatEurPerLiter(mimit?.national.dieselServito)})</option>
+              <option value="petrol_self">
+                Benzina Self ({formatEurPerLiter(mimit?.national.petrolSelf ?? latestWeekly?.petrol)})
+              </option>
+              <option value="diesel_self">
+                Gasolio Self ({formatEurPerLiter(mimit?.national.dieselSelf ?? latestWeekly?.diesel)})
+              </option>
+              <option value="gpl">
+                GPL Auto ({formatEurPerLiter(mimit?.national.gpl ?? latestWeekly?.gpl)})
+              </option>
+              <option value="petrol_servito">
+                Benzina Servito ({formatEurPerLiter(mimit?.national.petrolServito)})
+              </option>
+              <option value="diesel_servito">
+                Gasolio Servito ({formatEurPerLiter(mimit?.national.dieselServito)})
+              </option>
               <option value="custom">Prezzo personalizzato (€/L)</option>
             </select>
 
@@ -901,7 +1412,10 @@ export function FuelCarSimulatorPage({
               </div>
             ) : (
               <p className="text-[11px] text-slate-500 mt-1">
-                Prezzo applicato: <strong className="font-mono tabular-nums text-slate-800">{formatEurPerLiter(resolvedFuel.price)}</strong>
+                Prezzo applicato:{' '}
+                <strong className="font-mono tabular-nums text-slate-800">
+                  {formatEurPerLiter(resolvedFuel.price)}
+                </strong>
               </p>
             )}
           </div>
@@ -926,30 +1440,31 @@ export function FuelCarSimulatorPage({
               <option value="national">Media Nazionale Italia</option>
               {(mimit?.regions ?? []).map((reg) => (
                 <option key={reg.region} value={reg.region}>
-                  {reg.region} (B: {reg.petrolSelf?.toFixed(3).replace('.', ',')} · D: {reg.dieselSelf?.toFixed(3).replace('.', ',')} €)
+                  {reg.region} (B: {reg.petrolSelf?.toFixed(3).replace('.', ',')} · D:{' '}
+                  {reg.dieselSelf?.toFixed(3).replace('.', ',')} €)
                 </option>
               ))}
             </select>
             <p className="text-[11px] text-slate-500 mt-1">
-              Usa i prezzi medi reali della tua regione rilevati alle 08:00
+              Prezzi medi regionali rilevati ogni mattina alle 08:00
             </p>
           </div>
         </div>
       </section>
 
-      {/* Step 2: Interactive Maintenance & Tire Wear Calculator (Cost € every X km) */}
+      {/* Step 2: Interactive Maintenance, Tire Wear & Bollo Auto */}
       <section
         id="simulatore-auto-manutenzione"
-        aria-label="Calcolo tagliandi, pneumatici e manutenzione per chilometraggio"
-        className="bg-white border border-slate-200 rounded-xl p-6"
+        aria-label="Calcolo tagliandi, pneumatici, manutenzione e bollo auto"
+        className="bg-white border border-slate-200 rounded-xl p-6 space-y-6"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              2. Tagliandi, Consumo Gomme e Manutenzione (Costo ogni X km)
+              2. Tagliandi, Consumo Gomme, Freni e Bollo Auto
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Valori già precompilati con stime attendibili; puoi modificare liberamente la spesa e ogni quanti km effettui l&apos;intervento (es. <em>gomme 420 € ogni 50.000 km</em>)
+              Personalizza il costo e la frequenza in km di ogni intervento (es. <em>gomme 420 € ogni 50.000 km</em>) e l&apos;importo del <strong>Bollo Auto</strong> per vedere subito l&apos;impatto su 100 km, mese e anno
             </p>
           </div>
 
@@ -965,11 +1480,11 @@ export function FuelCarSimulatorPage({
               }
               className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
             />
-            <span>Includi manutenzione nel calcolo</span>
+            <span>Includi Tagliandi e Gomme ({formatEur(summary.maintenanceMonthly)}/mese)</span>
           </label>
         </div>
 
-        <div className="divide-y divide-slate-100 mt-2">
+        <div className="divide-y divide-slate-100">
           {state.maintenanceItems.map((item) => {
             const per100Km =
               state.includeMaintenance && item.enabled && item.intervalKm > 0
@@ -980,6 +1495,10 @@ export function FuelCarSimulatorPage({
                 ? (state.annualKm / item.intervalKm) * item.costEur
                 : 0;
             const perMonth = perYear / 12;
+            const everyMonths =
+              state.annualKm > 0 && item.intervalKm > 0
+                ? ((item.intervalKm / state.annualKm) * 12).toFixed(0)
+                : '—';
 
             return (
               <div
@@ -1003,7 +1522,12 @@ export function FuelCarSimulatorPage({
                     <div className="text-xs font-semibold text-slate-900">
                       {item.label}
                     </div>
-                    <div className="text-[11px] text-slate-500">{item.description}</div>
+                    <div className="text-[11px] text-slate-500">
+                      {item.description} ·{' '}
+                      <span className="text-slate-700 font-medium">
+                        Con {state.annualKm.toLocaleString('it-IT')} km/anno: circa ogni {everyMonths} mesi
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -1065,12 +1589,12 @@ export function FuelCarSimulatorPage({
                 {/* Computed impact for 100 km / month / year (3 cols) */}
                 <div className="lg:col-span-3 flex items-center justify-between lg:justify-end gap-4 text-xs font-mono tabular-nums">
                   <div className="text-right">
-                    <div className="text-[11px] text-slate-400">Per 100 km</div>
+                    <div className="text-[11px] text-slate-400">Ogni 100 km</div>
                     <div className="font-semibold text-slate-800">{formatEur(per100Km)}</div>
                   </div>
                   <div className="text-right">
                     <div className="text-[11px] text-slate-400">Al mese</div>
-                    <div className="font-semibold text-slate-800">{formatEur(perMonth)}</div>
+                    <div className="font-semibold text-amber-800">{formatEur(perMonth)}</div>
                   </div>
                   <div className="text-right">
                     <div className="text-[11px] text-slate-400">All&apos;anno</div>
@@ -1082,94 +1606,557 @@ export function FuelCarSimulatorPage({
           })}
         </div>
 
-        {/* Optional Fixed Annual Costs (Bollo, RC Auto, Revisione) */}
-        <div className="mt-4 pt-4 border-t border-slate-200">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+        {/* Dedicated Bollo Auto + Optional Insurance & Revision Section (Visible by default!) */}
+        <div className="pt-5 border-t border-slate-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <FileText className="w-4 h-4 text-slate-700" aria-hidden="true" />
+              <h3 className="text-sm font-semibold text-slate-900">
+                Bollo Auto e Altre Spese Fisse Annue
+              </h3>
+            </div>
+            <span className="text-xs font-mono tabular-nums text-slate-600">
+              Incidenza Bollo + Fissi: <strong>{formatEur(summary.fixedPer100Km)}/100km</strong> ·{' '}
+              <strong>{formatEur(summary.fixedMonthly)}/mese</strong> ·{' '}
+              <strong>{formatEur(summary.fixedAnnual)}/anno</strong>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Bollo Auto Box (7 cols) */}
+            <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-900 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={state.includeBollo}
+                    onChange={(e) =>
+                      setState((prev) => ({ ...prev, includeBollo: e.target.checked }))
+                    }
+                    className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                  />
+                  <span>Includi Bollo Auto nel quadro spese</span>
+                </label>
+                {state.includeBollo && (
+                  <span className="text-xs font-mono tabular-nums text-slate-700">
+                    <strong>{formatEur(summary.bolloPer100Km)}</strong>/100km ·{' '}
+                    <strong>{formatEur(summary.bolloMonthly)}</strong>/mese ·{' '}
+                    <strong>{formatEur(summary.bolloAnnual)}</strong>/anno
+                  </span>
+                )}
+              </div>
+
+              <div className={`grid grid-cols-1 sm:grid-cols-3 gap-3 ${!state.includeBollo ? 'opacity-50' : ''}`}>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Importo Bollo Annuo (€/anno)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={0}
+                      step={5}
+                      disabled={!state.includeBollo}
+                      value={state.bolloAnnualEur}
+                      onChange={(e) =>
+                        setState((prev) => ({
+                          ...prev,
+                          bolloAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                        }))
+                      }
+                      className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono">
+                      €/anno
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Oppure calcola da Potenza (kW)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={10}
+                      max={500}
+                      step={1}
+                      disabled={!state.includeBollo}
+                      value={state.bolloPowerKw}
+                      onChange={(e) => {
+                        const kw = Math.max(0, Number(e.target.value) || 0);
+                        setState((prev) => ({
+                          ...prev,
+                          bolloPowerKw: kw,
+                          bolloAnnualEur: estimateBolloFromKw(kw),
+                        }));
+                      }}
+                      className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono">
+                      kW
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Equivalente Cavalli (CV)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={15}
+                      max={700}
+                      step={1}
+                      disabled={!state.includeBollo}
+                      value={Math.round(state.bolloPowerKw * 1.35962)}
+                      onChange={(e) => {
+                        const cv = Math.max(0, Number(e.target.value) || 0);
+                        const kw = Math.round(cv / 1.35962);
+                        setState((prev) => ({
+                          ...prev,
+                          bolloPowerKw: kw,
+                          bolloAnnualEur: estimateBolloFromKw(kw),
+                        }));
+                      }}
+                      className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono">
+                      CV
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Puoi digitare direttamente l&apos;importo in € del tuo bollo oppure inserire i <strong>kW</strong> o i <strong>CV</strong> del libretto (calcolo automatico tariffa standard 2,58 €/kW fino a 100 kW).
+              </p>
+            </div>
+
+            {/* Assicurazione RC & Revisione Box (5 cols) */}
+            <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-900 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={state.includeInsuranceAndRevision}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        includeInsuranceAndRevision: e.target.checked,
+                      }))
+                    }
+                    className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                  />
+                  <ShieldCheck className="w-4 h-4 text-slate-600" aria-hidden="true" />
+                  <span>Aggiungi anche Assicurazione RC e Revisione</span>
+                </label>
+              </div>
+
+              <div className={`grid grid-cols-2 gap-3 ${!state.includeInsuranceAndRevision ? 'opacity-50' : ''}`}>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Assicurazione RC (€/anno)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={20}
+                    disabled={!state.includeInsuranceAndRevision}
+                    value={state.insuranceAnnualEur}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        insuranceAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                      }))
+                    }
+                    className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Revisione (€ ogni 2 anni)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={5}
+                    disabled={!state.includeInsuranceAndRevision}
+                    value={state.revisionBiennialEur}
+                    onChange={(e) =>
+                      setState((prev) => ({
+                        ...prev,
+                        revisionBiennialEur: Math.max(0, Number(e.target.value) || 0),
+                      }))
+                    }
+                    className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-500">
+                Opzionale: attivalo se vuoi includere nel costo mensile e per 100 km anche la polizza RC Auto e la revisione biennale.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Optional Step 2B: Second Car Comparison (Only rendered when user toggles it on, with a clean CTA banner when off) */}
+      {!state.secondCar.enabled ? (
+        <section
+          aria-label="Attiva confronto opzionale con una seconda auto"
+          className="bg-white border border-dashed border-slate-300 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-start sm:items-center gap-3">
+            <span className="w-9 h-9 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 inline-flex items-center justify-center shrink-0">
+              <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Vuoi confrontare questa auto con una seconda auto o un&apos;altra alimentazione? (Opzionale)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Aggiungi una 2ª auto (es. GPL, Diesel, Ibrida o un modello diverso) per confrontare fianco a fianco spesa per 100 km, mensile e annua.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              setState((prev) => ({
+                ...prev,
+                secondCar: { ...prev.secondCar, enabled: true },
+              }))
+            }
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+            Aggiungi 2ª Auto per confronto
+          </button>
+        </section>
+      ) : (
+        <section
+          id="confronto-seconda-auto"
+          aria-label="Confronto con seconda auto"
+          className="bg-white border-2 border-blue-200 rounded-xl p-6 space-y-6"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
+                Confronto Opzionale Attivo
+              </div>
+              <h2 className="text-lg font-semibold text-slate-900 mt-0.5">
+                Confronto Diretto: {summary.carName} vs {secondCarSummary.name}
+              </h2>
+              <p className="text-xs text-slate-500">
+                Stessa percorrenza di {summary.annualKm.toLocaleString('it-IT')} km/anno ({summary.monthlyKm.toLocaleString('it-IT')} km/mese)
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {CAR_SEGMENT_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleApplySecondCarPreset(preset)}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                    state.secondCar.segmentId === preset.id
+                      ? 'bg-blue-700 text-white border-blue-700'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() =>
+                  setState((prev) => ({
+                    ...prev,
+                    secondCar: { ...prev.secondCar, enabled: false },
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap cursor-pointer ml-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                Rimuovi 2ª Auto
+              </button>
+            </div>
+          </div>
+
+          {/* 2nd Car Inputs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Nome 2ª Auto
+              </label>
               <input
-                type="checkbox"
-                checked={state.includeFixedAnnualCosts}
+                type="text"
+                value={state.secondCar.name}
                 onChange={(e) =>
                   setState((prev) => ({
                     ...prev,
-                    includeFixedAnnualCosts: e.target.checked,
+                    secondCar: { ...prev.secondCar, name: e.target.value },
                   }))
                 }
-                className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
               />
-              <ShieldCheck className="w-4 h-4 text-slate-600" aria-hidden="true" />
-              <span>
-                Aggiungi anche Bollo, Assicurazione RC e Revisione (opzionale per costo totale di possesso)
-              </span>
-            </label>
+            </div>
 
-            {state.includeFixedAnnualCosts && (
-              <span className="text-xs font-mono tabular-nums font-semibold text-slate-800">
-                Totale costi fissi: {formatEur(summary.fixedAnnual)}/anno ({formatEur(summary.fixedMonthly)}/mese)
-              </span>
-            )}
-          </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Carburante 2ª Auto
+              </label>
+              <select
+                value={state.secondCar.fuelType}
+                onChange={(e) =>
+                  setState((prev) => ({
+                    ...prev,
+                    secondCar: {
+                      ...prev.secondCar,
+                      fuelType: e.target.value as CarFuelType,
+                    },
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg"
+              >
+                <option value="petrol_self">Benzina Self ({formatEurPerLiter(officialPrices.petrolSelf)})</option>
+                <option value="diesel_self">Gasolio Self ({formatEurPerLiter(officialPrices.dieselSelf)})</option>
+                <option value="gpl">GPL Auto ({formatEurPerLiter(officialPrices.gpl)})</option>
+                <option value="petrol_servito">Benzina Servito ({formatEurPerLiter(officialPrices.petrolServito)})</option>
+                <option value="diesel_servito">Gasolio Servito ({formatEurPerLiter(officialPrices.dieselServito)})</option>
+              </select>
+            </div>
 
-          {state.includeFixedAnnualCosts && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-              <div>
-                <label className="block text-[11px] text-slate-600 mb-1">
-                  Bollo Auto Annuo (€/anno)
-                </label>
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Consumo 2ª Auto (km/L)
+              </label>
+              <input
+                type="number"
+                min={2}
+                max={50}
+                step={0.5}
+                value={state.secondCar.kmPerLiter}
+                onChange={(e) =>
+                  setState((prev) => ({
+                    ...prev,
+                    secondCar: {
+                      ...prev.secondCar,
+                      kmPerLiter: Math.max(1, Number(e.target.value) || 1),
+                    },
+                  }))
+                }
+                className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Tagliando (€ / ogni km)
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
                 <input
                   type="number"
                   min={0}
                   step={10}
-                  value={state.bolloAnnualEur}
+                  value={state.secondCar.tagliandoCost}
                   onChange={(e) =>
                     setState((prev) => ({
                       ...prev,
-                      bolloAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                      secondCar: {
+                        ...prev.secondCar,
+                        tagliandoCost: Math.max(0, Number(e.target.value) || 0),
+                      },
                     }))
                   }
-                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg"
+                  className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  title="Costo tagliando 2ª auto (€)"
                 />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-600 mb-1">
-                  Assicurazione RC Auto (€/anno)
-                </label>
                 <input
                   type="number"
-                  min={0}
-                  step={20}
-                  value={state.insuranceAnnualEur}
+                  min={1000}
+                  step={5000}
+                  value={state.secondCar.tagliandoKm}
                   onChange={(e) =>
                     setState((prev) => ({
                       ...prev,
-                      insuranceAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                      secondCar: {
+                        ...prev.secondCar,
+                        tagliandoKm: Math.max(1000, Number(e.target.value) || 15000),
+                      },
                     }))
                   }
-                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-600 mb-1">
-                  Revisione Ministeriale (€ ogni 2 anni)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={5}
-                  value={state.revisionBiennialEur}
-                  onChange={(e) =>
-                    setState((prev) => ({
-                      ...prev,
-                      revisionBiennialEur: Math.max(0, Number(e.target.value) || 0),
-                    }))
-                  }
-                  className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg"
+                  className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  title="Frequenza tagliando 2ª auto (km)"
                 />
               </div>
             </div>
-          )}
-        </div>
-      </section>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Gomme (€ / ogni km)
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
+                <input
+                  type="number"
+                  min={0}
+                  step={10}
+                  value={state.secondCar.tiresCost}
+                  onChange={(e) =>
+                    setState((prev) => ({
+                      ...prev,
+                      secondCar: {
+                        ...prev.secondCar,
+                        tiresCost: Math.max(0, Number(e.target.value) || 0),
+                      },
+                    }))
+                  }
+                  className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  title="Costo gomme 2ª auto (€)"
+                />
+                <input
+                  type="number"
+                  min={5000}
+                  step={5000}
+                  value={state.secondCar.tiresKm}
+                  onChange={(e) =>
+                    setState((prev) => ({
+                      ...prev,
+                      secondCar: {
+                        ...prev.secondCar,
+                        tiresKm: Math.max(5000, Number(e.target.value) || 45000),
+                      },
+                    }))
+                  }
+                  className="w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+                  title="Durata gomme 2ª auto (km)"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">
+                Bollo 2ª Auto (€/anno)
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={10}
+                value={state.secondCar.bolloAnnualEur}
+                onChange={(e) =>
+                  setState((prev) => ({
+                    ...prev,
+                    secondCar: {
+                      ...prev.secondCar,
+                      bolloAnnualEur: Math.max(0, Number(e.target.value) || 0),
+                    },
+                  }))
+                }
+                className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+              />
+            </div>
+          </div>
+
+          {/* Side-by-side comparison cards: Auto 1 vs Auto 2 + Savings Verdict */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2">
+            {/* Auto 1 Card */}
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-900">{summary.carName}</span>
+                <span className="text-[11px] text-slate-500 font-mono">
+                  {state.kmPerLiter.toLocaleString('it-IT')} km/L · {summary.fuelLabel}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 text-xs font-mono tabular-nums">
+                <div>
+                  <div className="text-[10px] text-slate-500">100 km Totale</div>
+                  <div className="text-sm font-bold text-slate-900">{formatEur(summary.totalPer100Km)}</div>
+                  <div className="text-[10px] text-sky-800">Carb: {formatEur(summary.fuelPer100Km)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">Al Mese</div>
+                  <div className="text-sm font-bold text-slate-900">{formatEur(summary.totalMonthly)}</div>
+                  <div className="text-[10px] text-amber-800">
+                    Spese: {formatEur(summary.expensesMonthly)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">All&apos;Anno</div>
+                  <div className="text-sm font-bold text-slate-900">{formatEur(summary.totalAnnual)}</div>
+                  <div className="text-[10px] text-sky-800">Carb: {formatEur(summary.fuelAnnual)}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Auto 2 Card */}
+            <div className="bg-blue-50/50 border border-blue-200 rounded-xl p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-blue-950">{secondCarSummary.name}</span>
+                <span className="text-[11px] text-blue-700 font-mono">
+                  {state.secondCar.kmPerLiter.toLocaleString('it-IT')} km/L · {secondCarSummary.fuelLabel}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 text-xs font-mono tabular-nums">
+                <div>
+                  <div className="text-[10px] text-slate-500">100 km Totale</div>
+                  <div className="text-sm font-bold text-blue-950">{formatEur(secondCarSummary.totalPer100Km)}</div>
+                  <div className="text-[10px] text-sky-800">Carb: {formatEur(secondCarSummary.fuelPer100Km)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">Al Mese</div>
+                  <div className="text-sm font-bold text-blue-950">{formatEur(secondCarSummary.totalMonthly)}</div>
+                  <div className="text-[10px] text-amber-800">
+                    Spese: {formatEur(secondCarSummary.maintMonthly + secondCarSummary.fixedMonthly)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] text-slate-500">All&apos;Anno</div>
+                  <div className="text-sm font-bold text-blue-950">{formatEur(secondCarSummary.totalAnnual)}</div>
+                  <div className="text-[10px] text-sky-800">Carb: {formatEur(secondCarSummary.fuelAnnual)}</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Savings Verdict Card */}
+            {(() => {
+              const diffAnnual = secondCarSummary.totalAnnual - summary.totalAnnual;
+              const diffMonthly = secondCarSummary.totalMonthly - summary.totalMonthly;
+              const diff100Km = secondCarSummary.totalPer100Km - summary.totalPer100Km;
+              const secondIsCheaper = diffAnnual < 0;
+              const absAnnual = Math.abs(diffAnnual);
+              const absMonthly = Math.abs(diffMonthly);
+              const abs100Km = Math.abs(diff100Km);
+
+              return (
+                <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 flex flex-col justify-between">
+                  <div className="text-xs font-bold text-emerald-950">
+                    {absAnnual < 1
+                      ? 'Spesa annua equivalente tra le due auto'
+                      : secondIsCheaper
+                        ? `Con ${secondCarSummary.name} risparmi:`
+                        : `Con ${summary.carName} risparmi:`}
+                  </div>
+                  <div className="my-1 flex items-baseline gap-3 font-mono tabular-nums">
+                    <span className="text-2xl font-bold text-emerald-900">
+                      {formatEur(absAnnual)}/anno
+                    </span>
+                    <span className="text-xs font-semibold text-emerald-800">
+                      ({formatEur(absMonthly)}/mese)
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-emerald-900 font-mono tabular-nums">
+                    Differenza ogni 100 km: <strong>{formatEur(abs100Km)}/100km</strong> · In 5 anni:{' '}
+                    <strong>{formatEur(absAnnual * 5)}</strong>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </section>
+      )}
 
       {/* Step 3: Side-by-Side Comparison Table (Solo Carburante vs Completo) & Visual Chart */}
       <section
@@ -1177,16 +2164,16 @@ export function FuelCarSimulatorPage({
         aria-label="Riepilogo spesa per 100 km, mensile e annua"
         className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
       >
-        {/* Left 6 cols: Complete Breakdown Table across 100 km, Mese, Anno */}
-        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
+        {/* Left 7 cols: Complete Breakdown Table across 100 km, Mese, Anno */}
+        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">
-                  Tabella Riepilogativa: 100 km, Mese e Anno
+                  Tabella Completa Spese: Ogni 100 km, Al Mese e All&apos;Anno
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Confronto tra spesa per <strong>Solo Carburante</strong> e <strong>Costo Completo Auto</strong>
+                  Tutte le voci di spesa della tua auto confrontate su <strong>100 km</strong>, <strong>Mese</strong> ({summary.monthlyKm.toLocaleString('it-IT')} km) e <strong>Anno</strong> ({summary.annualKm.toLocaleString('it-IT')} km)
                 </p>
               </div>
               <Settings2 className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
@@ -1196,7 +2183,7 @@ export function FuelCarSimulatorPage({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-600 font-semibold">
-                    <th className="py-2.5 pr-3">Voce di costo</th>
+                    <th className="py-2.5 pr-3">Voce di spesa</th>
                     <th className="py-2.5 px-2 text-right whitespace-nowrap">Ogni 100 km</th>
                     <th className="py-2.5 px-2 text-right whitespace-nowrap">Al Mese</th>
                     <th className="py-2.5 pl-2 text-right whitespace-nowrap">
@@ -1205,9 +2192,10 @@ export function FuelCarSimulatorPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  <tr className="bg-sky-50/50 font-semibold">
+                  {/* Row 1: Fuel Only */}
+                  <tr className="bg-sky-50/60 font-semibold">
                     <td className="py-2.5 pr-3 text-sky-950">
-                      Solo Carburante ({summary.fuelLabel})
+                      1. Solo Carburante ({summary.fuelLabel})
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums text-sky-950">
                       {formatEur(summary.fuelPer100Km)}
@@ -1220,12 +2208,13 @@ export function FuelCarSimulatorPage({
                     </td>
                   </tr>
 
+                  {/* Individual Maintenance Rows */}
                   {summary.maintenanceBreakdown.map((m) => (
                     <tr key={m.id}>
                       <td className="py-2 pr-3 text-slate-600">
                         {m.label}{' '}
                         <span className="text-[11px] text-slate-400 font-mono">
-                          ({m.costEur}€ / {(m.intervalKm / 1000).toFixed(0)}k km)
+                          ({m.costEur}€ ogni {(m.intervalKm / 1000).toFixed(0)}k km · ~{m.everyMonths} mesi)
                         </span>
                       </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-700">
@@ -1240,9 +2229,10 @@ export function FuelCarSimulatorPage({
                     </tr>
                   ))}
 
-                  <tr className="bg-amber-50/50 font-semibold">
+                  {/* Subtotal Maintenance */}
+                  <tr className="bg-amber-50/60 font-semibold">
                     <td className="py-2.5 pr-3 text-amber-950">
-                      Subtotale Manutenzione &amp; Gomme
+                      2. Subtotale Tagliandi, Gomme e Manutenzione
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums text-amber-950">
                       {formatEur(summary.maintenancePer100Km)}
@@ -1255,34 +2245,70 @@ export function FuelCarSimulatorPage({
                     </td>
                   </tr>
 
-                  {state.includeFixedAnnualCosts && (
+                  {/* Subtotal Carburante + Tagliandi/Gomme */}
+                  <tr className="bg-slate-50 font-semibold">
+                    <td className="py-2.5 pr-3 text-slate-800">
+                      Carburante + Tagliandi e Gomme (Costo vivo d&apos;uso)
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-900">
+                      {formatEur(summary.fuelPer100Km + summary.maintenancePer100Km)}
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-900">
+                      {formatEur(summary.fuelMonthly + summary.maintenanceMonthly)}
+                    </td>
+                    <td className="py-2.5 pl-2 text-right font-mono tabular-nums text-slate-900">
+                      {formatEur(summary.fuelAnnual + summary.maintenanceAnnual)}
+                    </td>
+                  </tr>
+
+                  {/* Row 3: Bollo Auto */}
+                  {state.includeBollo && (
                     <tr>
-                      <td className="py-2 pr-3 text-slate-600">
-                        Bollo + Assicurazione RC + Revisione
+                      <td className="py-2 pr-3 text-slate-700 font-medium">
+                        3. Bollo Auto ({state.bolloPowerKw} kW / {Math.round(state.bolloPowerKw * 1.35962)} CV)
                       </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-700">
-                        {formatEur(summary.fixedPer100Km)}
+                        {formatEur(summary.bolloPer100Km)}
                       </td>
                       <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-700">
-                        {formatEur(summary.fixedMonthly)}
+                        {formatEur(summary.bolloMonthly)}
                       </td>
                       <td className="py-2 pl-2 text-right font-mono tabular-nums text-slate-800">
-                        {formatEur(summary.fixedAnnual)}
+                        {formatEur(summary.bolloAnnual)}
                       </td>
                     </tr>
                   )}
 
-                  <tr className="border-t-2 border-slate-300 font-bold text-sm">
-                    <td className="py-3 pr-3 text-slate-900">
-                      TOTALE COMPLESSIVO AUTO
+                  {/* Row 4: Optional RC Auto + Revisione */}
+                  {state.includeInsuranceAndRevision && (
+                    <tr>
+                      <td className="py-2 pr-3 text-slate-600">
+                        4. Assicurazione RC Auto + Revisione biennale
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-700">
+                        {formatEur(summary.otherFixedPer100Km)}
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-700">
+                        {formatEur(summary.otherFixedMonthly)}
+                      </td>
+                      <td className="py-2 pl-2 text-right font-mono tabular-nums text-slate-800">
+                        {formatEur(summary.otherFixedAnnual)}
+                      </td>
+                    </tr>
+                  )}
+
+                  {/* Grand Total Row */}
+                  <tr className="border-t-2 border-slate-900 bg-slate-900 text-white font-bold text-sm">
+                    <td className="py-3 pl-3 pr-3 rounded-bl-lg">
+                      TOTALE COMPLESSIVO (Carburante + Spese)
                     </td>
-                    <td className="py-3 px-2 text-right font-mono tabular-nums text-slate-900">
+                    <td className="py-3 px-2 text-right font-mono tabular-nums">
                       {formatEur(summary.totalPer100Km)}
                     </td>
-                    <td className="py-3 px-2 text-right font-mono tabular-nums text-slate-900">
+                    <td className="py-3 px-2 text-right font-mono tabular-nums">
                       {formatEur(summary.totalMonthly)}
                     </td>
-                    <td className="py-3 pl-2 text-right font-mono tabular-nums text-slate-900">
+                    <td className="py-3 pl-2 pr-3 text-right font-mono tabular-nums rounded-br-lg">
                       {formatEur(summary.totalAnnual)}
                     </td>
                   </tr>
@@ -1291,32 +2317,34 @@ export function FuelCarSimulatorPage({
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <span className="inline-flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-              Incidenza manutenzione sul totale:
+              Incidenza spese extra-carburante (Tagliandi, Gomme e Bollo):
             </span>
             <strong className="font-mono tabular-nums text-slate-900">
+              {formatEur(summary.expensesPer100Km)} ogni 100 km · {formatEur(summary.expensesMonthly)}/mese (
               {summary.totalAnnual > 0
-                ? `${Math.round((summary.maintenanceAnnual / summary.totalAnnual) * 100)}% della spesa annua`
+                ? `${Math.round((summary.expensesAnnual / summary.totalAnnual) * 100)}% del totale`
                 : '0%'}
+              )
             </strong>
           </div>
         </div>
 
-        {/* Right 6 cols: Visual Stacked Bar Chart Comparing Fuel vs Maintenance across Fuel Types */}
-        <div className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
+        {/* Right 5 cols: Visual Stacked Bar Chart Comparing Fuel vs Maintenance vs Bollo */}
+        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              Confronto Annuo: Carburante vs Manutenzione (€/anno)
+              Confronto Annuo: Carburante + Tagliandi + Bollo
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              La tua configurazione confrontata con Benzina, Gasolio e GPL sui tuoi{' '}
+              La tua auto{state.secondCar.enabled ? ` e la ${secondCarSummary.name}` : ''} a confronto con Benzina, Gasolio e GPL su{' '}
               {summary.annualKm.toLocaleString('it-IT')} km/anno
             </p>
           </div>
 
-          <div className="h-[310px] w-full mt-4">
+          <div className="h-[320px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={fuelComparisonChartData}
@@ -1350,31 +2378,35 @@ export function FuelCarSimulatorPage({
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
                 <Bar
                   dataKey="carburante"
-                  name="Spesa Carburante"
+                  name="Solo Carburante"
                   stackId="a"
                   fill="#0284C7"
-                  maxBarSize={48}
+                  maxBarSize={46}
                 />
                 <Bar
                   dataKey="manutenzione"
                   name="Tagliandi, Gomme e Freni"
                   stackId="a"
                   fill="#D97706"
-                  radius={state.includeFixedAnnualCosts ? [0, 0, 0, 0] : [4, 4, 0, 0]}
-                  maxBarSize={48}
+                  maxBarSize={46}
                 />
-                {state.includeFixedAnnualCosts && (
-                  <Bar
-                    dataKey="costiFissi"
-                    name="Bollo, RC e Revisione"
-                    stackId="a"
-                    fill="#64748B"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={48}
-                  />
-                )}
+                <Bar
+                  dataKey="bolloEFissi"
+                  name="Bollo e Costi Fissi"
+                  stackId="a"
+                  fill="#475569"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={46}
+                />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+
+          <div className="mt-3 pt-3 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500">
+            <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              Passa il cursore sulle barre per leggere i singoli importi annui di <strong>Carburante</strong>, <strong>Tagliandi/Gomme</strong> e <strong>Bollo</strong>. Puoi esportare l&apos;intero prospetto con il pulsante <strong>Esporta CSV</strong> in alto a destra.
+            </span>
           </div>
         </div>
       </section>

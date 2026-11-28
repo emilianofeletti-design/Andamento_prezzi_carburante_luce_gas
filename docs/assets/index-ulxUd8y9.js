@@ -11545,6 +11545,30 @@ var ArrowDown = createLucideIcon("arrow-down", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ArrowRightLeft = createLucideIcon("arrow-right-left", [
+	["path", {
+		d: "m16 3 4 4-4 4",
+		key: "1x1c3m"
+	}],
+	["path", {
+		d: "M20 7H4",
+		key: "zbl0bi"
+	}],
+	["path", {
+		d: "m8 21-4-4 4-4",
+		key: "h9nckh"
+	}],
+	["path", {
+		d: "M4 17h16",
+		key: "g4d7ey"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var ArrowUpDown = createLucideIcon("arrow-up-down", [
 	["path", {
 		d: "m21 16-4 4-4-4",
@@ -11772,6 +11796,34 @@ var Droplets = createLucideIcon("droplets", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FileText = createLucideIcon("file-text", [
+	["path", {
+		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+		key: "1rqfz7"
+	}],
+	["path", {
+		d: "M14 2v4a2 2 0 0 0 2 2h4",
+		key: "tnqrlb"
+	}],
+	["path", {
+		d: "M10 9H8",
+		key: "b1mrlr"
+	}],
+	["path", {
+		d: "M16 13H8",
+		key: "t4e002"
+	}],
+	["path", {
+		d: "M16 17H8",
+		key: "z1uh3a"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Flame = createLucideIcon("flame", [["path", {
 	d: "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4",
 	key: "1slcih"
@@ -11833,6 +11885,28 @@ var Globe = createLucideIcon("globe", [
 	["path", {
 		d: "M2 12h20",
 		key: "9i4pu4"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Info = createLucideIcon("info", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M12 16v-4",
+		key: "1dtifu"
+	}],
+	["path", {
+		d: "M12 8h.01",
+		key: "e9boi3"
 	}]
 ]);
 /**
@@ -47439,14 +47513,15 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 	});
 }
 // src/components/FuelCarSimulatorPage.tsx
-var STORAGE_KEY_CAR_SIM = "osservatorio_car_fuel_simulator_v1";
+var STORAGE_KEY_CAR_SIM = "osservatorio_car_fuel_simulator_v2";
 var CAR_SEGMENT_PRESETS = [
 	{
 		id: "citycar",
 		label: "Citycar / Utilitaria",
-		subtitle: "Es. Panda, Ypsilon, Clio · ~18,5 km/L",
+		subtitle: "Es. Panda, Ypsilon, Clio · ~18,5 km/L · 51 kW",
 		defaultFuelType: "petrol_self",
 		kmPerLiter: 18.5,
+		powerKw: 51,
 		tagliandoCost: 210,
 		tagliandoKm: 15e3,
 		tiresCost: 340,
@@ -47455,15 +47530,16 @@ var CAR_SEGMENT_PRESETS = [
 		brakesKm: 45e3,
 		extraMaintCost: 380,
 		extraMaintKm: 8e4,
-		bolloEur: 150,
+		bolloEur: 132,
 		insuranceEur: 480
 	},
 	{
 		id: "compact",
 		label: "Berlina / Compatta Media",
-		subtitle: "Es. Golf, Tipo, Focus · ~16,5 km/L",
+		subtitle: "Es. Golf, Tipo, Focus · ~16,5 km/L · 85 kW",
 		defaultFuelType: "petrol_self",
 		kmPerLiter: 16.5,
+		powerKw: 85,
 		tagliandoCost: 270,
 		tagliandoKm: 15e3,
 		tiresCost: 420,
@@ -47472,15 +47548,16 @@ var CAR_SEGMENT_PRESETS = [
 		brakesKm: 45e3,
 		extraMaintCost: 480,
 		extraMaintKm: 85e3,
-		bolloEur: 210,
+		bolloEur: 219,
 		insuranceEur: 560
 	},
 	{
 		id: "suv_diesel",
 		label: "SUV / Crossover Diesel",
-		subtitle: "Es. Tiguan, Tonale, Qashqai · ~17,5 km/L",
+		subtitle: "Es. Tiguan, Tonale, Qashqai · ~17,5 km/L · 110 kW",
 		defaultFuelType: "diesel_self",
 		kmPerLiter: 17.5,
+		powerKw: 110,
 		tagliandoCost: 330,
 		tagliandoKm: 2e4,
 		tiresCost: 560,
@@ -47489,15 +47566,16 @@ var CAR_SEGMENT_PRESETS = [
 		brakesKm: 4e4,
 		extraMaintCost: 620,
 		extraMaintKm: 9e4,
-		bolloEur: 290,
+		bolloEur: 297,
 		insuranceEur: 680
 	},
 	{
 		id: "gpl_commuter",
 		label: "Auto a GPL Pendolare",
-		subtitle: "Es. Duster/Sandero/Captur GPL · ~13,5 km/L",
+		subtitle: "Es. Duster, Sandero, Captur GPL · ~13,5 km/L · 74 kW",
 		defaultFuelType: "gpl",
 		kmPerLiter: 13.5,
+		powerKw: 74,
 		tagliandoCost: 250,
 		tagliandoKm: 15e3,
 		tiresCost: 380,
@@ -47506,8 +47584,26 @@ var CAR_SEGMENT_PRESETS = [
 		brakesKm: 45e3,
 		extraMaintCost: 420,
 		extraMaintKm: 8e4,
-		bolloEur: 175,
+		bolloEur: 191,
 		insuranceEur: 520
+	},
+	{
+		id: "full_hybrid",
+		label: "Ibrida Full Hybrid",
+		subtitle: "Es. Yaris/Corolla Cross Hybrid · ~22,5 km/L · 85 kW",
+		defaultFuelType: "petrol_self",
+		kmPerLiter: 22.5,
+		powerKw: 85,
+		tagliandoCost: 260,
+		tagliandoKm: 15e3,
+		tiresCost: 420,
+		tiresKm: 5e4,
+		brakesCost: 220,
+		brakesKm: 65e3,
+		extraMaintCost: 400,
+		extraMaintKm: 9e4,
+		bolloEur: 219,
+		insuranceEur: 540
 	}
 ];
 var MILEAGE_PRESETS = [
@@ -47528,11 +47624,18 @@ var MILEAGE_PRESETS = [
 		label: "25.000 km/anno (Pendolare)"
 	}
 ];
+/** Calcolo tariffa standard nazionale Bollo Auto (Euro 4/5/6: 2,58 €/kW fino a 100 kW + 3,87 €/kW oltre 100 kW) */
+function estimateBolloFromKw(kw) {
+	const safeKw = Math.max(0, kw);
+	if (safeKw <= 100) return Math.round(safeKw * 2.58);
+	return Math.round(258 + (safeKw - 100) * 3.87);
+}
 function buildDefaultMaintenanceItems(preset) {
 	return [
 		{
 			id: "tagliando",
 			label: "Tagliando ordinario (olio, filtri, controlli)",
+			shortLabel: "Tagliando ordinario",
 			description: "Manutenzione periodica programmata",
 			costEur: preset.tagliandoCost,
 			intervalKm: preset.tagliandoKm,
@@ -47541,6 +47644,7 @@ function buildDefaultMaintenanceItems(preset) {
 		{
 			id: "tires",
 			label: "Pneumatici (treno 4 gomme + montaggio)",
+			shortLabel: "Consumo Gomme",
 			description: "Sostituzione per usura battistrada e convergenza",
 			costEur: preset.tiresCost,
 			intervalKm: preset.tiresKm,
@@ -47549,6 +47653,7 @@ function buildDefaultMaintenanceItems(preset) {
 		{
 			id: "brakes",
 			label: "Freni (pastiglie e dischi)",
+			shortLabel: "Pastiglie e Dischi Freni",
 			description: "Materiale d’attrito impianto frenante",
 			costEur: preset.brakesCost,
 			intervalKm: preset.brakesKm,
@@ -47557,6 +47662,7 @@ function buildDefaultMaintenanceItems(preset) {
 		{
 			id: "extra",
 			label: "Batteria, cinghia/distribuzione e imprevisti",
+			shortLabel: "Distribuzione / Straordinaria",
 			description: "Componenti a lunga percorrenza (batteria 12V, cinghia, candele/ammortizzatori)",
 			costEur: preset.extraMaintCost,
 			intervalKm: preset.extraMaintKm,
@@ -47564,13 +47670,33 @@ function buildDefaultMaintenanceItems(preset) {
 		}
 	];
 }
+function buildDefaultSecondCar() {
+	const gplPreset = CAR_SEGMENT_PRESETS[3];
+	return {
+		enabled: false,
+		name: "2ª Auto (es. Auto a GPL)",
+		segmentId: gplPreset.id,
+		fuelType: gplPreset.defaultFuelType,
+		customFuelPriceEurL: .72,
+		kmPerLiter: gplPreset.kmPerLiter,
+		tagliandoCost: gplPreset.tagliandoCost,
+		tagliandoKm: gplPreset.tagliandoKm,
+		tiresCost: gplPreset.tiresCost,
+		tiresKm: gplPreset.tiresKm,
+		brakesExtraPer100Km: Number(((gplPreset.brakesCost / gplPreset.brakesKm + gplPreset.extraMaintCost / gplPreset.extraMaintKm) * 100).toFixed(2)),
+		bolloAnnualEur: gplPreset.bolloEur,
+		insuranceAnnualEur: gplPreset.insuranceEur
+	};
+}
 function getInitialCarState() {
 	const defaultPreset = CAR_SEGMENT_PRESETS[1];
+	const defaultSecondCar = buildDefaultSecondCar();
 	if (typeof window !== "undefined") try {
 		const raw = window.localStorage.getItem(STORAGE_KEY_CAR_SIM);
 		if (raw) {
 			const parsed = JSON.parse(raw);
 			if (parsed && typeof parsed.annualKm === "number" && Array.isArray(parsed.maintenanceItems)) return {
+				carName: parsed.carName ?? "La mia Auto (1ª Auto)",
 				carSegmentId: parsed.carSegmentId ?? defaultPreset.id,
 				fuelType: parsed.fuelType ?? "petrol_self",
 				selectedRegion: parsed.selectedRegion ?? "national",
@@ -47578,15 +47704,22 @@ function getInitialCarState() {
 				annualKm: parsed.annualKm,
 				kmPerLiter: parsed.kmPerLiter ?? defaultPreset.kmPerLiter,
 				includeMaintenance: parsed.includeMaintenance ?? true,
-				maintenanceItems: parsed.maintenanceItems,
-				includeFixedAnnualCosts: parsed.includeFixedAnnualCosts ?? false,
+				maintenanceItems: parsed.maintenanceItems.map((it) => ({
+					...it,
+					shortLabel: it.shortLabel ?? it.label.split("(")[0].trim()
+				})),
+				includeBollo: parsed.includeBollo ?? true,
+				bolloPowerKw: parsed.bolloPowerKw ?? defaultPreset.powerKw,
 				bolloAnnualEur: parsed.bolloAnnualEur ?? defaultPreset.bolloEur,
+				includeInsuranceAndRevision: parsed.includeInsuranceAndRevision ?? false,
 				insuranceAnnualEur: parsed.insuranceAnnualEur ?? defaultPreset.insuranceEur,
-				revisionBiennialEur: parsed.revisionBiennialEur ?? 79
+				revisionBiennialEur: parsed.revisionBiennialEur ?? 79,
+				secondCar: parsed.secondCar ?? defaultSecondCar
 			};
 		}
 	} catch {}
 	return {
+		carName: "La mia Auto (1ª Auto)",
 		carSegmentId: defaultPreset.id,
 		fuelType: defaultPreset.defaultFuelType,
 		selectedRegion: "national",
@@ -47595,10 +47728,13 @@ function getInitialCarState() {
 		kmPerLiter: defaultPreset.kmPerLiter,
 		includeMaintenance: true,
 		maintenanceItems: buildDefaultMaintenanceItems(defaultPreset),
-		includeFixedAnnualCosts: false,
+		includeBollo: true,
+		bolloPowerKw: defaultPreset.powerKw,
 		bolloAnnualEur: defaultPreset.bolloEur,
+		includeInsuranceAndRevision: false,
 		insuranceAnnualEur: defaultPreset.insuranceEur,
-		revisionBiennialEur: 79
+		revisionBiennialEur: 79,
+		secondCar: defaultSecondCar
 	};
 }
 function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onComputedSummaryChange }) {
@@ -47609,7 +47745,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 			window.localStorage.setItem(STORAGE_KEY_CAR_SIM, JSON.stringify(state));
 		} catch {}
 	}, [state]);
-	const resolvedFuel = (0, import_react.useMemo)(() => {
+	const officialPrices = (0, import_react.useMemo)(() => {
 		const regionObj = state.selectedRegion !== "national" ? mimit?.regions.find((r) => r.region === state.selectedRegion) ?? null : null;
 		const nationalPetrolSelf = mimit?.national.petrolSelf ?? latestWeekly?.petrol ?? 1.765;
 		const nationalDieselSelf = mimit?.national.dieselSelf ?? latestWeekly?.diesel ?? 1.665;
@@ -47622,164 +47758,242 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 		const dieselServito = regionObj?.dieselServito ?? nationalDieselServito;
 		const gpl = nationalGpl;
 		const regionSuffix = regionObj ? ` (${regionObj.region})` : " (Media Italia)";
-		switch (state.fuelType) {
-			case "petrol_self": return {
-				price: petrolSelf,
-				label: `Benzina Self${regionSuffix}`,
-				allPrices: {
-					petrolSelf,
-					dieselSelf,
-					gpl
-				}
-			};
-			case "diesel_self": return {
-				price: dieselSelf,
-				label: `Gasolio Self${regionSuffix}`,
-				allPrices: {
-					petrolSelf,
-					dieselSelf,
-					gpl
-				}
-			};
-			case "gpl": return {
-				price: gpl,
-				label: "GPL Auto (Media MIMIT)",
-				allPrices: {
-					petrolSelf,
-					dieselSelf,
-					gpl
-				}
-			};
-			case "petrol_servito": return {
-				price: petrolServito,
-				label: `Benzina Servito${regionSuffix}`,
-				allPrices: {
-					petrolSelf,
-					dieselSelf,
-					gpl
-				}
-			};
-			case "diesel_servito": return {
-				price: dieselServito,
-				label: `Gasolio Servito${regionSuffix}`,
-				allPrices: {
-					petrolSelf,
-					dieselSelf,
-					gpl
-				}
-			};
-			case "custom": return {
-				price: Math.max(.1, state.customFuelPriceEurL),
-				label: "Prezzo Personalizzato",
-				allPrices: {
-					petrolSelf,
-					dieselSelf,
-					gpl
-				}
-			};
-		}
+		const resolveForType = (type, customPrice) => {
+			switch (type) {
+				case "petrol_self": return {
+					price: petrolSelf,
+					label: `Benzina Self${regionSuffix}`
+				};
+				case "diesel_self": return {
+					price: dieselSelf,
+					label: `Gasolio Self${regionSuffix}`
+				};
+				case "gpl": return {
+					price: gpl,
+					label: "GPL Auto (Media MIMIT)"
+				};
+				case "petrol_servito": return {
+					price: petrolServito,
+					label: `Benzina Servito${regionSuffix}`
+				};
+				case "diesel_servito": return {
+					price: dieselServito,
+					label: `Gasolio Servito${regionSuffix}`
+				};
+				case "custom": return {
+					price: Math.max(.1, customPrice),
+					label: "Prezzo Personalizzato"
+				};
+			}
+		};
+		return {
+			petrolSelf,
+			dieselSelf,
+			petrolServito,
+			dieselServito,
+			gpl,
+			regionSuffix,
+			resolveForType
+		};
 	}, [
-		state.fuelType,
 		state.selectedRegion,
-		state.customFuelPriceEurL,
 		mimit,
 		latestWeekly
+	]);
+	const resolvedFuel = (0, import_react.useMemo)(() => officialPrices.resolveForType(state.fuelType, state.customFuelPriceEurL), [
+		officialPrices,
+		state.fuelType,
+		state.customFuelPriceEurL
 	]);
 	const summary = (0, import_react.useMemo)(() => {
 		const safeKmPerLiter = Math.max(1, state.kmPerLiter);
 		const litersPer100Km = 100 / safeKmPerLiter;
 		const annualKm = Math.max(0, state.annualKm);
+		const monthlyKm = annualKm / 12;
+		const dailyKm = annualKm / 365;
 		const annualLiters = annualKm / 100 * litersPer100Km;
+		const monthlyLiters = annualLiters / 12;
+		const fullTank50LCost = 50 * resolvedFuel.price;
+		const tanks50LPerYear = annualLiters / 50;
+		const tanks50LPerMonth = tanks50LPerYear / 12;
 		const fuelPer100Km = litersPer100Km * resolvedFuel.price;
 		const fuelPerKm = fuelPer100Km / 100;
 		const fuelAnnual = annualLiters * resolvedFuel.price;
 		const fuelMonthly = fuelAnnual / 12;
+		const fuelDaily = fuelAnnual / 365;
 		const maintenanceBreakdown = state.maintenanceItems.filter((item) => state.includeMaintenance && item.enabled && item.intervalKm > 0).map((item) => {
 			const per100Km = item.costEur / item.intervalKm * 100;
 			const annual = annualKm / item.intervalKm * item.costEur;
 			const monthly = annual / 12;
+			const everyYears = annualKm > 0 ? item.intervalKm / annualKm : 0;
+			const everyMonths = everyYears * 12;
 			return {
 				id: item.id,
 				label: item.label,
+				shortLabel: item.shortLabel ?? item.label.split("(")[0].trim(),
 				costEur: item.costEur,
 				intervalKm: item.intervalKm,
-				per100Km,
-				monthly,
-				annual
+				everyMonths: Number(everyMonths.toFixed(1)),
+				everyYears: Number(everyYears.toFixed(1)),
+				per100Km: Number(per100Km.toFixed(2)),
+				monthly: Number(monthly.toFixed(2)),
+				annual: Number(annual.toFixed(2))
 			};
 		});
-		const maintenancePer100Km = maintenanceBreakdown.reduce((acc, cur) => acc + cur.per100Km, 0);
-		const maintenanceAnnual = maintenanceBreakdown.reduce((acc, cur) => acc + cur.annual, 0);
+		const maintenancePer100Km = maintenanceBreakdown.reduce((acc, cur) => acc + cur.costEur / cur.intervalKm * 100, 0);
+		const maintenanceAnnual = maintenanceBreakdown.reduce((acc, cur) => acc + annualKm / cur.intervalKm * cur.costEur, 0);
 		const maintenanceMonthly = maintenanceAnnual / 12;
-		const fixedAnnual = state.includeFixedAnnualCosts ? Math.max(0, state.bolloAnnualEur) + Math.max(0, state.insuranceAnnualEur) + Math.max(0, state.revisionBiennialEur) / 2 : 0;
+		const bolloAnnual = state.includeBollo ? Math.max(0, state.bolloAnnualEur) : 0;
+		const bolloMonthly = bolloAnnual / 12;
+		const bolloPer100Km = annualKm > 0 ? bolloAnnual / annualKm * 100 : 0;
+		const otherFixedAnnual = state.includeInsuranceAndRevision ? Math.max(0, state.insuranceAnnualEur) + Math.max(0, state.revisionBiennialEur) / 2 : 0;
+		const otherFixedMonthly = otherFixedAnnual / 12;
+		const otherFixedPer100Km = annualKm > 0 ? otherFixedAnnual / annualKm * 100 : 0;
+		const fixedAnnual = bolloAnnual + otherFixedAnnual;
 		const fixedMonthly = fixedAnnual / 12;
-		const fixedPer100Km = annualKm > 0 ? fixedAnnual / annualKm * 100 : 0;
-		const totalPer100Km = fuelPer100Km + maintenancePer100Km + fixedPer100Km;
+		const fixedPer100Km = bolloPer100Km + otherFixedPer100Km;
+		const expensesPer100Km = maintenancePer100Km + fixedPer100Km;
+		const expensesMonthly = maintenanceMonthly + fixedMonthly;
+		const expensesAnnual = maintenanceAnnual + fixedAnnual;
+		const totalPer100Km = fuelPer100Km + expensesPer100Km;
 		const totalPerKm = totalPer100Km / 100;
-		const totalAnnual = fuelAnnual + maintenanceAnnual + fixedAnnual;
+		const totalAnnual = fuelAnnual + expensesAnnual;
 		const totalMonthly = totalAnnual / 12;
+		const totalDaily = totalAnnual / 365;
+		const totalFiveYears = totalAnnual * 5;
 		return {
+			carName: state.carName || "1ª Auto",
 			fuelPriceEurL: resolvedFuel.price,
 			fuelLabel: resolvedFuel.label,
 			annualKm,
+			monthlyKm: Math.round(monthlyKm),
+			dailyKm: Number(dailyKm.toFixed(1)),
 			kmPerLiter: safeKmPerLiter,
 			litersPer100Km: Number(litersPer100Km.toFixed(2)),
+			monthlyLiters: Number(monthlyLiters.toFixed(1)),
 			annualLiters: Number(annualLiters.toFixed(1)),
+			fullTank50LCost: Number(fullTank50LCost.toFixed(2)),
+			tanks50LPerMonth: Number(tanks50LPerMonth.toFixed(1)),
+			tanks50LPerYear: Number(tanks50LPerYear.toFixed(1)),
 			fuelPer100Km: Number(fuelPer100Km.toFixed(2)),
 			fuelPerKm: Number(fuelPerKm.toFixed(3)),
+			fuelDaily: Number(fuelDaily.toFixed(2)),
 			fuelMonthly: Number(fuelMonthly.toFixed(2)),
 			fuelAnnual: Number(fuelAnnual.toFixed(2)),
 			maintenancePer100Km: Number(maintenancePer100Km.toFixed(2)),
 			maintenanceMonthly: Number(maintenanceMonthly.toFixed(2)),
 			maintenanceAnnual: Number(maintenanceAnnual.toFixed(2)),
 			maintenanceBreakdown,
+			bolloPer100Km: Number(bolloPer100Km.toFixed(2)),
+			bolloMonthly: Number(bolloMonthly.toFixed(2)),
+			bolloAnnual: Number(bolloAnnual.toFixed(2)),
+			otherFixedPer100Km: Number(otherFixedPer100Km.toFixed(2)),
+			otherFixedMonthly: Number(otherFixedMonthly.toFixed(2)),
+			otherFixedAnnual: Number(otherFixedAnnual.toFixed(2)),
+			fixedPer100Km: Number(fixedPer100Km.toFixed(2)),
+			fixedMonthly: Number(fixedMonthly.toFixed(2)),
+			fixedAnnual: Number(fixedAnnual.toFixed(2)),
+			expensesPer100Km: Number(expensesPer100Km.toFixed(2)),
+			expensesMonthly: Number(expensesMonthly.toFixed(2)),
+			expensesAnnual: Number(expensesAnnual.toFixed(2)),
+			totalPer100Km: Number(totalPer100Km.toFixed(2)),
+			totalPerKm: Number(totalPerKm.toFixed(3)),
+			totalDaily: Number(totalDaily.toFixed(2)),
+			totalMonthly: Number(totalMonthly.toFixed(2)),
+			totalAnnual: Number(totalAnnual.toFixed(2)),
+			totalFiveYears: Number(totalFiveYears.toFixed(2))
+		};
+	}, [state, resolvedFuel]);
+	const secondCarSummary = (0, import_react.useMemo)(() => {
+		const sc = state.secondCar;
+		const fuelResolved = officialPrices.resolveForType(sc.fuelType, sc.customFuelPriceEurL);
+		const liters100 = 100 / Math.max(1, sc.kmPerLiter);
+		const annualKm = Math.max(0, state.annualKm);
+		const fuelPer100Km = liters100 * fuelResolved.price;
+		const fuelAnnual = annualKm / 100 * fuelPer100Km;
+		const fuelMonthly = fuelAnnual / 12;
+		const tagliandoPer100 = sc.tagliandoKm > 0 ? sc.tagliandoCost / sc.tagliandoKm * 100 : 0;
+		const tiresPer100 = sc.tiresKm > 0 ? sc.tiresCost / sc.tiresKm * 100 : 0;
+		const maintPer100Km = state.includeMaintenance ? tagliandoPer100 + tiresPer100 + Math.max(0, sc.brakesExtraPer100Km) : 0;
+		const maintAnnual = annualKm / 100 * maintPer100Km;
+		const maintMonthly = maintAnnual / 12;
+		const fixedAnnual = (state.includeBollo ? Math.max(0, sc.bolloAnnualEur) : 0) + (state.includeInsuranceAndRevision ? Math.max(0, sc.insuranceAnnualEur) + Math.max(0, state.revisionBiennialEur) / 2 : 0);
+		const fixedMonthly = fixedAnnual / 12;
+		const fixedPer100Km = annualKm > 0 ? fixedAnnual / annualKm * 100 : 0;
+		const totalPer100Km = fuelPer100Km + maintPer100Km + fixedPer100Km;
+		const totalAnnual = fuelAnnual + maintAnnual + fixedAnnual;
+		const totalMonthly = totalAnnual / 12;
+		return {
+			name: sc.name || "2ª Auto",
+			fuelLabel: fuelResolved.label,
+			fuelPriceEurL: fuelResolved.price,
+			litersPer100Km: Number(liters100.toFixed(2)),
+			fuelPer100Km: Number(fuelPer100Km.toFixed(2)),
+			fuelMonthly: Number(fuelMonthly.toFixed(2)),
+			fuelAnnual: Number(fuelAnnual.toFixed(2)),
+			maintPer100Km: Number(maintPer100Km.toFixed(2)),
+			maintMonthly: Number(maintMonthly.toFixed(2)),
+			maintAnnual: Number(maintAnnual.toFixed(2)),
 			fixedPer100Km: Number(fixedPer100Km.toFixed(2)),
 			fixedMonthly: Number(fixedMonthly.toFixed(2)),
 			fixedAnnual: Number(fixedAnnual.toFixed(2)),
 			totalPer100Km: Number(totalPer100Km.toFixed(2)),
-			totalPerKm: Number(totalPerKm.toFixed(3)),
 			totalMonthly: Number(totalMonthly.toFixed(2)),
 			totalAnnual: Number(totalAnnual.toFixed(2))
 		};
-	}, [state, resolvedFuel]);
+	}, [
+		state.secondCar,
+		state.annualKm,
+		state.includeMaintenance,
+		state.includeBollo,
+		state.includeInsuranceAndRevision,
+		state.revisionBiennialEur,
+		officialPrices
+	]);
 	(0, import_react.useEffect)(() => {
 		onComputedSummaryChange?.(summary);
 	}, [summary, onComputedSummaryChange]);
 	const fuelComparisonChartData = (0, import_react.useMemo)(() => {
-		const { petrolSelf, dieselSelf, gpl } = resolvedFuel.allPrices;
+		const { petrolSelf, dieselSelf, gpl } = officialPrices;
 		const kmFactor = state.annualKm / 100;
 		const liters100 = 100 / Math.max(1, state.kmPerLiter);
-		return [
-			{
-				name: "La tua configurazione",
-				carburante: summary.fuelAnnual,
-				manutenzione: summary.maintenanceAnnual,
-				costiFissi: summary.fixedAnnual
-			},
-			{
-				name: "Stessa auto a Benzina Self",
-				carburante: Number((liters100 * petrolSelf * kmFactor).toFixed(2)),
-				manutenzione: summary.maintenanceAnnual,
-				costiFissi: summary.fixedAnnual
-			},
-			{
-				name: "Equiv. Gasolio (+15% km/L)",
-				carburante: Number((100 / (state.kmPerLiter * 1.15) * dieselSelf * kmFactor).toFixed(2)),
-				manutenzione: Number((summary.maintenanceAnnual * 1.05).toFixed(2)),
-				costiFissi: summary.fixedAnnual
-			},
-			{
-				name: "Equiv. GPL (-18% km/L)",
-				carburante: Number((100 / (state.kmPerLiter * .82) * gpl * kmFactor).toFixed(2)),
-				manutenzione: Number((summary.maintenanceAnnual * 1.04).toFixed(2)),
-				costiFissi: summary.fixedAnnual
-			}
-		];
+		const rows = [{
+			name: state.carName || "1ª Auto (Attuale)",
+			carburante: summary.fuelAnnual,
+			manutenzione: summary.maintenanceAnnual,
+			bolloEFissi: summary.fixedAnnual
+		}];
+		if (state.secondCar.enabled) rows.push({
+			name: secondCarSummary.name,
+			carburante: secondCarSummary.fuelAnnual,
+			manutenzione: secondCarSummary.maintAnnual,
+			bolloEFissi: secondCarSummary.fixedAnnual
+		});
+		rows.push({
+			name: "Stessa auto Benzina",
+			carburante: Number((liters100 * petrolSelf * kmFactor).toFixed(2)),
+			manutenzione: summary.maintenanceAnnual,
+			bolloEFissi: summary.fixedAnnual
+		}, {
+			name: "Equiv. Gasolio (+15% km/L)",
+			carburante: Number((100 / (state.kmPerLiter * 1.15) * dieselSelf * kmFactor).toFixed(2)),
+			manutenzione: Number((summary.maintenanceAnnual * 1.05).toFixed(2)),
+			bolloEFissi: summary.fixedAnnual
+		}, {
+			name: "Equiv. GPL (-18% km/L)",
+			carburante: Number((100 / (state.kmPerLiter * .82) * gpl * kmFactor).toFixed(2)),
+			manutenzione: Number((summary.maintenanceAnnual * 1.04).toFixed(2)),
+			bolloEFissi: summary.fixedAnnual
+		});
+		return rows;
 	}, [
-		resolvedFuel,
+		officialPrices,
 		state.annualKm,
 		state.kmPerLiter,
-		summary
+		state.carName,
+		state.secondCar.enabled,
+		summary,
+		secondCarSummary
 	]);
 	const handleApplySegmentPreset = (preset) => {
 		setState((prev) => ({
@@ -47788,8 +48002,28 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 			fuelType: preset.defaultFuelType,
 			kmPerLiter: preset.kmPerLiter,
 			maintenanceItems: buildDefaultMaintenanceItems(preset),
+			bolloPowerKw: preset.powerKw,
 			bolloAnnualEur: preset.bolloEur,
 			insuranceAnnualEur: preset.insuranceEur
+		}));
+	};
+	const handleApplySecondCarPreset = (preset) => {
+		setState((prev) => ({
+			...prev,
+			secondCar: {
+				...prev.secondCar,
+				name: `2ª Auto (${preset.label})`,
+				segmentId: preset.id,
+				fuelType: preset.defaultFuelType,
+				kmPerLiter: preset.kmPerLiter,
+				tagliandoCost: preset.tagliandoCost,
+				tagliandoKm: preset.tagliandoKm,
+				tiresCost: preset.tiresCost,
+				tiresKm: preset.tiresKm,
+				brakesExtraPer100Km: Number(((preset.brakesCost / preset.brakesKm + preset.extraMaintCost / preset.extraMaintKm) * 100).toFixed(2)),
+				bolloAnnualEur: preset.bolloEur,
+				insuranceAnnualEur: preset.insuranceEur
+			}
 		}));
 	};
 	const handleUpdateMaintenanceItem = (id, field, value) => {
@@ -47804,6 +48038,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 	const handleReset = () => {
 		const defaultPreset = CAR_SEGMENT_PRESETS[1];
 		setState({
+			carName: "La mia Auto (1ª Auto)",
 			carSegmentId: defaultPreset.id,
 			fuelType: defaultPreset.defaultFuelType,
 			selectedRegion: "national",
@@ -47812,13 +48047,18 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 			kmPerLiter: defaultPreset.kmPerLiter,
 			includeMaintenance: true,
 			maintenanceItems: buildDefaultMaintenanceItems(defaultPreset),
-			includeFixedAnnualCosts: false,
+			includeBollo: true,
+			bolloPowerKw: defaultPreset.powerKw,
 			bolloAnnualEur: defaultPreset.bolloEur,
+			includeInsuranceAndRevision: false,
 			insuranceAnnualEur: defaultPreset.insuranceEur,
-			revisionBiennialEur: 79
+			revisionBiennialEur: 79,
+			secondCar: buildDefaultSecondCar()
 		});
 	};
 	const litersPer100Input = Number((100 / Math.max(1, state.kmPerLiter)).toFixed(1));
+	const tagliandoItem = summary.maintenanceBreakdown.find((i) => i.id === "tagliando");
+	const tiresItem = summary.maintenanceBreakdown.find((i) => i.id === "tires");
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-8",
 		children: [
@@ -47852,34 +48092,44 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 							className: "mt-3 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance leading-[1.12]",
-							children: "Simulatore Spesa Auto: 100 km, Mese, Anno e Manutenzione"
+							children: "Simulatore Spesa Auto: 100 km, Mese, Anno, Tagliandi, Gomme e Bollo"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl",
 							children: [
-								"Calcola quanto spendi di ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "solo carburante" }),
-								" e quanto ti costa realmente l'auto ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "ogni 100 km, al mese e all'anno" }),
-								" includendo tagliandi ordinari, consumo gomme e freni (con stime attendibili precompilate o personalizzabili in base alla frequenza in km, es. ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "gomme 420 € ogni 50.000 km" }),
-								")."
+								"Visualizza subito sia la spesa per ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "100 km Solo Carburante" }),
+								" sia la ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Spesa per 100 km Totale (Carburante + Tagliandi, Gomme, Freni e Bollo)" }),
+								", con il dettaglio di quanto spendi o devi mettere da parte ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "ogni mese" }),
+								" e ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "ogni anno" }),
+								" e la possibilità opzionale di confrontare una ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "2ª Auto" }),
+								"."
 							]
 						})
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-wrap items-center gap-3 pt-2",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => setState((prev) => ({
 									...prev,
-									includeMaintenance: !prev.includeMaintenance
+									secondCar: {
+										...prev.secondCar,
+										enabled: !prev.secondCar.enabled
+									}
 								})),
-								className: "inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Wrench, {
+								className: `inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${state.secondCar.enabled ? "bg-blue-700 text-white hover:bg-blue-800" : "bg-slate-900 text-white hover:bg-slate-800"}`,
+								children: state.secondCar.enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRightLeft, {
 									className: "w-3.5 h-3.5",
 									"aria-hidden": "true"
-								}), state.includeMaintenance ? "Modalità attiva: Carburante + Manutenzione" : "Modalità attiva: Solo Carburante"]
+								}), "Confronto 2ª Auto attivo (Clicca per nascondere)"] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
+									className: "w-3.5 h-3.5",
+									"aria-hidden": "true"
+								}), "Confronta con una 2ª Auto (opzionale)"] })
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
@@ -47898,7 +48148,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, {
 									className: "w-3.5 h-3.5",
 									"aria-hidden": "true"
-								}), "Ripristina stime medie"]
+								}), "Ripristina valori medi"]
 							})
 						]
 					})]
@@ -47908,62 +48158,91 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						src: hero_fuel_station_1795901258695_default,
 						alt: "Stazione di servizio moderna al tramonto",
 						kicker: "Costo chilometrico reale",
-						caption: "Carburante ufficiale MIMIT/MASE + usura pneumatici, tagliandi e freni",
+						caption: "Carburante ufficiale MIMIT/MASE + tagliandi, usura gomme, freni e bollo",
 						className: "w-full min-h-[220px] lg:h-full"
 					})
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				"aria-label": "Risultati costo per 100 km, mensile e annuo",
+				"aria-label": "Indicatori principali spesa per 100 km, mensile e annua",
 				className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between",
+						className: "bg-white border-2 border-slate-900 rounded-xl p-5 flex flex-col justify-between",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
-										className: "w-4 h-4",
-										"aria-hidden": "true"
-									})
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									className: "text-sm font-semibold text-slate-800 leading-tight",
-									children: "100 km · Solo Carburante"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "text-[11px] text-slate-500",
-									children: [
-										summary.litersPer100Km.toLocaleString("it-IT"),
-										" L/100km a ",
-										formatEurPerLiter(summary.fuelPriceEurL)
-									]
-								})] })]
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center justify-between gap-2",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-8 h-8 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center shrink-0",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Fuel, {
+											className: "w-4 h-4",
+											"aria-hidden": "true"
+										})
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+										className: "text-sm font-bold text-slate-900 leading-tight",
+										children: "Spesa 100 km · TOTALE"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] text-slate-500",
+										children: "Carburante + Tagliandi/Gomme + Bollo"
+									})] })]
+								})
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mt-3.5 flex items-baseline gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums",
-									children: formatEur(summary.fuelPer100Km)
+									children: formatEur(summary.totalPer100Km)
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-xs text-slate-500",
+									className: "text-xs font-medium text-slate-500",
 									children: "/ 100 km"
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
-								children: ["pari a ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [summary.fuelPerKm.toLocaleString("it-IT", { minimumFractionDigits: 3 }), " €/km"] })]
+								children: [
+									"Costo reale al km:",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+										className: "text-slate-900",
+										children: [summary.totalPerKm.toLocaleString("it-IT", { minimumFractionDigits: 3 }), " €/km"]
+									})
+								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-								"Resa: ",
-								summary.kmPerLiter.toLocaleString("it-IT"),
-								" km/L"
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono tabular-nums",
-								children: [summary.annualLiters.toLocaleString("it-IT"), " L/anno"]
-							})]
+							className: "mt-3 pt-2.5 border-t border-slate-200 space-y-1 text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-sky-900 font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Solo Carburante (",
+										summary.litersPer100Km.toLocaleString("it-IT"),
+										" L):"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono tabular-nums",
+										children: formatEur(summary.fuelPer100Km)
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-amber-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tagliandi, Gomme e Freni:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: ["+", formatEur(summary.maintenancePer100Km)]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-slate-600",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Bollo",
+										state.includeInsuranceAndRevision ? " + RC/Rev." : "",
+										":"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: ["+", formatEur(summary.fixedPer100Km)]
+									})]
+								})
+							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -47979,38 +48258,57 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 									className: "text-sm font-semibold text-slate-800 leading-tight",
-									children: "100 km · Tagliandi e Gomme"
+									children: "Spese Mensili Auto (Extra-Carb.)"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-[11px] text-slate-500",
-									children: "Usura chilometrica programmata"
+									children: "Quota mensile tagliandi, gomme e bollo"
 								})] })]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "mt-3.5 flex items-baseline gap-2",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums",
-									children: formatEur(summary.maintenancePer100Km)
+									children: formatEur(summary.expensesMonthly)
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "text-xs text-slate-500",
-									children: "/ 100 km"
+									children: "/ mese"
 								})]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.maintenanceMonthly) }),
-									"/mese ·",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.maintenanceAnnual) }),
-									"/anno"
+									"Pari a ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.expensesAnnual), "/anno"] }),
+									" (",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.expensesPer100Km) }),
+									"/100km)"
 								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Totale 100 km (Carb.+Manut.)" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-								className: "font-mono tabular-nums text-slate-900",
-								children: formatEur(summary.totalPer100Km)
-							})]
+							className: "mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-amber-900 font-medium",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solo Tagliandi, Gomme e Freni:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [formatEur(summary.maintenanceMonthly), "/mese"]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-slate-600",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Quota mensile Bollo Auto:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [formatEur(summary.bolloMonthly), "/mese"]
+									})]
+								}),
+								state.includeInsuranceAndRevision && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-slate-500",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Quota RC Auto + Revisione:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [formatEur(summary.otherFixedMonthly), "/mese"]
+									})]
+								})
+							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -48026,13 +48324,15 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 									className: "text-sm font-semibold text-slate-800 leading-tight",
-									children: "Spesa Media Mensile"
+									children: "Spesa Mensile · TOTALE"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "text-[11px] text-slate-500",
 									children: [
 										"Per ",
-										Math.round(summary.annualKm / 12).toLocaleString("it-IT"),
-										" km/mese"
+										summary.monthlyKm.toLocaleString("it-IT"),
+										" km/mese (",
+										summary.monthlyLiters.toLocaleString("it-IT"),
+										" L)"
 									]
 								})] })]
 							}),
@@ -48048,14 +48348,49 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
-								children: ["Solo carburante: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.fuelMonthly), "/mese"] })]
+								children: [
+									"Circa ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.totalDaily), "/giorno"] }),
+									" tutto incluso"
+								]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Quota manutenzione" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono tabular-nums",
-								children: [formatEur(summary.maintenanceMonthly), "/mese"]
-							})]
+							className: "mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-sky-900 font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Carburante al mese:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [formatEur(summary.fuelMonthly), "/mese"]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-amber-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tagliandi e Gomme al mese:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [
+											"+",
+											formatEur(summary.maintenanceMonthly),
+											"/mese"
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-slate-600",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Bollo",
+										state.includeInsuranceAndRevision ? " + RC/Rev." : "",
+										" al mese:"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: [
+											"+",
+											formatEur(summary.fixedMonthly),
+											"/mese"
+										]
+									})]
+								})
+							]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -48071,13 +48406,15 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									})
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 									className: "text-sm font-semibold text-slate-800 leading-tight",
-									children: "Spesa Totale Annua"
+									children: "Spesa Annua · TOTALE"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 									className: "text-[11px] text-slate-500",
 									children: [
 										"Su ",
 										summary.annualKm.toLocaleString("it-IT"),
-										" km/anno"
+										" km/anno (",
+										summary.annualLiters.toLocaleString("it-IT"),
+										" L)"
 									]
 								})] })]
 							}),
@@ -48093,15 +48430,263 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "mt-1 text-xs text-slate-600 font-mono tabular-nums",
-								children: ["Solo carburante: ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.fuelAnnual), "/anno"] })]
+								children: ["In 5 anni: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.totalFiveYears) })]
 							})
 						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Costo reale al km" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
-								className: "font-mono tabular-nums text-slate-900",
-								children: [summary.totalPerKm.toLocaleString("it-IT", { minimumFractionDigits: 3 }), " €/km"]
-							})]
+							className: "mt-3 pt-2.5 border-t border-slate-100 space-y-1 text-xs",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-sky-900 font-semibold",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Solo Carburante annuo:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono tabular-nums",
+										children: formatEur(summary.fuelAnnual)
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-amber-800",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Tagliandi, Gomme e Freni:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: ["+", formatEur(summary.maintenanceAnnual)]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between text-slate-600",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+										"Bollo",
+										state.includeInsuranceAndRevision ? " + RC/Rev." : "",
+										" annuo:"
+									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "font-mono tabular-nums",
+										children: ["+", formatEur(summary.fixedAnnual)]
+									})]
+								})
+							]
 						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				"aria-label": "Dettaglio spese mensili, annuali e informazioni utili",
+				className: "bg-white border border-slate-200 rounded-xl p-6 space-y-5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-base font-semibold text-slate-900",
+							children: "Quadro Rapido Spesa Mensile, Annuale e Informazioni Pratiche"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "text-xs text-slate-500 mt-0.5",
+							children: "Quanto incide ogni singola voce sul tuo budget mensile e ogni quanto tempo dovrai affrontare tagliando e cambio gomme"
+						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-mono tabular-nums text-slate-600",
+							children: [
+								"Percorrenza: ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [summary.monthlyKm.toLocaleString("it-IT"), " km/mese"] }),
+								" (~",
+								summary.dailyKm.toLocaleString("it-IT"),
+								" km/giorno)"
+							]
+						})]
+					}),
+					summary.totalAnnual > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-semibold text-slate-700",
+								children: [
+									"Ripartizione della tua spesa totale (",
+									formatEur(summary.totalPer100Km),
+									" ogni 100 km · ",
+									formatEur(summary.totalMonthly),
+									"/mese):"
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-4 text-xs font-mono tabular-nums",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1.5 text-sky-900",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-xs bg-sky-600 inline-block" }),
+											"Carburante: ",
+											Math.round(summary.fuelAnnual / summary.totalAnnual * 100),
+											"%"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1.5 text-amber-900",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" }),
+											"Tagliandi & Gomme: ",
+											Math.round(summary.maintenanceAnnual / summary.totalAnnual * 100),
+											"%"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "inline-flex items-center gap-1.5 text-slate-700",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-2.5 h-2.5 rounded-xs bg-slate-500 inline-block" }),
+											"Bollo & Fissi: ",
+											Math.round(summary.fixedAnnual / summary.totalAnnual * 100),
+											"%"
+										]
+									})
+								]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "h-3 w-full rounded-full bg-slate-100 overflow-hidden flex",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									style: { width: `${summary.fuelAnnual / summary.totalAnnual * 100}%` },
+									className: "bg-sky-600 h-full",
+									title: "Quota Carburante"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									style: { width: `${summary.maintenanceAnnual / summary.totalAnnual * 100}%` },
+									className: "bg-amber-500 h-full",
+									title: "Quota Tagliandi, Gomme e Freni"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									style: { width: `${summary.fixedAnnual / summary.totalAnnual * 100}%` },
+									className: "bg-slate-500 h-full",
+									title: "Quota Bollo e Spese Fisse"
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-slate-50 border border-slate-200/80 rounded-lg p-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] font-semibold uppercase tracking-wider text-slate-500",
+										children: "Pieni da 50 Litri (Mese & Anno)"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 text-base font-bold font-mono tabular-nums text-slate-900",
+										children: ["1 pieno = ", formatEur(summary.fullTank50LCost)]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-1 text-xs text-slate-600 leading-relaxed",
+										children: [
+											"Con ",
+											summary.annualKm.toLocaleString("it-IT"),
+											" km/anno fai circa",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "font-mono tabular-nums text-slate-900",
+												children: [summary.tanks50LPerMonth.toLocaleString("it-IT"), " pieni/mese"]
+											}),
+											" ",
+											"(",
+											summary.tanks50LPerYear.toLocaleString("it-IT"),
+											" pieni/anno)."
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-amber-50/60 border border-amber-200/80 rounded-lg p-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] font-semibold uppercase tracking-wider text-amber-800",
+										children: "Salvadanaio Mensile Manutenzione"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 text-base font-bold font-mono tabular-nums text-amber-950",
+										children: [formatEur(summary.maintenanceMonthly), " / mese"]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "mt-1 text-xs text-amber-900/90 leading-relaxed",
+										children: summary.maintenanceBreakdown.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+											"Include",
+											" ",
+											summary.maintenanceBreakdown.map((m, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+												idx > 0 ? " + " : "",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(m.monthly) }),
+												" (",
+												m.shortLabel.toLowerCase(),
+												")"
+											] }, m.id)),
+											"."
+										] }) : "Manutenzione disattivata nel calcolo."
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-slate-50 border border-slate-200/80 rounded-lg p-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] font-semibold uppercase tracking-wider text-slate-500",
+										children: "Frequenza Tagliando & Gomme"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 text-sm font-bold text-slate-900",
+										children: [
+											"Tagliando ogni",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono tabular-nums",
+												children: tagliandoItem ? `${tagliandoItem.everyMonths.toLocaleString("it-IT")} mesi` : "—"
+											})
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-1 text-xs text-slate-600 leading-relaxed",
+										children: [
+											"Cambio gomme ogni",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+												className: "font-mono tabular-nums text-slate-900",
+												children: tiresItem ? `${tiresItem.everyYears.toLocaleString("it-IT")} anni` : "—"
+											}),
+											" ",
+											"(",
+											tiresItem ? `${tiresItem.intervalKm.toLocaleString("it-IT")} km` : "—",
+											")."
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-slate-50 border border-slate-200/80 rounded-lg p-3.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] font-semibold uppercase tracking-wider text-slate-500",
+										children: "Bollo Auto & Costo Giornaliero"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "mt-1 text-base font-bold font-mono tabular-nums text-slate-900",
+										children: [
+											"Bollo: ",
+											formatEur(summary.bolloMonthly),
+											"/mese"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "mt-1 text-xs text-slate-600 leading-relaxed",
+										children: [
+											"Pari a ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "font-mono tabular-nums",
+												children: [formatEur(summary.bolloAnnual), "/anno"]
+											}),
+											" (",
+											formatEur(summary.bolloPer100Km),
+											"/100km). Spesa giornaliera auto:",
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
+												className: "font-mono tabular-nums text-slate-900",
+												children: [formatEur(summary.totalDaily), "/gg"]
+											}),
+											"."
+										]
+									})
+								]
+							})
+						]
 					})
 				]
 			}),
@@ -48113,10 +48698,10 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 					className: "flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						className: "text-lg font-semibold text-slate-900",
-						children: "1. Scegli Tipo di Auto, Carburante e Chilometri Annui"
+						children: "1. Configura la tua Auto, il Carburante e i Chilometri Annui"
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-slate-500 mt-0.5",
-						children: "Seleziona una categoria di auto per caricare stime realistiche di consumi, tagliandi e gomme, oppure inserisci i tuoi dati esatti"
+						children: "Seleziona una categoria per precompilare consumi, tagliandi, gomme e bollo medio, oppure personalizza ogni campo"
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "flex flex-wrap items-center gap-1.5",
 						children: CAR_SEGMENT_PRESETS.map((preset) => {
@@ -48225,7 +48810,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-[11px] text-slate-500 mt-1",
 								children: [
-									"Modifica ",
+									"Inserisci ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "km/L" }),
 									" oppure ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "L/100km" }),
@@ -48313,10 +48898,14 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								})]
 							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 								className: "text-[11px] text-slate-500 mt-1",
-								children: ["Prezzo applicato: ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-									className: "font-mono tabular-nums text-slate-800",
-									children: formatEurPerLiter(resolvedFuel.price)
-								})]
+								children: [
+									"Prezzo applicato:",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "font-mono tabular-nums text-slate-800",
+										children: formatEurPerLiter(resolvedFuel.price)
+									})
+								]
 							})
 						] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
@@ -48343,7 +48932,8 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										reg.region,
 										" (B: ",
 										reg.petrolSelf?.toFixed(3).replace(".", ","),
-										" · D: ",
+										" · D:",
+										" ",
 										reg.dieselSelf?.toFixed(3).replace(".", ","),
 										" €)"
 									]
@@ -48351,7 +48941,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-[11px] text-slate-500 mt-1",
-								children: "Usa i prezzi medi reali della tua regione rilevati alle 08:00"
+								children: "Prezzi medi regionali rilevati ogni mattina alle 08:00"
 							})
 						] })
 					]
@@ -48359,20 +48949,22 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				id: "simulatore-auto-manutenzione",
-				"aria-label": "Calcolo tagliandi, pneumatici e manutenzione per chilometraggio",
-				className: "bg-white border border-slate-200 rounded-xl p-6",
+				"aria-label": "Calcolo tagliandi, pneumatici, manutenzione e bollo auto",
+				className: "bg-white border border-slate-200 rounded-xl p-6 space-y-6",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 							className: "text-lg font-semibold text-slate-900",
-							children: "2. Tagliandi, Consumo Gomme e Manutenzione (Costo ogni X km)"
+							children: "2. Tagliandi, Consumo Gomme, Freni e Bollo Auto"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs text-slate-500 mt-0.5",
 							children: [
-								"Valori già precompilati con stime attendibili; puoi modificare liberamente la spesa e ogni quanti km effettui l'intervento (es. ",
+								"Personalizza il costo e la frequenza in km di ogni intervento (es. ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "gomme 420 € ogni 50.000 km" }),
-								")"
+								") e l'importo del ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Bollo Auto" }),
+								" per vedere subito l'impatto su 100 km, mese e anno"
 							]
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							className: "inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none",
@@ -48384,15 +48976,20 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 									includeMaintenance: e.target.checked
 								})),
 								className: "rounded border-slate-300 text-slate-900 focus:ring-slate-900"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Includi manutenzione nel calcolo" })]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Includi Tagliandi e Gomme (",
+								formatEur(summary.maintenanceMonthly),
+								"/mese)"
+							] })]
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "divide-y divide-slate-100 mt-2",
+						className: "divide-y divide-slate-100",
 						children: state.maintenanceItems.map((item) => {
 							const per100Km = state.includeMaintenance && item.enabled && item.intervalKm > 0 ? item.costEur / item.intervalKm * 100 : 0;
 							const perYear = state.includeMaintenance && item.enabled && item.intervalKm > 0 ? state.annualKm / item.intervalKm * item.costEur : 0;
 							const perMonth = perYear / 12;
+							const everyMonths = state.annualKm > 0 && item.intervalKm > 0 ? (item.intervalKm / state.annualKm * 12).toFixed(0) : "—";
 							return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: `py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center ${!state.includeMaintenance || !item.enabled ? "opacity-50" : ""}`,
 								children: [
@@ -48407,9 +49004,23 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 											className: "text-xs font-semibold text-slate-900",
 											children: item.label
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 											className: "text-[11px] text-slate-500",
-											children: item.description
+											children: [
+												item.description,
+												" ·",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "text-slate-700 font-medium",
+													children: [
+														"Con ",
+														state.annualKm.toLocaleString("it-IT"),
+														" km/anno: circa ogni ",
+														everyMonths,
+														" mesi"
+													]
+												})
+											]
 										})] })]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -48457,7 +49068,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 												className: "text-right",
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "text-[11px] text-slate-400",
-													children: "Per 100 km"
+													children: "Ogni 100 km"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 													className: "font-semibold text-slate-800",
 													children: formatEur(per100Km)
@@ -48469,7 +49080,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 													className: "text-[11px] text-slate-400",
 													children: "Al mese"
 												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "font-semibold text-slate-800",
+													className: "font-semibold text-amber-800",
 													children: formatEur(perMonth)
 												})]
 											}),
@@ -48490,84 +49101,661 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-4 pt-4 border-t border-slate-200",
+						className: "pt-5 border-t border-slate-200 space-y-4",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer",
+							className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileText, {
+									className: "w-4 h-4 text-slate-700",
+									"aria-hidden": "true"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-sm font-semibold text-slate-900",
+									children: "Bollo Auto e Altre Spese Fisse Annue"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "text-xs font-mono tabular-nums text-slate-600",
 								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "checkbox",
-										checked: state.includeFixedAnnualCosts,
-										onChange: (e) => setState((prev) => ({
-											...prev,
-											includeFixedAnnualCosts: e.target.checked
-										})),
-										className: "rounded border-slate-300 text-slate-900 focus:ring-slate-900"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, {
-										className: "w-4 h-4 text-slate-600",
-										"aria-hidden": "true"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aggiungi anche Bollo, Assicurazione RC e Revisione (opzionale per costo totale di possesso)" })
-								]
-							}), state.includeFixedAnnualCosts && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "text-xs font-mono tabular-nums font-semibold text-slate-800",
-								children: [
-									"Totale costi fissi: ",
-									formatEur(summary.fixedAnnual),
-									"/anno (",
-									formatEur(summary.fixedMonthly),
-									"/mese)"
+									"Incidenza Bollo + Fissi: ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.fixedPer100Km), "/100km"] }),
+									" ·",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.fixedMonthly), "/mese"] }),
+									" ·",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(summary.fixedAnnual), "/anno"] })
 								]
 							})]
-						}), state.includeFixedAnnualCosts && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-[11px] text-slate-600 mb-1",
-									children: "Bollo Auto Annuo (€/anno)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "inline-flex items-center gap-2 text-xs font-semibold text-slate-900 cursor-pointer",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "checkbox",
+												checked: state.includeBollo,
+												onChange: (e) => setState((prev) => ({
+													...prev,
+													includeBollo: e.target.checked
+												})),
+												className: "rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Includi Bollo Auto nel quadro spese" })]
+										}), state.includeBollo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-xs font-mono tabular-nums text-slate-700",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.bolloPer100Km) }),
+												"/100km ·",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.bolloMonthly) }),
+												"/mese ·",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(summary.bolloAnnual) }),
+												"/anno"
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: `grid grid-cols-1 sm:grid-cols-3 gap-3 ${!state.includeBollo ? "opacity-50" : ""}`,
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-[11px] font-medium text-slate-600 mb-1",
+												children: "Importo Bollo Annuo (€/anno)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "relative",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "number",
+													min: 0,
+													step: 5,
+													disabled: !state.includeBollo,
+													value: state.bolloAnnualEur,
+													onChange: (e) => setState((prev) => ({
+														...prev,
+														bolloAnnualEur: Math.max(0, Number(e.target.value) || 0)
+													})),
+													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
+													children: "€/anno"
+												})]
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-[11px] font-medium text-slate-600 mb-1",
+												children: "Oppure calcola da Potenza (kW)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "relative",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "number",
+													min: 10,
+													max: 500,
+													step: 1,
+													disabled: !state.includeBollo,
+													value: state.bolloPowerKw,
+													onChange: (e) => {
+														const kw = Math.max(0, Number(e.target.value) || 0);
+														setState((prev) => ({
+															...prev,
+															bolloPowerKw: kw,
+															bolloAnnualEur: estimateBolloFromKw(kw)
+														}));
+													},
+													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
+													children: "kW"
+												})]
+											})] }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "block text-[11px] font-medium text-slate-600 mb-1",
+												children: "Equivalente Cavalli (CV)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "relative",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "number",
+													min: 15,
+													max: 700,
+													step: 1,
+													disabled: !state.includeBollo,
+													value: Math.round(state.bolloPowerKw * 1.35962),
+													onChange: (e) => {
+														const cv = Math.max(0, Number(e.target.value) || 0);
+														const kw = Math.round(cv / 1.35962);
+														setState((prev) => ({
+															...prev,
+															bolloPowerKw: kw,
+															bolloAnnualEur: estimateBolloFromKw(kw)
+														}));
+													},
+													className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono",
+													children: "CV"
+												})]
+											})] })
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "text-[11px] text-slate-500",
+										children: [
+											"Puoi digitare direttamente l'importo in € del tuo bollo oppure inserire i ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "kW" }),
+											" o i ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "CV" }),
+											" del libretto (calcolo automatico tariffa standard 2,58 €/kW fino a 100 kW)."
+										]
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-4",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+											className: "inline-flex items-center gap-2 text-xs font-semibold text-slate-900 cursor-pointer",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "checkbox",
+													checked: state.includeInsuranceAndRevision,
+													onChange: (e) => setState((prev) => ({
+														...prev,
+														includeInsuranceAndRevision: e.target.checked
+													})),
+													className: "rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShieldCheck, {
+													className: "w-4 h-4 text-slate-600",
+													"aria-hidden": "true"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Aggiungi anche Assicurazione RC e Revisione" })
+											]
+										})
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: `grid grid-cols-2 gap-3 ${!state.includeInsuranceAndRevision ? "opacity-50" : ""}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block text-[11px] font-medium text-slate-600 mb-1",
+											children: "Assicurazione RC (€/anno)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 0,
+											step: 20,
+											disabled: !state.includeInsuranceAndRevision,
+											value: state.insuranceAnnualEur,
+											onChange: (e) => setState((prev) => ({
+												...prev,
+												insuranceAnnualEur: Math.max(0, Number(e.target.value) || 0)
+											})),
+											className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "block text-[11px] font-medium text-slate-600 mb-1",
+											children: "Revisione (€ ogni 2 anni)"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "number",
+											min: 0,
+											step: 5,
+											disabled: !state.includeInsuranceAndRevision,
+											value: state.revisionBiennialEur,
+											onChange: (e) => setState((prev) => ({
+												...prev,
+												revisionBiennialEur: Math.max(0, Number(e.target.value) || 0)
+											})),
+											className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+										})] })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "text-[11px] text-slate-500",
+										children: "Opzionale: attivalo se vuoi includere nel costo mensile e per 100 km anche la polizza RC Auto e la revisione biennale."
+									})
+								]
+							})]
+						})]
+					})
+				]
+			}),
+			!state.secondCar.enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				"aria-label": "Attiva confronto opzionale con una seconda auto",
+				className: "bg-white border border-dashed border-slate-300 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-start sm:items-center gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "w-9 h-9 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 inline-flex items-center justify-center shrink-0",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArrowRightLeft, {
+							className: "w-4 h-4",
+							"aria-hidden": "true"
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-sm font-semibold text-slate-900",
+						children: "Vuoi confrontare questa auto con una seconda auto o un'altra alimentazione? (Opzionale)"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500",
+						children: "Aggiungi una 2ª auto (es. GPL, Diesel, Ibrida o un modello diverso) per confrontare fianco a fianco spesa per 100 km, mensile e annua."
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					onClick: () => setState((prev) => ({
+						...prev,
+						secondCar: {
+							...prev.secondCar,
+							enabled: true
+						}
+					})),
+					className: "inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
+						className: "w-3.5 h-3.5",
+						"aria-hidden": "true"
+					}), "Aggiungi 2ª Auto per confronto"]
+				})]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				id: "confronto-seconda-auto",
+				"aria-label": "Confronto con seconda auto",
+				className: "bg-white border-2 border-blue-200 rounded-xl p-6 space-y-6",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "text-xs font-semibold text-blue-700 uppercase tracking-wider",
+								children: "Confronto Opzionale Attivo"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
+								className: "text-lg font-semibold text-slate-900 mt-0.5",
+								children: [
+									"Confronto Diretto: ",
+									summary.carName,
+									" vs ",
+									secondCarSummary.name
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs text-slate-500",
+								children: [
+									"Stessa percorrenza di ",
+									summary.annualKm.toLocaleString("it-IT"),
+									" km/anno (",
+									summary.monthlyKm.toLocaleString("it-IT"),
+									" km/mese)"
+								]
+							})
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [CAR_SEGMENT_PRESETS.map((preset) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => handleApplySecondCarPreset(preset),
+								className: `px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${state.secondCar.segmentId === preset.id ? "bg-blue-700 text-white border-blue-700" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}`,
+								children: preset.label
+							}, preset.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => setState((prev) => ({
+									...prev,
+									secondCar: {
+										...prev.secondCar,
+										enabled: false
+									}
+								})),
+								className: "inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap cursor-pointer ml-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+									className: "w-3.5 h-3.5",
+									"aria-hidden": "true"
+								}), "Rimuovi 2ª Auto"]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-800 mb-1",
+								children: "Nome 2ª Auto"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: state.secondCar.name,
+								onChange: (e) => setState((prev) => ({
+									...prev,
+									secondCar: {
+										...prev.secondCar,
+										name: e.target.value
+									}
+								})),
+								className: "w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-800 mb-1",
+								children: "Carburante 2ª Auto"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								value: state.secondCar.fuelType,
+								onChange: (e) => setState((prev) => ({
+									...prev,
+									secondCar: {
+										...prev.secondCar,
+										fuelType: e.target.value
+									}
+								})),
+								className: "w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: "petrol_self",
+										children: [
+											"Benzina Self (",
+											formatEurPerLiter(officialPrices.petrolSelf),
+											")"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: "diesel_self",
+										children: [
+											"Gasolio Self (",
+											formatEurPerLiter(officialPrices.dieselSelf),
+											")"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: "gpl",
+										children: [
+											"GPL Auto (",
+											formatEurPerLiter(officialPrices.gpl),
+											")"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: "petrol_servito",
+										children: [
+											"Benzina Servito (",
+											formatEurPerLiter(officialPrices.petrolServito),
+											")"
+										]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+										value: "diesel_servito",
+										children: [
+											"Gasolio Servito (",
+											formatEurPerLiter(officialPrices.dieselServito),
+											")"
+										]
+									})
+								]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-800 mb-1",
+								children: "Consumo 2ª Auto (km/L)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								min: 2,
+								max: 50,
+								step: .5,
+								value: state.secondCar.kmPerLiter,
+								onChange: (e) => setState((prev) => ({
+									...prev,
+									secondCar: {
+										...prev.secondCar,
+										kmPerLiter: Math.max(1, Number(e.target.value) || 1)
+									}
+								})),
+								className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-800 mb-1",
+								children: "Tagliando (€ / ogni km)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "number",
 									min: 0,
 									step: 10,
-									value: state.bolloAnnualEur,
+									value: state.secondCar.tagliandoCost,
 									onChange: (e) => setState((prev) => ({
 										...prev,
+										secondCar: {
+											...prev.secondCar,
+											tagliandoCost: Math.max(0, Number(e.target.value) || 0)
+										}
+									})),
+									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
+									title: "Costo tagliando 2ª auto (€)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 1e3,
+									step: 5e3,
+									value: state.secondCar.tagliandoKm,
+									onChange: (e) => setState((prev) => ({
+										...prev,
+										secondCar: {
+											...prev.secondCar,
+											tagliandoKm: Math.max(1e3, Number(e.target.value) || 15e3)
+										}
+									})),
+									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
+									title: "Frequenza tagliando 2ª auto (km)"
+								})]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-800 mb-1",
+								children: "Gomme (€ / ogni km)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-2 gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 0,
+									step: 10,
+									value: state.secondCar.tiresCost,
+									onChange: (e) => setState((prev) => ({
+										...prev,
+										secondCar: {
+											...prev.secondCar,
+											tiresCost: Math.max(0, Number(e.target.value) || 0)
+										}
+									})),
+									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
+									title: "Costo gomme 2ª auto (€)"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 5e3,
+									step: 5e3,
+									value: state.secondCar.tiresKm,
+									onChange: (e) => setState((prev) => ({
+										...prev,
+										secondCar: {
+											...prev.secondCar,
+											tiresKm: Math.max(5e3, Number(e.target.value) || 45e3)
+										}
+									})),
+									className: "w-full px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg",
+									title: "Durata gomme 2ª auto (km)"
+								})]
+							})] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "block text-xs font-semibold text-slate-800 mb-1",
+								children: "Bollo 2ª Auto (€/anno)"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								min: 0,
+								step: 10,
+								value: state.secondCar.bolloAnnualEur,
+								onChange: (e) => setState((prev) => ({
+									...prev,
+									secondCar: {
+										...prev.secondCar,
 										bolloAnnualEur: Math.max(0, Number(e.target.value) || 0)
-									})),
-									className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-[11px] text-slate-600 mb-1",
-									children: "Assicurazione RC Auto (€/anno)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									step: 20,
-									value: state.insuranceAnnualEur,
-									onChange: (e) => setState((prev) => ({
-										...prev,
-										insuranceAnnualEur: Math.max(0, Number(e.target.value) || 0)
-									})),
-									className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg"
-								})] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "block text-[11px] text-slate-600 mb-1",
-									children: "Revisione Ministeriale (€ ogni 2 anni)"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "number",
-									min: 0,
-									step: 5,
-									value: state.revisionBiennialEur,
-									onChange: (e) => setState((prev) => ({
-										...prev,
-										revisionBiennialEur: Math.max(0, Number(e.target.value) || 0)
-									})),
-									className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg"
-								})] })
-							]
-						})]
+									}
+								})),
+								className: "w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg"
+							})] })
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-bold text-slate-900",
+										children: summary.carName
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[11px] text-slate-500 font-mono",
+										children: [
+											state.kmPerLiter.toLocaleString("it-IT"),
+											" km/L · ",
+											summary.fuelLabel
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-3 gap-2 pt-1 text-xs font-mono tabular-nums",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[10px] text-slate-500",
+												children: "100 km Totale"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-slate-900",
+												children: formatEur(summary.totalPer100Km)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-sky-800",
+												children: ["Carb: ", formatEur(summary.fuelPer100Km)]
+											})
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[10px] text-slate-500",
+												children: "Al Mese"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-slate-900",
+												children: formatEur(summary.totalMonthly)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-amber-800",
+												children: ["Spese: ", formatEur(summary.expensesMonthly)]
+											})
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[10px] text-slate-500",
+												children: "All'Anno"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-slate-900",
+												children: formatEur(summary.totalAnnual)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-sky-800",
+												children: ["Carb: ", formatEur(summary.fuelAnnual)]
+											})
+										] })
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "bg-blue-50/50 border border-blue-200 rounded-xl p-4 space-y-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-bold text-blue-950",
+										children: secondCarSummary.name
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "text-[11px] text-blue-700 font-mono",
+										children: [
+											state.secondCar.kmPerLiter.toLocaleString("it-IT"),
+											" km/L · ",
+											secondCarSummary.fuelLabel
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-3 gap-2 pt-1 text-xs font-mono tabular-nums",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[10px] text-slate-500",
+												children: "100 km Totale"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-blue-950",
+												children: formatEur(secondCarSummary.totalPer100Km)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-sky-800",
+												children: ["Carb: ", formatEur(secondCarSummary.fuelPer100Km)]
+											})
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[10px] text-slate-500",
+												children: "Al Mese"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-blue-950",
+												children: formatEur(secondCarSummary.totalMonthly)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-amber-800",
+												children: ["Spese: ", formatEur(secondCarSummary.maintMonthly + secondCarSummary.fixedMonthly)]
+											})
+										] }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[10px] text-slate-500",
+												children: "All'Anno"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-sm font-bold text-blue-950",
+												children: formatEur(secondCarSummary.totalAnnual)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[10px] text-sky-800",
+												children: ["Carb: ", formatEur(secondCarSummary.fuelAnnual)]
+											})
+										] })
+									]
+								})]
+							}),
+							(() => {
+								const diffAnnual = secondCarSummary.totalAnnual - summary.totalAnnual;
+								const diffMonthly = secondCarSummary.totalMonthly - summary.totalMonthly;
+								const diff100Km = secondCarSummary.totalPer100Km - summary.totalPer100Km;
+								const secondIsCheaper = diffAnnual < 0;
+								const absAnnual = Math.abs(diffAnnual);
+								const absMonthly = Math.abs(diffMonthly);
+								const abs100Km = Math.abs(diff100Km);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 flex flex-col justify-between",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "text-xs font-bold text-emerald-950",
+											children: absAnnual < 1 ? "Spesa annua equivalente tra le due auto" : secondIsCheaper ? `Con ${secondCarSummary.name} risparmi:` : `Con ${summary.carName} risparmi:`
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "my-1 flex items-baseline gap-3 font-mono tabular-nums",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-2xl font-bold text-emerald-900",
+												children: [formatEur(absAnnual), "/anno"]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "text-xs font-semibold text-emerald-800",
+												children: [
+													"(",
+													formatEur(absMonthly),
+													"/mese)"
+												]
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-emerald-900 font-mono tabular-nums",
+											children: [
+												"Differenza ogni 100 km: ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [formatEur(abs100Km), "/100km"] }),
+												" · In 5 anni:",
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: formatEur(absAnnual * 5) })
+											]
+										})
+									]
+								});
+							})()
+						]
 					})
 				]
 			}),
@@ -48576,19 +49764,26 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 				"aria-label": "Riepilogo spesa per 100 km, mensile e annua",
 				className: "grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between",
+					className: "lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center justify-between gap-2 pb-4 border-b border-slate-100",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 							className: "text-lg font-semibold text-slate-900",
-							children: "Tabella Riepilogativa: 100 km, Mese e Anno"
+							children: "Tabella Completa Spese: Ogni 100 km, Al Mese e All'Anno"
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 							className: "text-xs text-slate-500 mt-0.5",
 							children: [
-								"Confronto tra spesa per ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Solo Carburante" }),
-								" e ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Costo Completo Auto" })
+								"Tutte le voci di spesa della tua auto confrontate su ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "100 km" }),
+								", ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Mese" }),
+								" (",
+								summary.monthlyKm.toLocaleString("it-IT"),
+								" km) e ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Anno" }),
+								" (",
+								summary.annualKm.toLocaleString("it-IT"),
+								" km)"
 							]
 						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings2, {
 							className: "w-5 h-5 text-slate-400 shrink-0",
@@ -48603,7 +49798,7 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 										className: "py-2.5 pr-3",
-										children: "Voce di costo"
+										children: "Voce di spesa"
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 										className: "py-2.5 px-2 text-right whitespace-nowrap",
@@ -48626,12 +49821,12 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 								className: "divide-y divide-slate-100",
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-										className: "bg-sky-50/50 font-semibold",
+										className: "bg-sky-50/60 font-semibold",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
 												className: "py-2.5 pr-3 text-sky-950",
 												children: [
-													"Solo Carburante (",
+													"1. Solo Carburante (",
 													summary.fuelLabel,
 													")"
 												]
@@ -48661,9 +49856,11 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 													children: [
 														"(",
 														m.costEur,
-														"€ / ",
+														"€ ogni ",
 														(m.intervalKm / 1e3).toFixed(0),
-														"k km)"
+														"k km · ~",
+														m.everyMonths,
+														" mesi)"
 													]
 												})
 											]
@@ -48682,11 +49879,11 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 										})
 									] }, m.id)),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-										className: "bg-amber-50/50 font-semibold",
+										className: "bg-amber-50/60 font-semibold",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 												className: "py-2.5 pr-3 text-amber-950",
-												children: "Subtotale Manutenzione & Gomme"
+												children: "2. Subtotale Tagliandi, Gomme e Manutenzione"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 												className: "py-2.5 px-2 text-right font-mono tabular-nums text-amber-950",
@@ -48702,41 +49899,86 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 											})
 										]
 									}),
-									state.includeFixedAnnualCosts && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-											className: "py-2 pr-3 text-slate-600",
-											children: "Bollo + Assicurazione RC + Revisione"
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
+										className: "bg-slate-50 font-semibold",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-2.5 pr-3 text-slate-800",
+												children: "Carburante + Tagliandi e Gomme (Costo vivo d'uso)"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-2.5 px-2 text-right font-mono tabular-nums text-slate-900",
+												children: formatEur(summary.fuelPer100Km + summary.maintenancePer100Km)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-2.5 px-2 text-right font-mono tabular-nums text-slate-900",
+												children: formatEur(summary.fuelMonthly + summary.maintenanceMonthly)
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+												className: "py-2.5 pl-2 text-right font-mono tabular-nums text-slate-900",
+												children: formatEur(summary.fuelAnnual + summary.maintenanceAnnual)
+											})
+										]
+									}),
+									state.includeBollo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("td", {
+											className: "py-2 pr-3 text-slate-700 font-medium",
+											children: [
+												"3. Bollo Auto (",
+												state.bolloPowerKw,
+												" kW / ",
+												Math.round(state.bolloPowerKw * 1.35962),
+												" CV)"
+											]
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 											className: "py-2 px-2 text-right font-mono tabular-nums text-slate-700",
-											children: formatEur(summary.fixedPer100Km)
+											children: formatEur(summary.bolloPer100Km)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 											className: "py-2 px-2 text-right font-mono tabular-nums text-slate-700",
-											children: formatEur(summary.fixedMonthly)
+											children: formatEur(summary.bolloMonthly)
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
 											className: "py-2 pl-2 text-right font-mono tabular-nums text-slate-800",
-											children: formatEur(summary.fixedAnnual)
+											children: formatEur(summary.bolloAnnual)
+										})
+									] }),
+									state.includeInsuranceAndRevision && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-2 pr-3 text-slate-600",
+											children: "4. Assicurazione RC Auto + Revisione biennale"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-2 px-2 text-right font-mono tabular-nums text-slate-700",
+											children: formatEur(summary.otherFixedPer100Km)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-2 px-2 text-right font-mono tabular-nums text-slate-700",
+											children: formatEur(summary.otherFixedMonthly)
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+											className: "py-2 pl-2 text-right font-mono tabular-nums text-slate-800",
+											children: formatEur(summary.otherFixedAnnual)
 										})
 									] }),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-										className: "border-t-2 border-slate-300 font-bold text-sm",
+										className: "border-t-2 border-slate-900 bg-slate-900 text-white font-bold text-sm",
 										children: [
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "py-3 pr-3 text-slate-900",
-												children: "TOTALE COMPLESSIVO AUTO"
+												className: "py-3 pl-3 pr-3 rounded-bl-lg",
+												children: "TOTALE COMPLESSIVO (Carburante + Spese)"
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "py-3 px-2 text-right font-mono tabular-nums text-slate-900",
+												className: "py-3 px-2 text-right font-mono tabular-nums",
 												children: formatEur(summary.totalPer100Km)
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "py-3 px-2 text-right font-mono tabular-nums text-slate-900",
+												className: "py-3 px-2 text-right font-mono tabular-nums",
 												children: formatEur(summary.totalMonthly)
 											}),
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-												className: "py-3 pl-2 text-right font-mono tabular-nums text-slate-900",
+												className: "py-3 pl-2 pr-3 text-right font-mono tabular-nums rounded-br-lg",
 												children: formatEur(summary.totalAnnual)
 											})
 										]
@@ -48745,124 +49987,142 @@ function FuelCarSimulatorPage({ latestWeekly, mimit, loading, onRefresh, onCompu
 							})]
 						})
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600",
+						className: "mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "inline-flex items-center gap-1.5",
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
 								className: "w-3.5 h-3.5 text-emerald-700",
 								"aria-hidden": "true"
-							}), "Incidenza manutenzione sul totale:"]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							}), "Incidenza spese extra-carburante (Tagliandi, Gomme e Bollo):"]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", {
 							className: "font-mono tabular-nums text-slate-900",
-							children: summary.totalAnnual > 0 ? `${Math.round(summary.maintenanceAnnual / summary.totalAnnual * 100)}% della spesa annua` : "0%"
+							children: [
+								formatEur(summary.expensesPer100Km),
+								" ogni 100 km · ",
+								formatEur(summary.expensesMonthly),
+								"/mese (",
+								summary.totalAnnual > 0 ? `${Math.round(summary.expensesAnnual / summary.totalAnnual * 100)}% del totale` : "0%",
+								")"
+							]
 						})]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						className: "text-lg font-semibold text-slate-900",
-						children: "Confronto Annuo: Carburante vs Manutenzione (€/anno)"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "text-xs text-slate-500 mt-0.5",
-						children: [
-							"La tua configurazione confrontata con Benzina, Gasolio e GPL sui tuoi",
-							" ",
-							summary.annualKm.toLocaleString("it-IT"),
-							" km/anno"
-						]
-					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "h-[310px] w-full mt-4",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ResponsiveContainer, {
-							width: "100%",
-							height: "100%",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(BarChart, {
-								data: fuelComparisonChartData,
-								margin: {
-									top: 12,
-									right: 12,
-									left: 4,
-									bottom: 4
-								},
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartesianGrid, {
-										strokeDasharray: "3 3",
-										stroke: "#E2E8F0",
-										vertical: false
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
-										dataKey: "name",
-										tick: {
-											fontSize: 11,
-											fill: "#334155"
-										},
-										tickLine: false,
-										axisLine: { stroke: "#CBD5E1" }
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(YAxis, {
-										width: 62,
-										tick: {
-											fontSize: 12,
+					className: "lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-lg font-semibold text-slate-900",
+							children: "Confronto Annuo: Carburante + Tagliandi + Bollo"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs text-slate-500 mt-0.5",
+							children: [
+								"La tua auto",
+								state.secondCar.enabled ? ` e la ${secondCarSummary.name}` : "",
+								" a confronto con Benzina, Gasolio e GPL su",
+								" ",
+								summary.annualKm.toLocaleString("it-IT"),
+								" km/anno"
+							]
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-[320px] w-full mt-4",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ResponsiveContainer, {
+								width: "100%",
+								height: "100%",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(BarChart, {
+									data: fuelComparisonChartData,
+									margin: {
+										top: 12,
+										right: 12,
+										left: 4,
+										bottom: 4
+									},
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartesianGrid, {
+											strokeDasharray: "3 3",
+											stroke: "#E2E8F0",
+											vertical: false
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
+											dataKey: "name",
+											tick: {
+												fontSize: 11,
+												fill: "#334155"
+											},
+											tickLine: false,
+											axisLine: { stroke: "#CBD5E1" }
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(YAxis, {
+											width: 62,
+											tick: {
+												fontSize: 12,
+												fill: "#475569",
+												fontFamily: "IBM Plex Mono"
+											},
+											tickLine: false,
+											axisLine: false,
+											tickFormatter: (v) => `${v.toFixed(0)} €`
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tooltip, {
+											formatter: (value, name) => [formatEur(typeof value === "number" ? value : Number(value) || 0), String(name ?? "")],
+											contentStyle: {
+												borderRadius: "8px",
+												border: "1px solid #E2E8F0",
+												fontSize: "12px"
+											}
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Legend, { wrapperStyle: {
+											fontSize: "12px",
+											paddingTop: "8px"
+										} }),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bar, {
+											dataKey: "carburante",
+											name: "Solo Carburante",
+											stackId: "a",
+											fill: "#0284C7",
+											maxBarSize: 46
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bar, {
+											dataKey: "manutenzione",
+											name: "Tagliandi, Gomme e Freni",
+											stackId: "a",
+											fill: "#D97706",
+											maxBarSize: 46
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bar, {
+											dataKey: "bolloEFissi",
+											name: "Bollo e Costi Fissi",
+											stackId: "a",
 											fill: "#475569",
-											fontFamily: "IBM Plex Mono"
-										},
-										tickLine: false,
-										axisLine: false,
-										tickFormatter: (v) => `${v.toFixed(0)} €`
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tooltip, {
-										formatter: (value, name) => [formatEur(typeof value === "number" ? value : Number(value) || 0), String(name ?? "")],
-										contentStyle: {
-											borderRadius: "8px",
-											border: "1px solid #E2E8F0",
-											fontSize: "12px"
-										}
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Legend, { wrapperStyle: {
-										fontSize: "12px",
-										paddingTop: "8px"
-									} }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bar, {
-										dataKey: "carburante",
-										name: "Spesa Carburante",
-										stackId: "a",
-										fill: "#0284C7",
-										maxBarSize: 48
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bar, {
-										dataKey: "manutenzione",
-										name: "Tagliandi, Gomme e Freni",
-										stackId: "a",
-										fill: "#D97706",
-										radius: state.includeFixedAnnualCosts ? [
-											0,
-											0,
-											0,
-											0
-										] : [
-											4,
-											4,
-											0,
-											0
-										],
-										maxBarSize: 48
-									}),
-									state.includeFixedAnnualCosts && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bar, {
-										dataKey: "costiFissi",
-										name: "Bollo, RC e Revisione",
-										stackId: "a",
-										fill: "#64748B",
-										radius: [
-											4,
-											4,
-											0,
-											0
-										],
-										maxBarSize: 48
-									})
-								]
+											radius: [
+												4,
+												4,
+												0,
+												0
+											],
+											maxBarSize: 46
+										})
+									]
+								})
 							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "mt-3 pt-3 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Info, {
+								className: "w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5",
+								"aria-hidden": "true"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+								"Passa il cursore sulle barre per leggere i singoli importi annui di ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Carburante" }),
+								", ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Tagliandi/Gomme" }),
+								" e ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Bollo" }),
+								". Puoi esportare l'intero prospetto con il pulsante ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Esporta CSV" }),
+								" in alto a destra."
+							] })]
 						})
-					})]
+					]
 				})]
 			})
 		]
