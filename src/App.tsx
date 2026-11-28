@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, Calculator, RefreshCw } from 'lucide-react';
 import abstractCanvasImg from './assets/images/abstract_energy_canvas_1795901260617.jpg';
 import heroFuelImg from './assets/images/hero_fuel_station_1795901258695.jpg';
 import { CrudeOilSection } from './components/CrudeOilSection.tsx';
@@ -9,6 +9,10 @@ import {
   EnergySimulatorPage,
   type CalculatedOfferResult,
 } from './components/EnergySimulatorPage.tsx';
+import {
+  FuelCarSimulatorPage,
+  type ComputedCarCostSummary,
+} from './components/FuelCarSimulatorPage.tsx';
 import { Header, type ActivePage } from './components/Header.tsx';
 import { KpiStrip } from './components/KpiStrip.tsx';
 import { RegionalAndHistorySection } from './components/RegionalAndHistorySection.tsx';
@@ -24,6 +28,7 @@ import { formatItDate, formatItTime } from './utils/formatters.ts';
 function getInitialPage(): ActivePage {
   if (typeof window !== 'undefined') {
     if (window.location.hash === '#luce-gas') return 'energy';
+    if (window.location.hash === '#simulatore-auto') return 'car-simulator';
     if (window.location.hash === '#simulatore') return 'simulator';
   }
   return 'fuel';
@@ -58,6 +63,7 @@ export default function App() {
     annualKwh: number;
     annualSmc: number;
   }>({ results: [], annualKwh: 2700, annualSmc: 1200 });
+  const carSimulatorExportRef = useRef<ComputedCarCostSummary | null>(null);
 
   const [oilRange, setOilRange] = useState<string>('3mo');
   const [loadingWeekly, setLoadingWeekly] = useState<boolean>(true);
@@ -219,9 +225,11 @@ export default function App() {
       const hash =
         page === 'energy'
           ? '#luce-gas'
-          : page === 'simulator'
-            ? '#simulatore'
-            : '#carburanti';
+          : page === 'car-simulator'
+            ? '#simulatore-auto'
+            : page === 'simulator'
+              ? '#simulatore'
+              : '#carburanti';
       window.history.replaceState(null, '', hash);
     }
   };
@@ -245,7 +253,62 @@ export default function App() {
     []
   );
 
+  const handleCarSimulatorComputedChange = useCallback((summary: ComputedCarCostSummary) => {
+    carSimulatorExportRef.current = summary;
+  }, []);
+
   const handleExportCsv = () => {
+    if (activePage === 'car-simulator' && carSimulatorExportRef.current) {
+      const s = carSimulatorExportRef.current;
+      const header = [
+        'Voce_Costo',
+        'Parametro_Dettaglio',
+        'Spesa_Ogni_100_km_EUR',
+        'Spesa_Mensile_EUR',
+        'Spesa_Annua_EUR',
+      ].join(';');
+      const lines = [
+        [
+          'Solo Carburante',
+          `${s.fuelLabel} (${s.fuelPriceEurL.toFixed(3)} EUR/L - ${s.kmPerLiter.toFixed(1)} km/L - ${s.annualKm} km/anno)`,
+          s.fuelPer100Km.toFixed(2),
+          s.fuelMonthly.toFixed(2),
+          s.fuelAnnual.toFixed(2),
+        ].join(';'),
+        ...s.maintenanceBreakdown.map((item) =>
+          [
+            `Manutenzione: ${item.label}`,
+            `${item.costEur} EUR ogni ${item.intervalKm} km`,
+            item.per100Km.toFixed(2),
+            item.monthly.toFixed(2),
+            item.annual.toFixed(2),
+          ].join(';')
+        ),
+        [
+          'Totale Manutenzione e Usura (Gomme/Tagliandi/Freni)',
+          'Subtotale manutenzione chilometrica',
+          s.maintenancePer100Km.toFixed(2),
+          s.maintenanceMonthly.toFixed(2),
+          s.maintenanceAnnual.toFixed(2),
+        ].join(';'),
+        [
+          'Costi Fissi Annui (Bollo + RC Auto + Revisione)',
+          'Opzionali',
+          s.fixedPer100Km.toFixed(2),
+          s.fixedMonthly.toFixed(2),
+          s.fixedAnnual.toFixed(2),
+        ].join(';'),
+        [
+          'TOTALE COMPLESSIVO AUTO',
+          `${s.totalPerKm.toFixed(3)} EUR/km`,
+          s.totalPer100Km.toFixed(2),
+          s.totalMonthly.toFixed(2),
+          s.totalAnnual.toFixed(2),
+        ].join(';'),
+      ];
+      downloadCsvText('simulazione_costi_auto_100km_manutenzione.csv', [header, ...lines].join('\n'));
+      return;
+    }
     if (activePage === 'simulator' && simulatorExportRef.current.results.length > 0) {
       const { results, annualKwh, annualSmc } = simulatorExportRef.current;
       const header = [
@@ -398,7 +461,7 @@ export default function App() {
 
       {/* Mobile-only compact page switcher */}
       <div className="relative z-10 md:hidden bg-white border-b border-slate-200 px-4 py-2">
-        <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
           <button
             type="button"
             onClick={() => handleSelectPage('fuel')}
@@ -407,6 +470,15 @@ export default function App() {
             }`}
           >
             Carburanti
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSelectPage('car-simulator')}
+            className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'car-simulator' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            Simulatore Auto
           </button>
           <button
             type="button"
@@ -424,7 +496,7 @@ export default function App() {
               activePage === 'simulator' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
             }`}
           >
-            Simulatore
+            Simulatore Bolletta
           </button>
         </div>
       </div>
@@ -476,6 +548,17 @@ export default function App() {
                       aria-hidden="true"
                     />
                     Aggiorna tutti i dati
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleSelectPage('car-simulator');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
+                    Simula costo 100 km e manutenzione
                   </button>
                   <a
                     href="#variazioni-settimanali"
@@ -556,6 +639,14 @@ export default function App() {
               loadingWeekly={loadingWeekly}
             />
           </>
+        ) : activePage === 'car-simulator' ? (
+          <FuelCarSimulatorPage
+            latestWeekly={weeklyData?.latest ?? null}
+            mimit={mimitData}
+            loading={loadingWeekly || loadingMimit}
+            onRefresh={handleRefreshAll}
+            onComputedSummaryChange={handleCarSimulatorComputedChange}
+          />
         ) : activePage === 'energy' ? (
           <EnergyPage
             data={energyData}
