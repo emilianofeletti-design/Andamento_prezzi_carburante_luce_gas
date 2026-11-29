@@ -11621,6 +11621,16 @@ var Award = createLucideIcon("award", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Bookmark = createLucideIcon("bookmark", [["path", {
+	d: "m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z",
+	key: "1fy3hk"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Calculator = createLucideIcon("calculator", [
 	["rect", {
 		width: "16",
@@ -11834,6 +11844,16 @@ var Flame = createLucideIcon("flame", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var FolderOpen = createLucideIcon("folder-open", [["path", {
+	d: "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+	key: "usdka0"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Fuel = createLucideIcon("fuel", [
 	["path", {
 		d: "M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5",
@@ -11907,6 +11927,29 @@ var Info = createLucideIcon("info", [
 	["path", {
 		d: "M12 8h.01",
 		key: "e9boi3"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Link2 = createLucideIcon("link-2", [
+	["path", {
+		d: "M9 17H7A5 5 0 0 1 7 7h2",
+		key: "8i5ue5"
+	}],
+	["path", {
+		d: "M15 7h2a5 5 0 1 1 0 10h-2",
+		key: "1b9ql8"
+	}],
+	["line", {
+		x1: "8",
+		x2: "16",
+		y1: "12",
+		y2: "12",
+		key: "1jonct"
 	}]
 ]);
 /**
@@ -11995,6 +12038,26 @@ var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Save = createLucideIcon("save", [
+	["path", {
+		d: "M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
+		key: "1c8476"
+	}],
+	["path", {
+		d: "M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7",
+		key: "1ydtos"
+	}],
+	["path", {
+		d: "M7 3v4a1 1 0 0 0 1 1h7",
+		key: "t51u73"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Search = createLucideIcon("search", [["path", {
 	d: "m21 21-4.34-4.34",
 	key: "14j7rj"
@@ -12051,6 +12114,16 @@ var ShieldCheck = createLucideIcon("shield-check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Star = createLucideIcon("star", [["path", {
+	d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
+	key: "r04s7s"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M10 11v6",
@@ -12099,6 +12172,26 @@ var TrendingUp = createLucideIcon("trending-up", [["path", {
 	d: "m22 7-8.5 8.5-5-5L2 17",
 	key: "1t1m79"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Upload = createLucideIcon("upload", [
+	["path", {
+		d: "M12 3v12",
+		key: "1x0j5s"
+	}],
+	["path", {
+		d: "m17 8-5-5-5 5",
+		key: "7q97r8"
+	}],
+	["path", {
+		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+		key: "ih7n3h"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -46205,6 +46298,35 @@ function NumericInput({ id, value, onChange, min = 0, max, step = "any", disable
 }
 // src/components/EnergySimulatorPage.tsx
 var STORAGE_KEY_SIMULATOR = "osservatorio_energy_simulator_v1";
+var STORAGE_KEY_SAVED_PROFILES = "osservatorio_energy_saved_profiles_v1";
+function encodeSnapshotToBase64(payload) {
+	const json = JSON.stringify(payload);
+	const bytes = new TextEncoder().encode(json);
+	let binary = "";
+	for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+	return window.btoa(binary);
+}
+function decodeSnapshotFromBase64(encoded) {
+	try {
+		const binary = window.atob(encoded);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+		const json = new TextDecoder().decode(bytes);
+		const parsed = JSON.parse(json);
+		if (parsed && typeof parsed.annualKwh === "number" && typeof parsed.annualSmc === "number" && Array.isArray(parsed.offers) && parsed.offers.length > 0) return {
+			version: 1,
+			savedAt: parsed.savedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+			profileName: parsed.profileName ?? "Profilo Condiviso",
+			annualKwh: parsed.annualKwh,
+			annualSmc: parsed.annualSmc,
+			powerKw: typeof parsed.powerKw === "number" ? parsed.powerKw : 3,
+			isResident: typeof parsed.isResident === "boolean" ? parsed.isResident : true,
+			includeNetworkLosses: typeof parsed.includeNetworkLosses === "boolean" ? parsed.includeNetworkLosses : true,
+			offers: parsed.offers
+		};
+	} catch {}
+	return null;
+}
 var HOUSEHOLD_PRESETS = [
 	{
 		id: "single",
@@ -46270,30 +46392,32 @@ function calculateItalianGasVat(annualSmc, variableBeforeVat, fixedBeforeVat) {
 function getDefaultOffers(officialElecKwh, officialGasSmc, defaultElecTransportYear, defaultGasTransportYear) {
 	return [{
 		id: "offer-official-indexed",
-		providerName: "Riferimento Mercato Indicizzato",
-		offerName: "PUN / ARERA + Spread medio",
+		providerName: "La Mia Offerta Attuale",
+		offerName: "Contratto in corso (PUN / ARERA + Spread)",
 		pricingType: "indexed",
-		elecFixedPriceKwh: Number((officialElecKwh + .018).toFixed(4)),
-		elecSpreadKwh: .018,
-		elecFixedFeeYear: 108,
+		isCurrentContract: true,
+		elecFixedPriceKwh: Number((officialElecKwh + .025).toFixed(4)),
+		elecSpreadKwh: .025,
+		elecFixedFeeYear: 120,
 		elecTransportSystemYear: defaultElecTransportYear,
-		gasFixedPriceSmc: Number((officialGasSmc + .08).toFixed(4)),
-		gasSpreadSmc: .08,
-		gasFixedFeeYear: 96,
+		gasFixedPriceSmc: Number((officialGasSmc + .1).toFixed(4)),
+		gasSpreadSmc: .1,
+		gasFixedFeeYear: 108,
 		gasTransportSystemYear: defaultGasTransportYear,
 		annualDiscountEur: 0
 	}, {
 		id: "offer-fixed-market",
-		providerName: "Fornitore Mercato Libero",
-		offerName: "Offerta Prezzo Fisso 12 Mesi",
+		providerName: "Nuova Offerta Confronto",
+		offerName: "Prezzo Fisso Bloccato 12 Mesi",
 		pricingType: "fixed",
-		elecFixedPriceKwh: Number((officialElecKwh + .032).toFixed(4)),
-		elecSpreadKwh: .025,
-		elecFixedFeeYear: 120,
+		isCurrentContract: false,
+		elecFixedPriceKwh: Number((officialElecKwh + .015).toFixed(4)),
+		elecSpreadKwh: .015,
+		elecFixedFeeYear: 96,
 		elecTransportSystemYear: defaultElecTransportYear,
-		gasFixedPriceSmc: Number((officialGasSmc + .11).toFixed(4)),
-		gasSpreadSmc: .1,
-		gasFixedFeeYear: 108,
+		gasFixedPriceSmc: Number((officialGasSmc + .065).toFixed(4)),
+		gasSpreadSmc: .065,
+		gasFixedFeeYear: 84,
 		gasTransportSystemYear: defaultGasTransportYear,
 		annualDiscountEur: 30
 	}];
@@ -46309,18 +46433,55 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 	const [powerKw, setPowerKw] = (0, import_react.useState)(3);
 	const [isResident, setIsResident] = (0, import_react.useState)(true);
 	const [includeNetworkLosses, setIncludeNetworkLosses] = (0, import_react.useState)(true);
+	const [profileNameInput, setProfileNameInput] = (0, import_react.useState)("Casa Principale 2026");
+	const [statusMessage, setStatusMessage] = (0, import_react.useState)(null);
+	const fileInputRef = (0, import_react.useRef)(null);
+	const [savedProfiles, setSavedProfiles] = (0, import_react.useState)(() => {
+		if (typeof window !== "undefined") try {
+			const raw = window.localStorage.getItem(STORAGE_KEY_SAVED_PROFILES);
+			if (raw) {
+				const parsed = JSON.parse(raw);
+				if (Array.isArray(parsed)) return parsed;
+			}
+		} catch {}
+		return [];
+	});
 	const [offers, setOffers] = (0, import_react.useState)(() => {
 		if (typeof window !== "undefined") try {
 			const saved = window.localStorage.getItem(STORAGE_KEY_SIMULATOR);
 			if (saved) {
 				const parsed = JSON.parse(saved);
-				if (parsed.offers && Array.isArray(parsed.offers) && parsed.offers.length > 0) return parsed.offers;
+				if (parsed.offers && Array.isArray(parsed.offers) && parsed.offers.length > 0) return parsed.offers.some((o) => o.isCurrentContract) ? parsed.offers : parsed.offers.map((o, idx) => ({
+					...o,
+					isCurrentContract: idx === 0
+				}));
 			}
 		} catch {}
 		return getDefaultOffers(officialElecKwh, officialGasSmc, defaultElecTransportYear, defaultGasTransportYear);
 	});
+	const showTempMessage = (msg) => {
+		setStatusMessage(msg);
+		window.setTimeout(() => {
+			setStatusMessage((prev) => prev === msg ? null : prev);
+		}, 4500);
+	};
 	(0, import_react.useEffect)(() => {
 		if (typeof window === "undefined") return;
+		const simParam = new URLSearchParams(window.location.search).get("sim");
+		if (simParam) {
+			const decoded = decodeSnapshotFromBase64(simParam);
+			if (decoded) {
+				setAnnualKwh(decoded.annualKwh);
+				setAnnualSmc(decoded.annualSmc);
+				setPowerKw(decoded.powerKw);
+				setIsResident(decoded.isResident);
+				setIncludeNetworkLosses(decoded.includeNetworkLosses);
+				setOffers(decoded.offers);
+				if (decoded.profileName) setProfileNameInput(decoded.profileName);
+				showTempMessage(`Dati caricati dal link personale (${decoded.profileName})`);
+				return;
+			}
+		}
 		try {
 			const saved = window.localStorage.getItem(STORAGE_KEY_SIMULATOR);
 			if (saved) {
@@ -46329,6 +46490,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 				if (typeof parsed.annualSmc === "number") setAnnualSmc(parsed.annualSmc);
 				if (typeof parsed.powerKw === "number") setPowerKw(parsed.powerKw);
 				if (typeof parsed.isResident === "boolean") setIsResident(parsed.isResident);
+				if (typeof parsed.includeNetworkLosses === "boolean") setIncludeNetworkLosses(parsed.includeNetworkLosses);
 			}
 		} catch {}
 	}, []);
@@ -46340,6 +46502,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 				annualSmc,
 				powerKw,
 				isResident,
+				includeNetworkLosses,
 				offers
 			}));
 		} catch {}
@@ -46348,8 +46511,15 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 		annualSmc,
 		powerKw,
 		isResident,
+		includeNetworkLosses,
 		offers
 	]);
+	(0, import_react.useEffect)(() => {
+		if (typeof window === "undefined") return;
+		try {
+			window.localStorage.setItem(STORAGE_KEY_SAVED_PROFILES, JSON.stringify(savedProfiles));
+		} catch {}
+	}, [savedProfiles]);
 	const calculatedResults = (0, import_react.useMemo)(() => {
 		const lossFactor = includeNetworkLosses ? 1.1 : 1;
 		return offers.map((offer) => {
@@ -46432,6 +46602,9 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 		if (calculatedResults.length === 0) return null;
 		return calculatedResults.reduce((max, cur) => cur.combinedTotalYear > max.combinedTotalYear ? cur : max);
 	}, [calculatedResults]);
+	const currentContractResult = (0, import_react.useMemo)(() => {
+		return calculatedResults.find((r) => r.offer.isCurrentContract) ?? calculatedResults[0] ?? null;
+	}, [calculatedResults]);
 	const eurostatBenchmarkYear = (0, import_react.useMemo)(() => {
 		if (!retailEurostat?.elecInclTax || !retailEurostat?.gasInclTaxSmc) return null;
 		const elec = annualKwh * retailEurostat.elecInclTax;
@@ -46473,6 +46646,113 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 			[field]: value
 		} : o));
 	};
+	const handleSetCurrentContract = (id) => {
+		setOffers((prev) => prev.map((o) => ({
+			...o,
+			isCurrentContract: o.id === id
+		})));
+		showTempMessage("Offerta impostata come \"La Mia Offerta Attuale\" di riferimento");
+	};
+	const buildCurrentSnapshot = () => ({
+		version: 1,
+		savedAt: (/* @__PURE__ */ new Date()).toISOString(),
+		profileName: profileNameInput.trim() || "La Mia Fornitura Luce & Gas",
+		annualKwh,
+		annualSmc,
+		powerKw,
+		isResident,
+		includeNetworkLosses,
+		offers
+	});
+	const applySnapshotPayload = (payload, sourceLabel) => {
+		setAnnualKwh(payload.annualKwh);
+		setAnnualSmc(payload.annualSmc);
+		setPowerKw(payload.powerKw);
+		setIsResident(payload.isResident);
+		setIncludeNetworkLosses(payload.includeNetworkLosses);
+		setOffers(payload.offers);
+		if (payload.profileName) setProfileNameInput(payload.profileName);
+		showTempMessage(sourceLabel);
+	};
+	const handleSaveProfileToBrowser = () => {
+		const snap = buildCurrentSnapshot();
+		const existingIdx = savedProfiles.findIndex((p) => p.profileName.toLowerCase() === snap.profileName.toLowerCase());
+		if (existingIdx >= 0) {
+			const updated = [...savedProfiles];
+			updated[existingIdx] = {
+				...snap,
+				id: updated[existingIdx].id
+			};
+			setSavedProfiles(updated);
+			showTempMessage(`Profilo "${snap.profileName}" aggiornato nella memoria del browser`);
+		} else {
+			const newProfile = {
+				...snap,
+				id: `prof-${Date.now()}`
+			};
+			setSavedProfiles((prev) => [newProfile, ...prev]);
+			showTempMessage(`Profilo "${snap.profileName}" salvato nel browser`);
+		}
+	};
+	const handleDeleteSavedProfile = (id, name) => {
+		setSavedProfiles((prev) => prev.filter((p) => p.id !== id));
+		showTempMessage(`Profilo "${name}" rimosso`);
+	};
+	const handleDownloadJsonFile = () => {
+		const snap = buildCurrentSnapshot();
+		const filename = `offerta-luce-gas-${snap.profileName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "dati"}.json`;
+		const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = filename;
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		window.setTimeout(() => URL.revokeObjectURL(url), 1e3);
+		showTempMessage(`File "${filename}" scaricato sul tuo dispositivo`);
+	};
+	const handleImportJsonFile = (e) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+		const reader = new FileReader();
+		reader.onload = () => {
+			try {
+				const text = String(reader.result ?? "");
+				const parsed = JSON.parse(text);
+				if (parsed && typeof parsed.annualKwh === "number" && typeof parsed.annualSmc === "number" && Array.isArray(parsed.offers) && parsed.offers.length > 0) applySnapshotPayload({
+					version: 1,
+					savedAt: parsed.savedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+					profileName: parsed.profileName ?? file.name.replace(/\.json$/i, ""),
+					annualKwh: parsed.annualKwh,
+					annualSmc: parsed.annualSmc,
+					powerKw: typeof parsed.powerKw === "number" ? parsed.powerKw : 3,
+					isResident: typeof parsed.isResident === "boolean" ? parsed.isResident : true,
+					includeNetworkLosses: typeof parsed.includeNetworkLosses === "boolean" ? parsed.includeNetworkLosses : true,
+					offers: parsed.offers
+				}, `File "${file.name}" caricato con successo!`);
+				else showTempMessage("Il file selezionato non contiene dati validi del simulatore.");
+			} catch {
+				showTempMessage("Errore nella lettura del file JSON.");
+			}
+			if (fileInputRef.current) fileInputRef.current.value = "";
+		};
+		reader.readAsText(file);
+	};
+	const handleCopyShareableLink = async () => {
+		try {
+			const encoded = encodeSnapshotToBase64(buildCurrentSnapshot());
+			const url = new URL(window.location.href);
+			url.searchParams.set("sim", encoded);
+			url.hash = "#simulatore";
+			const shareUrl = url.toString();
+			window.history.replaceState(null, "", shareUrl);
+			await navigator.clipboard.writeText(shareUrl);
+			showTempMessage("Link personale copiato! Salvalo nei Preferiti o inviatelo su WhatsApp/Email per ritrovare tutti i tuoi dati.");
+		} catch {
+			showTempMessage("Link aggiornato nella barra degli indirizzi del browser.");
+		}
+	};
 	const handleAddOffer = () => {
 		const idx = offers.length + 1;
 		const newOffer = {
@@ -46480,6 +46760,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 			providerName: `Fornitore ${idx}`,
 			offerName: `Offerta ${idx}`,
 			pricingType: "fixed",
+			isCurrentContract: false,
 			elecFixedPriceKwh: Number((officialElecKwh + .025).toFixed(4)),
 			elecSpreadKwh: .02,
 			elecFixedFeeYear: 114,
@@ -46496,13 +46777,21 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 		const copy = {
 			...offer,
 			id: `offer-${Date.now()}`,
-			offerName: `${offer.offerName} (Copia)`
+			offerName: `${offer.offerName} (Copia)`,
+			isCurrentContract: false
 		};
 		setOffers((prev) => [...prev, copy]);
 	};
 	const handleRemoveOffer = (id) => {
 		if (offers.length <= 1) return;
-		setOffers((prev) => prev.filter((o) => o.id !== id));
+		setOffers((prev) => {
+			const filtered = prev.filter((o) => o.id !== id);
+			if (!filtered.some((o) => o.isCurrentContract) && filtered.length > 0) filtered[0] = {
+				...filtered[0],
+				isCurrentContract: true
+			};
+			return filtered;
+		});
 	};
 	const handleResetDefaults = () => {
 		setAnnualKwh(2700);
@@ -46511,6 +46800,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 		setIsResident(true);
 		setIncludeNetworkLosses(true);
 		setOffers(getDefaultOffers(officialElecKwh, officialGasSmc, defaultElecTransportYear, defaultGasTransportYear));
+		showTempMessage("Valori predefiniti ripristinati");
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-8",
@@ -46797,6 +47087,154 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				id: "simulatore-salvataggio",
+				"aria-label": "Salva e ricarica la tua offerta attuale senza database",
+				className: "bg-gradient-to-br from-indigo-50/55 via-white to-violet-50/45 border border-indigo-200 border-l-4 border-l-indigo-600 rounded-xl p-5 sm:p-6 shadow-2xs space-y-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25 inline-flex items-center justify-center shrink-0 mt-0.5",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bookmark, {
+									className: "w-5 h-5",
+									"aria-hidden": "true"
+								})
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									className: "text-base sm:text-lg font-bold text-slate-900",
+									children: "Salva e Ricarica la Tua Offerta Attuale"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "px-2 py-0.5 text-[11px] font-semibold bg-indigo-100 text-indigo-800 rounded-md",
+									children: "Zero-Database · 100% Privato su GitHub Pages"
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-xs text-slate-600 mt-1",
+								children: [
+									"I tuoi dati sono salvati in automatico nel browser. In più puoi salvare più profili (es. ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Casa" }),
+									", ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Seconda Casa" }),
+									"), scaricare un file ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: ".json" }),
+									" sul dispositivo o generare un ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "link personale" }),
+									" da salvare nei Preferiti senza alcun database o chiave segreta."
+								]
+							})] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "text",
+										value: profileNameInput,
+										onChange: (e) => setProfileNameInput(e.target.value),
+										placeholder: "Nome profilo (es. Contratto Enel 2026)",
+										"aria-label": "Nome del profilo da salvare",
+										className: "text-xs font-medium text-slate-900 bg-transparent focus:outline-none w-44 sm:w-52"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: handleSaveProfileToBrowser,
+										className: "inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors cursor-pointer shrink-0",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Save, {
+											className: "w-3.5 h-3.5",
+											"aria-hidden": "true"
+										}), "Salva nel Browser"]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleDownloadJsonFile,
+									className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, {
+										className: "w-3.5 h-3.5 text-indigo-600",
+										"aria-hidden": "true"
+									}), "Scarica File (.json)"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => fileInputRef.current?.click(),
+									className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, {
+										className: "w-3.5 h-3.5 text-emerald-600",
+										"aria-hidden": "true"
+									}), "Carica File (.json)"]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									ref: fileInputRef,
+									type: "file",
+									accept: ".json,application/json",
+									onChange: handleImportJsonFile,
+									className: "hidden"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: handleCopyShareableLink,
+									className: "inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 bg-violet-100/80 border border-violet-300 hover:bg-violet-200/70 rounded-lg transition-colors cursor-pointer whitespace-nowrap",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, {
+										className: "w-3.5 h-3.5 text-violet-700",
+										"aria-hidden": "true"
+									}), "Copia Link con i miei dati"]
+								})
+							]
+						})]
+					}),
+					statusMessage && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+							className: "w-4 h-4 text-emerald-600 shrink-0",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: statusMessage })]
+					}),
+					savedProfiles.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "pt-3 border-t border-indigo-100 flex flex-wrap items-center gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 mr-1",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FolderOpen, {
+									className: "w-3.5 h-3.5 text-indigo-600",
+									"aria-hidden": "true"
+								}),
+								"I tuoi profili salvati (",
+								savedProfiles.length,
+								"):"
+							]
+						}), savedProfiles.map((prof) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "inline-flex items-center gap-1.5 bg-white border border-indigo-200 rounded-lg pl-2.5 pr-1.5 py-1 shadow-2xs",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => applySnapshotPayload(prof, `Profilo "${prof.profileName}" caricato (${prof.annualKwh} kWh · ${prof.annualSmc} Smc)`),
+								className: "text-xs font-semibold text-indigo-950 hover:text-indigo-700 cursor-pointer flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: prof.profileName }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-mono text-slate-500",
+									children: [
+										"(",
+										prof.annualKwh,
+										" kWh · ",
+										prof.annualSmc,
+										" Smc)"
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => handleDeleteSavedProfile(prof.id, prof.profileName),
+								title: "Elimina profilo salvato",
+								"aria-label": `Elimina profilo ${prof.profileName}`,
+								className: "p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+									className: "w-3 h-3",
+									"aria-hidden": "true"
+								})
+							})]
+						}, prof.id))]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				id: "simulatore-consumi",
 				"aria-label": "Parametri di consumo annuo e profilo fiscale",
 				className: "bg-white border border-slate-200 rounded-xl p-6",
@@ -46964,13 +47402,13 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
 						className: "text-lg font-semibold text-slate-900",
 						children: [
-							"2. Inserisci e Confronta le Offerte (",
+							"2. La Tua Offerta Attuale e Offerte da Confrontare (",
 							offers.length,
 							")"
 						]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-xs text-slate-500 mt-0.5",
-						children: "Per ogni offerta puoi scegliere un prezzo fisso oppure agganciarla al prezzo ufficiale auto-aggiornato aggiungendo lo spread del fornitore"
+						children: "Inserisci i dati della tua bolletta attuale nella scheda contrassegnata con la stella e confrontala con una o più nuove offerte"
 					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						onClick: handleAddOffer,
@@ -46978,19 +47416,66 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, {
 							className: "w-3.5 h-3.5",
 							"aria-hidden": "true"
-						}), "Nuova offerta"]
+						}), "Nuova offerta da confrontare"]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "grid grid-cols-1 lg:grid-cols-2 gap-6",
 					children: calculatedResults.map((res) => {
 						const { offer } = res;
 						const isBest = bestResult && calculatedResults.length > 1 && bestResult.offer.id === offer.id;
+						const isCurrent = Boolean(offer.isCurrentContract);
+						const diffVsCurrentYear = currentContractResult && !isCurrent ? Number((res.combinedTotalYear - currentContractResult.combinedTotalYear).toFixed(2)) : null;
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `bg-white rounded-xl p-6 border transition-colors ${isBest ? "border-emerald-600" : "border-slate-200"}`,
+							className: `bg-white rounded-xl p-6 border transition-colors ${isCurrent ? "border-indigo-500 border-t-4 border-t-indigo-600 shadow-xs" : isBest ? "border-emerald-600 border-t-4 border-t-emerald-500 shadow-xs" : "border-slate-200"}`,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => handleSetCurrentContract(offer.id),
+										className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${isCurrent ? "bg-indigo-600 text-white shadow-2xs" : "bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Star, {
+											className: `w-3.5 h-3.5 ${isCurrent ? "fill-amber-300 text-amber-300" : ""}`,
+											"aria-hidden": "true"
+										}), isCurrent ? "La Mia Offerta Attuale (Riferimento)" : "Imposta come Mia Offerta Attuale"]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center gap-1.5",
+										children: [
+											isBest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
+													className: "w-3.5 h-3.5",
+													"aria-hidden": "true"
+												}), "Più conveniente"]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => handleDuplicateOffer(offer),
+												title: "Duplica offerta",
+												"aria-label": "Duplica offerta",
+												className: "p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
+													className: "w-3.5 h-3.5",
+													"aria-hidden": "true"
+												})
+											}),
+											offers.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => handleRemoveOffer(offer.id),
+												title: "Rimuovi offerta",
+												"aria-label": "Rimuovi offerta",
+												className: "p-1.5 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer",
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
+													className: "w-3.5 h-3.5",
+													"aria-hidden": "true"
+												})
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex-1 min-w-[200px] grid grid-cols-1 sm:grid-cols-2 gap-3",
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 											className: "block text-[11px] font-medium text-slate-500 mb-1",
@@ -47011,40 +47496,7 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 											placeholder: "Es. Fix 12 Mesi, Flex...",
 											className: "w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:outline-none focus:border-slate-900"
 										})] })]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5 shrink-0",
-										children: [
-											isBest && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-												className: "inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 mr-1",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, {
-													className: "w-3.5 h-3.5",
-													"aria-hidden": "true"
-												}), "Più conveniente"]
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => handleDuplicateOffer(offer),
-												title: "Duplica offerta",
-												"aria-label": "Duplica offerta",
-												className: "p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Copy, {
-													className: "w-3.5 h-3.5",
-													"aria-hidden": "true"
-												})
-											}),
-											offers.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												onClick: () => handleRemoveOffer(offer.id),
-												title: "Rimuovi offerta",
-												"aria-label": "Rimuovi offerta",
-												className: "p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, {
-													className: "w-3.5 h-3.5",
-													"aria-hidden": "true"
-												})
-											})
-										]
-									})]
+									})
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2",
@@ -47259,74 +47711,91 @@ function EnergySimulatorPage({ data, loading, onRefresh, onComputedResultsChange
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "mt-2 pt-4 border-t border-slate-200 space-y-2.5",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "grid grid-cols-2 gap-3 text-xs",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "bg-slate-50 rounded-lg p-3",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-slate-500",
-													children: "Totale Luce (IVA 10% incl.)"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5",
-													children: [formatEur(res.elecTotalYear), "/anno"]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-[11px] text-slate-500 font-mono tabular-nums",
-													children: [
-														formatEur(res.elecTotalMonth),
-														"/mese · Accise+IVA",
-														" ",
-														formatEur(res.elecExciseTax + res.elecVat)
-													]
-												})
-											]
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "bg-slate-50 rounded-lg p-3",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-													className: "text-slate-500",
-													children: "Totale Gas (IVA 10/22% incl.)"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5",
-													children: [formatEur(res.gasTotalYear), "/anno"]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "text-[11px] text-slate-500 font-mono tabular-nums",
-													children: [
-														formatEur(res.gasTotalMonth),
-														"/mese · Accise+IVA",
-														" ",
-														formatEur(res.gasExciseTax + res.gasVat)
-													]
-												})
-											]
-										})]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "pt-2 flex items-baseline justify-between",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-xs font-semibold text-slate-700",
-											children: "Spesa Annua Complessiva (Luce + Gas)"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "text-[11px] text-slate-500",
-											children: "Tutto incluso: materia, quote fisse, trasporto, oneri, accise e IVA"
-										})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "text-right font-mono tabular-nums",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "text-xl font-bold text-slate-900",
-												children: formatEur(res.combinedTotalYear)
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "text-xs text-slate-600",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "grid grid-cols-2 gap-3 text-xs",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "bg-slate-50 rounded-lg p-3",
 												children: [
-													"(",
-													formatEur(res.combinedTotalMonth),
-													" al mese)"
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-slate-500",
+														children: "Totale Luce (IVA 10% incl.)"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5",
+														children: [formatEur(res.elecTotalYear), "/anno"]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "text-[11px] text-slate-500 font-mono tabular-nums",
+														children: [
+															formatEur(res.elecTotalMonth),
+															"/mese · Accise+IVA",
+															" ",
+															formatEur(res.elecExciseTax + res.elecVat)
+														]
+													})
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "bg-slate-50 rounded-lg p-3",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "text-slate-500",
+														children: "Totale Gas (IVA 10/22% incl.)"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "text-base font-bold text-slate-900 font-mono tabular-nums mt-0.5",
+														children: [formatEur(res.gasTotalYear), "/anno"]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+														className: "text-[11px] text-slate-500 font-mono tabular-nums",
+														children: [
+															formatEur(res.gasTotalMonth),
+															"/mese · Accise+IVA",
+															" ",
+															formatEur(res.gasExciseTax + res.gasVat)
+														]
+													})
 												]
 											})]
-										})]
-									})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "pt-2 flex items-baseline justify-between",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-xs font-semibold text-slate-700",
+												children: "Spesa Annua Complessiva (Luce + Gas)"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-slate-500",
+												children: "Tutto incluso: materia, quote fisse, trasporto, oneri, accise e IVA"
+											})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-right font-mono tabular-nums",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "text-xl font-bold text-slate-900",
+													children: formatEur(res.combinedTotalYear)
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "text-xs text-slate-600",
+													children: [
+														"(",
+														formatEur(res.combinedTotalMonth),
+														" al mese)"
+													]
+												})]
+											})]
+										}),
+										diffVsCurrentYear !== null && currentContractResult && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: `mt-2 px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${diffVsCurrentYear < 0 ? "bg-emerald-50 border-emerald-200 text-emerald-950" : diffVsCurrentYear > 0 ? "bg-amber-50 border-amber-200 text-amber-950" : "bg-slate-50 border-slate-200 text-slate-700"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "font-medium",
+												children: [
+													"Rispetto a ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: currentContractResult.offer.providerName }),
+													":"
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "font-mono font-bold tabular-nums",
+												children: diffVsCurrentYear < 0 ? `Risparmi ${formatEur(Math.abs(diffVsCurrentYear))}/anno (${formatEur(Math.abs(diffVsCurrentYear) / 12)}/mese)` : diffVsCurrentYear > 0 ? `+${formatEur(diffVsCurrentYear)}/anno (+${formatEur(diffVsCurrentYear / 12)}/mese)` : "Stessa spesa annua"
+											})]
+										})
+									]
 								})
 							]
 						}, offer.id);
@@ -51941,6 +52410,7 @@ function WeeklyFuelChart({ series, latest, mimit, oilMax, loading }) {
 // src/App.tsx
 function getInitialPage() {
 	if (typeof window !== "undefined") {
+		if (new URLSearchParams(window.location.search).has("sim")) return "simulator";
 		if (window.location.hash === "#luce-gas") return "energy";
 		if (window.location.hash === "#simulatore-auto") return "car-simulator";
 		if (window.location.hash === "#simulatore") return "simulator";

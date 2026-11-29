@@ -27,6 +27,8 @@ import { formatItDate, formatItTime } from './utils/formatters.ts';
 
 function getInitialPage(): ActivePage {
   if (typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('sim')) return 'simulator';
     if (window.location.hash === '#luce-gas') return 'energy';
     if (window.location.hash === '#simulatore-auto') return 'car-simulator';
     if (window.location.hash === '#simulatore') return 'simulator';

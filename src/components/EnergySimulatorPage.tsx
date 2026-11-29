@@ -1,15 +1,22 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
+  Bookmark,
   Calculator,
   Check,
   Copy,
+  Download,
   Flame,
+  FolderOpen,
+  Link2,
   Plus,
   Receipt,
   RefreshCw,
   RotateCcw,
+  Save,
+  Star,
   Trash2,
+  Upload,
   Zap,
 } from 'lucide-react';
 import {
@@ -42,6 +49,7 @@ export interface SimulatedOfferInput {
   providerName: string;
   offerName: string;
   pricingType: PricingType;
+  isCurrentContract?: boolean;   // Indica "La Mia Offerta Attuale" usata come riferimento per il risparmio
   // Luce
   elecFixedPriceKwh: number;     // Usato se pricingType === 'fixed' (€/kWh)
   elecSpreadKwh: number;         // Usato se pricingType === 'indexed' (spread €/kWh su prezzo ingrosso)
@@ -54,6 +62,22 @@ export interface SimulatedOfferInput {
   gasTransportSystemYear: number; // Trasporto, distribuzione e oneri di sistema gas (€/anno)
   // Sconto / bonus
   annualDiscountEur: number;     // Eventuale sconto/bonus annuo (€/anno)
+}
+
+export interface SimulatorSnapshotPayload {
+  version: 1;
+  savedAt: string;
+  profileName: string;
+  annualKwh: number;
+  annualSmc: number;
+  powerKw: number;
+  isResident: boolean;
+  includeNetworkLosses: boolean;
+  offers: SimulatedOfferInput[];
+}
+
+export interface SavedSimulatorProfile extends SimulatorSnapshotPayload {
+  id: string;
 }
 
 export interface CalculatedOfferResult {
@@ -98,6 +122,52 @@ interface EnergySimulatorPageProps {
 }
 
 const STORAGE_KEY_SIMULATOR = 'osservatorio_energy_simulator_v1';
+const STORAGE_KEY_SAVED_PROFILES = 'osservatorio_energy_saved_profiles_v1';
+
+function encodeSnapshotToBase64(payload: SimulatorSnapshotPayload): string {
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return window.btoa(binary);
+}
+
+function decodeSnapshotFromBase64(encoded: string): SimulatorSnapshotPayload | null {
+  try {
+    const binary = window.atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const json = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(json) as Partial<SimulatorSnapshotPayload>;
+    if (
+      parsed &&
+      typeof parsed.annualKwh === 'number' &&
+      typeof parsed.annualSmc === 'number' &&
+      Array.isArray(parsed.offers) &&
+      parsed.offers.length > 0
+    ) {
+      return {
+        version: 1,
+        savedAt: parsed.savedAt ?? new Date().toISOString(),
+        profileName: parsed.profileName ?? 'Profilo Condiviso',
+        annualKwh: parsed.annualKwh,
+        annualSmc: parsed.annualSmc,
+        powerKw: typeof parsed.powerKw === 'number' ? parsed.powerKw : 3,
+        isResident: typeof parsed.isResident === 'boolean' ? parsed.isResident : true,
+        includeNetworkLosses:
+          typeof parsed.includeNetworkLosses === 'boolean' ? parsed.includeNetworkLosses : true,
+        offers: parsed.offers,
+      };
+    }
+  } catch {
+    // Ignore malformed base64
+  }
+  return null;
+}
 
 interface HouseholdPreset {
   id: string;
@@ -211,31 +281,33 @@ function getDefaultOffers(
   return [
     {
       id: 'offer-official-indexed',
-      providerName: 'Riferimento Mercato Indicizzato',
-      offerName: 'PUN / ARERA + Spread medio',
+      providerName: 'La Mia Offerta Attuale',
+      offerName: 'Contratto in corso (PUN / ARERA + Spread)',
       pricingType: 'indexed',
-      elecFixedPriceKwh: Number((officialElecKwh + 0.018).toFixed(4)),
-      elecSpreadKwh: 0.018,
-      elecFixedFeeYear: 108,
+      isCurrentContract: true,
+      elecFixedPriceKwh: Number((officialElecKwh + 0.025).toFixed(4)),
+      elecSpreadKwh: 0.025,
+      elecFixedFeeYear: 120,
       elecTransportSystemYear: defaultElecTransportYear,
-      gasFixedPriceSmc: Number((officialGasSmc + 0.08).toFixed(4)),
-      gasSpreadSmc: 0.08,
-      gasFixedFeeYear: 96,
+      gasFixedPriceSmc: Number((officialGasSmc + 0.1).toFixed(4)),
+      gasSpreadSmc: 0.1,
+      gasFixedFeeYear: 108,
       gasTransportSystemYear: defaultGasTransportYear,
       annualDiscountEur: 0,
     },
     {
       id: 'offer-fixed-market',
-      providerName: 'Fornitore Mercato Libero',
-      offerName: 'Offerta Prezzo Fisso 12 Mesi',
+      providerName: 'Nuova Offerta Confronto',
+      offerName: 'Prezzo Fisso Bloccato 12 Mesi',
       pricingType: 'fixed',
-      elecFixedPriceKwh: Number((officialElecKwh + 0.032).toFixed(4)),
-      elecSpreadKwh: 0.025,
-      elecFixedFeeYear: 120,
+      isCurrentContract: false,
+      elecFixedPriceKwh: Number((officialElecKwh + 0.015).toFixed(4)),
+      elecSpreadKwh: 0.015,
+      elecFixedFeeYear: 96,
       elecTransportSystemYear: defaultElecTransportYear,
-      gasFixedPriceSmc: Number((officialGasSmc + 0.11).toFixed(4)),
-      gasSpreadSmc: 0.1,
-      gasFixedFeeYear: 108,
+      gasFixedPriceSmc: Number((officialGasSmc + 0.065).toFixed(4)),
+      gasSpreadSmc: 0.065,
+      gasFixedFeeYear: 84,
       gasTransportSystemYear: defaultGasTransportYear,
       annualDiscountEur: 30,
     },
@@ -264,6 +336,25 @@ export function EnergySimulatorPage({
   const [isResident, setIsResident] = useState<boolean>(true);
   const [includeNetworkLosses, setIncludeNetworkLosses] = useState<boolean>(true);
 
+  const [profileNameInput, setProfileNameInput] = useState<string>('Casa Principale 2026');
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [savedProfiles, setSavedProfiles] = useState<SavedSimulatorProfile[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY_SAVED_PROFILES);
+        if (raw) {
+          const parsed = JSON.parse(raw) as SavedSimulatorProfile[];
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+    return [];
+  });
+
   const [offers, setOffers] = useState<SimulatedOfferInput[]>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -277,7 +368,10 @@ export function EnergySimulatorPage({
             offers?: SimulatedOfferInput[];
           };
           if (parsed.offers && Array.isArray(parsed.offers) && parsed.offers.length > 0) {
-            return parsed.offers;
+            const hasCurrent = parsed.offers.some((o) => o.isCurrentContract);
+            return hasCurrent
+              ? parsed.offers
+              : parsed.offers.map((o, idx) => ({ ...o, isCurrentContract: idx === 0 }));
           }
         }
       } catch {
@@ -292,9 +386,36 @@ export function EnergySimulatorPage({
     );
   });
 
-  // Load saved consumption state on mount
+  const showTempMessage = (msg: string) => {
+    setStatusMessage(msg);
+    window.setTimeout(() => {
+      setStatusMessage((prev) => (prev === msg ? null : prev));
+    }, 4500);
+  };
+
+  // Load saved consumption state or URL ?sim= parameter on mount
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // 1. Check if URL contains ?sim= shared snapshot
+    const params = new URLSearchParams(window.location.search);
+    const simParam = params.get('sim');
+    if (simParam) {
+      const decoded = decodeSnapshotFromBase64(simParam);
+      if (decoded) {
+        setAnnualKwh(decoded.annualKwh);
+        setAnnualSmc(decoded.annualSmc);
+        setPowerKw(decoded.powerKw);
+        setIsResident(decoded.isResident);
+        setIncludeNetworkLosses(decoded.includeNetworkLosses);
+        setOffers(decoded.offers);
+        if (decoded.profileName) setProfileNameInput(decoded.profileName);
+        showTempMessage(`Dati caricati dal link personale (${decoded.profileName})`);
+        return;
+      }
+    }
+
+    // 2. Otherwise load from browser localStorage
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_SIMULATOR);
       if (saved) {
@@ -303,18 +424,22 @@ export function EnergySimulatorPage({
           annualSmc?: number;
           powerKw?: number;
           isResident?: boolean;
+          includeNetworkLosses?: boolean;
         };
         if (typeof parsed.annualKwh === 'number') setAnnualKwh(parsed.annualKwh);
         if (typeof parsed.annualSmc === 'number') setAnnualSmc(parsed.annualSmc);
         if (typeof parsed.powerKw === 'number') setPowerKw(parsed.powerKw);
         if (typeof parsed.isResident === 'boolean') setIsResident(parsed.isResident);
+        if (typeof parsed.includeNetworkLosses === 'boolean') {
+          setIncludeNetworkLosses(parsed.includeNetworkLosses);
+        }
       }
     } catch {
       // Ignore
     }
   }, []);
 
-  // Persist changes to localStorage
+  // Persist changes to localStorage automatically
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
@@ -325,13 +450,24 @@ export function EnergySimulatorPage({
           annualSmc,
           powerKw,
           isResident,
+          includeNetworkLosses,
           offers,
         })
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [annualKwh, annualSmc, powerKw, isResident, offers]);
+  }, [annualKwh, annualSmc, powerKw, isResident, includeNetworkLosses, offers]);
+
+  // Persist named profiles library to localStorage
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY_SAVED_PROFILES, JSON.stringify(savedProfiles));
+    } catch {
+      // Ignore
+    }
+  }, [savedProfiles]);
 
   const calculatedResults = useMemo<CalculatedOfferResult[]>(() => {
     const lossFactor = includeNetworkLosses ? 1.1 : 1.0; // Perdite di rete standard ARERA BT (10%)
@@ -454,6 +590,14 @@ export function EnergySimulatorPage({
     );
   }, [calculatedResults]);
 
+  const currentContractResult = useMemo(() => {
+    return (
+      calculatedResults.find((r) => r.offer.isCurrentContract) ??
+      calculatedResults[0] ??
+      null
+    );
+  }, [calculatedResults]);
+
   // Eurostat National Retail Benchmark for this consumption
   const eurostatBenchmarkYear = useMemo(() => {
     if (!retailEurostat?.elecInclTax || !retailEurostat?.gasInclTaxSmc) return null;
@@ -505,6 +649,150 @@ export function EnergySimulatorPage({
     );
   };
 
+  const handleSetCurrentContract = (id: string) => {
+    setOffers((prev) =>
+      prev.map((o) => ({
+        ...o,
+        isCurrentContract: o.id === id,
+      }))
+    );
+    showTempMessage('Offerta impostata come "La Mia Offerta Attuale" di riferimento');
+  };
+
+  const buildCurrentSnapshot = (): SimulatorSnapshotPayload => ({
+    version: 1,
+    savedAt: new Date().toISOString(),
+    profileName: profileNameInput.trim() || 'La Mia Fornitura Luce & Gas',
+    annualKwh,
+    annualSmc,
+    powerKw,
+    isResident,
+    includeNetworkLosses,
+    offers,
+  });
+
+  const applySnapshotPayload = (payload: SimulatorSnapshotPayload, sourceLabel: string) => {
+    setAnnualKwh(payload.annualKwh);
+    setAnnualSmc(payload.annualSmc);
+    setPowerKw(payload.powerKw);
+    setIsResident(payload.isResident);
+    setIncludeNetworkLosses(payload.includeNetworkLosses);
+    setOffers(payload.offers);
+    if (payload.profileName) {
+      setProfileNameInput(payload.profileName);
+    }
+    showTempMessage(sourceLabel);
+  };
+
+  const handleSaveProfileToBrowser = () => {
+    const snap = buildCurrentSnapshot();
+    const existingIdx = savedProfiles.findIndex(
+      (p) => p.profileName.toLowerCase() === snap.profileName.toLowerCase()
+    );
+    if (existingIdx >= 0) {
+      const updated = [...savedProfiles];
+      updated[existingIdx] = { ...snap, id: updated[existingIdx].id };
+      setSavedProfiles(updated);
+      showTempMessage(`Profilo "${snap.profileName}" aggiornato nella memoria del browser`);
+    } else {
+      const newProfile: SavedSimulatorProfile = {
+        ...snap,
+        id: `prof-${Date.now()}`,
+      };
+      setSavedProfiles((prev) => [newProfile, ...prev]);
+      showTempMessage(`Profilo "${snap.profileName}" salvato nel browser`);
+    }
+  };
+
+  const handleDeleteSavedProfile = (id: string, name: string) => {
+    setSavedProfiles((prev) => prev.filter((p) => p.id !== id));
+    showTempMessage(`Profilo "${name}" rimosso`);
+  };
+
+  const handleDownloadJsonFile = () => {
+    const snap = buildCurrentSnapshot();
+    const safeSlug = snap.profileName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const filename = `offerta-luce-gas-${safeSlug || 'dati'}.json`;
+    const blob = new Blob([JSON.stringify(snap, null, 2)], {
+      type: 'application/json;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showTempMessage(`File "${filename}" scaricato sul tuo dispositivo`);
+  };
+
+  const handleImportJsonFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = String(reader.result ?? '');
+        const parsed = JSON.parse(text) as Partial<SimulatorSnapshotPayload>;
+        if (
+          parsed &&
+          typeof parsed.annualKwh === 'number' &&
+          typeof parsed.annualSmc === 'number' &&
+          Array.isArray(parsed.offers) &&
+          parsed.offers.length > 0
+        ) {
+          applySnapshotPayload(
+            {
+              version: 1,
+              savedAt: parsed.savedAt ?? new Date().toISOString(),
+              profileName: parsed.profileName ?? file.name.replace(/\.json$/i, ''),
+              annualKwh: parsed.annualKwh,
+              annualSmc: parsed.annualSmc,
+              powerKw: typeof parsed.powerKw === 'number' ? parsed.powerKw : 3,
+              isResident: typeof parsed.isResident === 'boolean' ? parsed.isResident : true,
+              includeNetworkLosses:
+                typeof parsed.includeNetworkLosses === 'boolean'
+                  ? parsed.includeNetworkLosses
+                  : true,
+              offers: parsed.offers,
+            },
+            `File "${file.name}" caricato con successo!`
+          );
+        } else {
+          showTempMessage('Il file selezionato non contiene dati validi del simulatore.');
+        }
+      } catch {
+        showTempMessage('Errore nella lettura del file JSON.');
+      }
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleCopyShareableLink = async () => {
+    try {
+      const snap = buildCurrentSnapshot();
+      const encoded = encodeSnapshotToBase64(snap);
+      const url = new URL(window.location.href);
+      url.searchParams.set('sim', encoded);
+      url.hash = '#simulatore';
+      const shareUrl = url.toString();
+      window.history.replaceState(null, '', shareUrl);
+      await navigator.clipboard.writeText(shareUrl);
+      showTempMessage(
+        'Link personale copiato! Salvalo nei Preferiti o inviatelo su WhatsApp/Email per ritrovare tutti i tuoi dati.'
+      );
+    } catch {
+      showTempMessage('Link aggiornato nella barra degli indirizzi del browser.');
+    }
+  };
+
   const handleAddOffer = () => {
     const idx = offers.length + 1;
     const newOffer: SimulatedOfferInput = {
@@ -512,6 +800,7 @@ export function EnergySimulatorPage({
       providerName: `Fornitore ${idx}`,
       offerName: `Offerta ${idx}`,
       pricingType: 'fixed',
+      isCurrentContract: false,
       elecFixedPriceKwh: Number((officialElecKwh + 0.025).toFixed(4)),
       elecSpreadKwh: 0.02,
       elecFixedFeeYear: 114,
@@ -530,13 +819,20 @@ export function EnergySimulatorPage({
       ...offer,
       id: `offer-${Date.now()}`,
       offerName: `${offer.offerName} (Copia)`,
+      isCurrentContract: false,
     };
     setOffers((prev) => [...prev, copy]);
   };
 
   const handleRemoveOffer = (id: string) => {
     if (offers.length <= 1) return;
-    setOffers((prev) => prev.filter((o) => o.id !== id));
+    setOffers((prev) => {
+      const filtered = prev.filter((o) => o.id !== id);
+      if (!filtered.some((o) => o.isCurrentContract) && filtered.length > 0) {
+        filtered[0] = { ...filtered[0], isCurrentContract: true };
+      }
+      return filtered;
+    });
   };
 
   const handleResetDefaults = () => {
@@ -553,6 +849,7 @@ export function EnergySimulatorPage({
         defaultGasTransportYear
       )
     );
+    showTempMessage('Valori predefiniti ripristinati');
   };
 
   return (
@@ -768,6 +1065,139 @@ export function EnergySimulatorPage({
         </div>
       </section>
 
+      {/* Zero-Database Personal Save & Load Hub (Browser Profiles + JSON File + Shareable URL) */}
+      <section
+        id="simulatore-salvataggio"
+        aria-label="Salva e ricarica la tua offerta attuale senza database"
+        className="bg-gradient-to-br from-indigo-50/55 via-white to-violet-50/45 border border-indigo-200 border-l-4 border-l-indigo-600 rounded-xl p-5 sm:p-6 shadow-2xs space-y-4"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25 inline-flex items-center justify-center shrink-0 mt-0.5">
+              <Bookmark className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  Salva e Ricarica la Tua Offerta Attuale
+                </h2>
+                <span className="px-2 py-0.5 text-[11px] font-semibold bg-indigo-100 text-indigo-800 rounded-md">
+                  Zero-Database · 100% Privato su GitHub Pages
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 mt-1">
+                I tuoi dati sono salvati in automatico nel browser. In più puoi salvare più profili (es. <em>Casa</em>, <em>Seconda Casa</em>), scaricare un file <strong>.json</strong> sul dispositivo o generare un <strong>link personale</strong> da salvare nei Preferiti senza alcun database o chiave segreta.
+              </p>
+            </div>
+          </div>
+
+          {/* 3 Action Methods: Save in Browser, Download/Upload JSON, Copy Personal Link */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+              <input
+                type="text"
+                value={profileNameInput}
+                onChange={(e) => setProfileNameInput(e.target.value)}
+                placeholder="Nome profilo (es. Contratto Enel 2026)"
+                aria-label="Nome del profilo da salvare"
+                className="text-xs font-medium text-slate-900 bg-transparent focus:outline-none w-44 sm:w-52"
+              />
+              <button
+                type="button"
+                onClick={handleSaveProfileToBrowser}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors cursor-pointer shrink-0"
+              >
+                <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                Salva nel Browser
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDownloadJsonFile}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+              Scarica File (.json)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+              Carica File (.json)
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportJsonFile}
+              className="hidden"
+            />
+
+            <button
+              type="button"
+              onClick={handleCopyShareableLink}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-violet-900 bg-violet-100/80 border border-violet-300 hover:bg-violet-200/70 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Link2 className="w-3.5 h-3.5 text-violet-700" aria-hidden="true" />
+              Copia Link con i miei dati
+            </button>
+          </div>
+        </div>
+
+        {/* Status Toast / Feedback */}
+        {statusMessage && (
+          <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">
+            <Check className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+            <span>{statusMessage}</span>
+          </div>
+        )}
+
+        {/* Saved Profiles List in Browser */}
+        {savedProfiles.length > 0 && (
+          <div className="pt-3 border-t border-indigo-100 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 mr-1">
+              <FolderOpen className="w-3.5 h-3.5 text-indigo-600" aria-hidden="true" />
+              I tuoi profili salvati ({savedProfiles.length}):
+            </span>
+            {savedProfiles.map((prof) => (
+              <div
+                key={prof.id}
+                className="inline-flex items-center gap-1.5 bg-white border border-indigo-200 rounded-lg pl-2.5 pr-1.5 py-1 shadow-2xs"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    applySnapshotPayload(
+                      prof,
+                      `Profilo "${prof.profileName}" caricato (${prof.annualKwh} kWh · ${prof.annualSmc} Smc)`
+                    )
+                  }
+                  className="text-xs font-semibold text-indigo-950 hover:text-indigo-700 cursor-pointer flex items-center gap-1.5"
+                >
+                  <span>{prof.profileName}</span>
+                  <span className="text-[11px] font-mono text-slate-500">
+                    ({prof.annualKwh} kWh · {prof.annualSmc} Smc)
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteSavedProfile(prof.id, prof.profileName)}
+                  title="Elimina profilo salvato"
+                  aria-label={`Elimina profilo ${prof.profileName}`}
+                  className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Step 1: Household Consumption & Tax Profile */}
       <section
         id="simulatore-consumi"
@@ -933,10 +1363,10 @@ export function EnergySimulatorPage({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              2. Inserisci e Confronta le Offerte ({offers.length})
+              2. La Tua Offerta Attuale e Offerte da Confrontare ({offers.length})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Per ogni offerta puoi scegliere un prezzo fisso oppure agganciarla al prezzo ufficiale auto-aggiornato aggiungendo lo spread del fornitore
+              Inserisci i dati della tua bolletta attuale nella scheda contrassegnata con la stella e confrontala con una o più nuove offerte
             </p>
           </div>
           <button
@@ -945,7 +1375,7 @@ export function EnergySimulatorPage({
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            Nuova offerta
+            Nuova offerta da confrontare
           </button>
         </div>
 
@@ -956,14 +1386,71 @@ export function EnergySimulatorPage({
               bestResult &&
               calculatedResults.length > 1 &&
               bestResult.offer.id === offer.id;
+            const isCurrent = Boolean(offer.isCurrentContract);
+            const diffVsCurrentYear =
+              currentContractResult && !isCurrent
+                ? Number((res.combinedTotalYear - currentContractResult.combinedTotalYear).toFixed(2))
+                : null;
 
             return (
               <div
                 key={offer.id}
                 className={`bg-white rounded-xl p-6 border transition-colors ${
-                  isBest ? 'border-emerald-600' : 'border-slate-200'
+                  isCurrent
+                    ? 'border-indigo-500 border-t-4 border-t-indigo-600 shadow-xs'
+                    : isBest
+                      ? 'border-emerald-600 border-t-4 border-t-emerald-500 shadow-xs'
+                      : 'border-slate-200'
                 }`}
               >
+                {/* Top Role Bar: La Mia Offerta Attuale vs Offerta Confronto */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => handleSetCurrentContract(offer.id)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                      isCurrent
+                        ? 'bg-indigo-600 text-white shadow-2xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+                    }`}
+                  >
+                    <Star
+                      className={`w-3.5 h-3.5 ${isCurrent ? 'fill-amber-300 text-amber-300' : ''}`}
+                      aria-hidden="true"
+                    />
+                    {isCurrent ? 'La Mia Offerta Attuale (Riferimento)' : 'Imposta come Mia Offerta Attuale'}
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    {isBest && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        Più conveniente
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicateOffer(offer)}
+                      title="Duplica offerta"
+                      aria-label="Duplica offerta"
+                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                    {offers.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveOffer(offer.id)}
+                        title="Rimuovi offerta"
+                        aria-label="Rimuovi offerta"
+                        className="p-1.5 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 {/* Offer Card Header */}
                 <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                   <div className="flex-1 min-w-[200px] grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -995,35 +1482,6 @@ export function EnergySimulatorPage({
                         className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:bg-white focus:outline-none focus:border-slate-900"
                       />
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {isBest && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 mr-1">
-                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                        Più conveniente
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleDuplicateOffer(offer)}
-                      title="Duplica offerta"
-                      aria-label="Duplica offerta"
-                      className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                    {offers.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveOffer(offer.id)}
-                        title="Rimuovi offerta"
-                        aria-label="Rimuovi offerta"
-                        className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    )}
                   </div>
                 </div>
 
@@ -1315,6 +1773,30 @@ export function EnergySimulatorPage({
                       </div>
                     </div>
                   </div>
+
+                  {/* Direct Comparison Banner against "La Mia Offerta Attuale" */}
+                  {diffVsCurrentYear !== null && currentContractResult && (
+                    <div
+                      className={`mt-2 px-3.5 py-2.5 rounded-lg border text-xs flex items-center justify-between gap-2 ${
+                        diffVsCurrentYear < 0
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                          : diffVsCurrentYear > 0
+                            ? 'bg-amber-50 border-amber-200 text-amber-950'
+                            : 'bg-slate-50 border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <span className="font-medium">
+                        Rispetto a <strong>{currentContractResult.offer.providerName}</strong>:
+                      </span>
+                      <span className="font-mono font-bold tabular-nums">
+                        {diffVsCurrentYear < 0
+                          ? `Risparmi ${formatEur(Math.abs(diffVsCurrentYear))}/anno (${formatEur(Math.abs(diffVsCurrentYear) / 12)}/mese)`
+                          : diffVsCurrentYear > 0
+                            ? `+${formatEur(diffVsCurrentYear)}/anno (+${formatEur(diffVsCurrentYear / 12)}/mese)`
+                            : 'Stessa spesa annua'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             );
