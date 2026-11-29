@@ -67,8 +67,11 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
+define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
 
+  workbox.setCacheNameDetails({
+    prefix: "osservatorio-energia-it-v1"
+  });
   self.skipWaiting();
   workbox.clientsClaim();
   /**
@@ -87,7 +90,7 @@ define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "ac6b4935bdd462bca2874f8ecf95e5f4"
+    "revision": "714d4508a3ec1a86ec7024b83dfeac4e"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -143,10 +146,10 @@ define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
     "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-D59PhxHE.js",
+    "url": "assets/index-DRvspzyO.css",
     "revision": null
   }, {
-    "url": "assets/index-CaERCbu-.css",
+    "url": "assets/index-CKmAnsMR.js",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",
@@ -177,12 +180,11 @@ define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
     "revision": "1087dd67da2b24c1efe1ad9e3042a62d"
   }, {
     "url": "manifest.webmanifest",
-    "revision": "a7b56fb496d5e39787017db0cb3f0eb8"
+    "revision": "724e44a7a2bfb7d2444d2c57d79641cd"
   }], {});
   workbox.cleanupOutdatedCaches();
-  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
-    "cacheName": "google-fonts-cache",
+    "cacheName": "osservatorio-energia-google-fonts",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 10,
       maxAgeSeconds: 31536000
@@ -191,7 +193,7 @@ define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
     })]
   }), 'GET');
   workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
-    "cacheName": "gstatic-fonts-cache",
+    "cacheName": "osservatorio-energia-gstatic-fonts",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 10,
       maxAgeSeconds: 31536000
@@ -200,7 +202,7 @@ define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
     })]
   }), 'GET');
   workbox.registerRoute(/\/api\/.*/i, new workbox.NetworkFirst({
-    "cacheName": "energy-api-cache",
+    "cacheName": "osservatorio-energia-api-cache",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 20,
       maxAgeSeconds: 604800

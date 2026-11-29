@@ -21,7 +21,7 @@ export default defineConfig(({ command }) => {
           'pwa-maskable-512x512.png',
         ],
         manifest: {
-          id: './',
+          id: '/Andamento_prezzi_carburante_luce_gas/?pwa=osservatorio-energia-it',
           name: 'Osservatorio Energia — Carburanti, Luce & Gas Italia',
           short_name: 'Energia IT',
           description:
@@ -53,14 +53,16 @@ export default defineConfig(({ command }) => {
           ],
         },
         workbox: {
+          cacheId: 'osservatorio-energia-it-v1',
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,json,woff,woff2}'],
+          navigateFallback: null,
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'google-fonts-cache',
+                cacheName: 'osservatorio-energia-google-fonts',
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -74,7 +76,7 @@ export default defineConfig(({ command }) => {
               urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'gstatic-fonts-cache',
+                cacheName: 'osservatorio-energia-gstatic-fonts',
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -88,7 +90,7 @@ export default defineConfig(({ command }) => {
               urlPattern: /\/api\/.*/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'energy-api-cache',
+                cacheName: 'osservatorio-energia-api-cache',
                 expiration: {
                   maxEntries: 20,
                   maxAgeSeconds: 60 * 60 * 24 * 7,
