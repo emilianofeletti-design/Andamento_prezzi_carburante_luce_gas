@@ -32,7 +32,7 @@ jobs:
           node-version: '22'
 
       - name: Installa dipendenze
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Scarica Open Data ufficiali aggiornati
         run: npm run generate:data
