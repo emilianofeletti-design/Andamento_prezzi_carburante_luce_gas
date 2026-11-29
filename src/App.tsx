@@ -185,6 +185,91 @@ export default function App() {
           'Impossibile caricare i dati ufficiali di luce e gas.'
         );
         setEnergyData(json);
+
+        // If running on static GitHub Pages without a backend (even if GitHub Action hasn't run for months),
+        // perform a non-blocking live browser check against official CORS-enabled Eurostat APIs on app open
+        if (staticModeRef.current) {
+          void (async () => {
+            try {
+              const [elInclRes, elExclRes, gasInclRes, gasExclRes] = await Promise.all([
+                fetch(
+                  'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204?geo=IT&currency=EUR&tax=I_TAX&unit=KWH&nrg_cons=KWH2500-4999'
+                ),
+                fetch(
+                  'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_204?geo=IT&currency=EUR&tax=X_TAX&unit=KWH&nrg_cons=KWH2500-4999'
+                ),
+                fetch(
+                  'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_202?geo=IT&currency=EUR&tax=I_TAX&unit=KWH&nrg_cons=GJ20-199'
+                ),
+                fetch(
+                  'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_202?geo=IT&currency=EUR&tax=X_TAX&unit=KWH&nrg_cons=GJ20-199'
+                ),
+              ]);
+              if (!elInclRes.ok || !gasInclRes.ok) return;
+
+              type RawEurostat = {
+                dimension?: { time?: { category?: { index?: Record<string, number> } } };
+                value?: Record<string, number>;
+              };
+              const parseEurostat = async (res: Response) => {
+                const map = new Map<string, number>();
+                if (!res.ok) return map;
+                const d = (await res.json()) as RawEurostat;
+                const idxMap = d.dimension?.time?.category?.index ?? {};
+                const vals = d.value ?? {};
+                for (const [period, idx] of Object.entries(idxMap)) {
+                  const v = vals[String(idx)];
+                  if (typeof v === 'number' && Number.isFinite(v)) {
+                    map.set(period, Number(v.toFixed(4)));
+                  }
+                }
+                return map;
+              };
+
+              const [elIncl, elExcl, gasIncl, gasExcl] = await Promise.all([
+                parseEurostat(elInclRes),
+                parseEurostat(elExclRes),
+                parseEurostat(gasInclRes),
+                parseEurostat(gasExclRes),
+              ]);
+
+              const periods = Array.from(new Set([...elIncl.keys(), ...gasIncl.keys()])).sort();
+              if (periods.length === 0) return;
+
+              const series = periods.map((period) => {
+                const ei = elIncl.get(period) ?? null;
+                const ee = elExcl.get(period) ?? null;
+                const gi = gasIncl.get(period) ?? null;
+                const ge = gasExcl.get(period) ?? null;
+                return {
+                  period,
+                  elecInclTax: ei,
+                  elecExclTax: ee,
+                  elecTaxes: ei !== null && ee !== null ? Number((ei - ee).toFixed(4)) : null,
+                  gasInclTaxKwh: gi,
+                  gasExclTaxKwh: ge,
+                  gasTaxesKwh: gi !== null && ge !== null ? Number((gi - ge).toFixed(4)) : null,
+                  gasInclTaxSmc: gi !== null ? Number((gi * 10.7).toFixed(3)) : null,
+                };
+              });
+
+              setEnergyData((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      retailEurostat: {
+                        ...prev.retailEurostat,
+                        latest: series.at(-1) ?? prev.retailEurostat.latest,
+                        series,
+                      },
+                    }
+                  : prev
+              );
+            } catch {
+              // Silent fallback to static JSON snapshot
+            }
+          })();
+        }
       } catch (err) {
         setEnergyError(err instanceof Error ? err.message : 'Errore nel caricamento dati luce e gas.');
       } finally {

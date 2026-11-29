@@ -158,3 +158,38 @@ export interface EnergyMarketResponse {
     series: EurostatHalfYearPoint[];
   };
 }
+
+export type MarketOfferCategory = 'tutela-arera' | 'placet-arera' | 'mercato-fisso' | 'mercato-indicizzato';
+
+export interface MarketOfferCatalogItem {
+  id: string;
+  providerName: string;
+  offerName: string;
+  category: MarketOfferCategory;
+  categoryLabel: string;
+  pricingType: 'indexed' | 'fixed';
+  // Parametri Luce
+  elecFixedPriceKwh: number;
+  elecSpreadKwh: number;
+  elecFixedOverPunDeltaKwh: number; // Delta sul PUN per ricalcolo live in apertura app anche senza GitHub Action
+  elecFixedFeeYear: number;
+  // Parametri Gas
+  gasFixedPriceSmc: number;
+  gasSpreadSmc: number;
+  gasFixedOverPsvDeltaSmc: number;  // Delta sul PSV/CMEMm per ricalcolo live in apertura app
+  gasFixedFeeYear: number;
+  // Bonus / Condizioni
+  annualDiscountEur: number;
+  contractDurationMonths: number;
+  highlightNote: string;
+  updatedAt: string;
+}
+
+export interface MarketOffersCatalogResponse {
+  source: string;
+  fetchedAt: string;
+  referenceElecPunKwh: number;
+  referenceGasPsvSmc: number;
+  offers: MarketOfferCatalogItem[];
+}
+

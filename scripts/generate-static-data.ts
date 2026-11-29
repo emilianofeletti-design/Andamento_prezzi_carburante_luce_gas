@@ -6,7 +6,10 @@ import {
   getMimitDailySummary,
   getRealTimeOilMarket,
 } from '../server/fuelService.ts';
-import { getEnergyMarketSummary } from '../server/energyService.ts';
+import {
+  getEnergyMarketSummary,
+  getMarketOffersCatalog,
+} from '../server/energyService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -100,7 +103,7 @@ async function main() {
     }
   }
 
-  // 4. Electricity & Natural Gas (Energy-Charts, ARERA, Eurostat, FRED)
+  // 4. Electricity & Natural Gas (Energy-Charts, ARERA, Eurostat, FRED) + Market Offers Catalog
   try {
     console.log('Scaricamento dati ufficiali Luce & Gas (Energy-Charts, ARERA, Eurostat, FRED)...');
     const energy = await getEnergyMarketSummary(true);
@@ -112,6 +115,14 @@ async function main() {
     console.log(
       `✓ energy-market.json (${energy.electricity.weeklySeries.length} sett. luce, ${energy.gas.monthlySeries.length} mesi gas)`
     );
+
+    const offersCatalog = await getMarketOffersCatalog(energy);
+    await fs.writeFile(
+      path.join(OUT_DIR, 'market-offers.json'),
+      JSON.stringify(offersCatalog),
+      'utf-8'
+    );
+    console.log(`✓ market-offers.json (${offersCatalog.offers.length} offerte luce & gas)`);
   } catch (err) {
     const target = path.join(OUT_DIR, 'energy-market.json');
     if (await fileExists(target)) {

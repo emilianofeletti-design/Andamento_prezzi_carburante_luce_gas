@@ -90,7 +90,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "06448cad2385c4b0d26bd398f8b89eae"
+    "revision": "7c03929feae58a7324895335b5308b84"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -114,31 +114,34 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "c638e4f09688e8c45e1444eb47fb4b3f"
   }, {
     "url": "data/oil-max.json",
-    "revision": "8c72cc99c173e9da203160186fe8426f"
+    "revision": "6e90fa1afcbc2b878eb82ce05e2a5687"
   }, {
     "url": "data/oil-5y.json",
-    "revision": "42e010258838e01dde6c1fbd8616651b"
+    "revision": "310ed7e415a03111a7beb8cbc1e00f61"
   }, {
     "url": "data/oil-3mo.json",
-    "revision": "aa295276b1bd6bac90119e0f9be1df0c"
+    "revision": "07e183463901cbef01d6904dec8d8e68"
   }, {
     "url": "data/oil-1y.json",
-    "revision": "ff26c737cd2be1ce04fcc92a820dbdcb"
+    "revision": "7df8f7472daa4d548a5309057f2ff891"
   }, {
     "url": "data/oil-1mo.json",
-    "revision": "1356fcc388a9a2aedc75db91d05a7a32"
+    "revision": "a05548a1d94ada46eb4e3c72324dbaf9"
   }, {
     "url": "data/oil-10y.json",
-    "revision": "61b8c81e39a730b7ad57b8fafb447b53"
+    "revision": "040906964d49bca8525a979a665a4c88"
+  }, {
+    "url": "data/market-offers.json",
+    "revision": "1bfac624652d2d29f4143d47b86a914d"
   }, {
     "url": "data/fuel-weekly.json",
-    "revision": "c13998cd7db42db4643b2f7debbea63b"
+    "revision": "bc46a516c7731bd857c11c52c4f7e63c"
   }, {
     "url": "data/fuel-daily-mimit.json",
-    "revision": "fc257ea2af46efbbff09a0e801d460c9"
+    "revision": "b612d0198726d5dd680715b52c92ce90"
   }, {
     "url": "data/energy-market.json",
-    "revision": "66982e5118db61cacf570a11b115135a"
+    "revision": "72ba31651604af6f6bcaf4b8d6c5f858"
   }, {
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
@@ -146,10 +149,10 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-mdpBIjRc.js",
+    "url": "assets/index-Cw9gORWT.css",
     "revision": null
   }, {
-    "url": "assets/index-JnJy5mub.css",
+    "url": "assets/index-BS3XNokP.js",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",

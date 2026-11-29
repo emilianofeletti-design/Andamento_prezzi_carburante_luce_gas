@@ -6,7 +6,10 @@ import {
   getMimitDailySummary,
   getRealTimeOilMarket,
 } from './server/fuelService.ts';
-import { getEnergyMarketSummary } from './server/energyService.ts';
+import {
+  getEnergyMarketSummary,
+  getMarketOffersCatalog,
+} from './server/energyService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -133,6 +136,16 @@ async function startServer() {
       res.json(summary);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Errore nel recupero dati luce e gas';
+      res.status(502).json({ error: message });
+    }
+  });
+
+  app.get('/api/energy/offers', async (_req, res) => {
+    try {
+      const catalog = await getMarketOffersCatalog();
+      res.json(catalog);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Errore nel recupero catalogo offerte';
       res.status(502).json({ error: message });
     }
   });

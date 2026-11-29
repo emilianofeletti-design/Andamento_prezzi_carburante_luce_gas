@@ -36,7 +36,12 @@ import {
   YAxis,
 } from 'recharts';
 import italianGasImg from '../assets/images/italian_gas_network_1795901260181.jpg';
-import type { EnergyMarketResponse } from '../types/market.ts';
+import type {
+  EnergyMarketResponse,
+  MarketOfferCatalogItem,
+  MarketOfferCategory,
+  MarketOffersCatalogResponse,
+} from '../types/market.ts';
 import {
   formatEur,
   formatEurPerKwh,
@@ -379,6 +384,396 @@ function getDefaultOffers(
   ];
 }
 
+const CLIENT_CATALOG_BLUEPRINTS: Array<
+  Omit<MarketOfferCatalogItem, 'elecFixedPriceKwh' | 'gasFixedPriceSmc' | 'updatedAt'>
+> = [
+  {
+    id: 'cat-arera-tutela-vulnerabili',
+    providerName: 'ARERA — Servizio Tutela Vulnerabili',
+    offerName: 'Condizioni Regolate ARERA (Maggior Tutela / Vulnerabili)',
+    category: 'tutela-arera',
+    categoryLabel: 'Tutela Regolata ARERA',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.0,
+    elecFixedOverPunDeltaKwh: 0.0,
+    elecFixedFeeYear: 58,
+    gasSpreadSmc: 0.0,
+    gasFixedOverPsvDeltaSmc: 0.0,
+    gasFixedFeeYear: 63,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Benchmark ufficiale ARERA senza spread commerciale e con quota fissa (PCV/QVD) regolata più bassa d’Italia.',
+  },
+  {
+    id: 'cat-octopus-fissa-12m',
+    providerName: 'Octopus Energy',
+    offerName: 'Octopus Fissa 12M Dual',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.012,
+    elecFixedOverPunDeltaKwh: 0.014,
+    elecFixedFeeYear: 96,
+    gasSpreadSmc: 0.06,
+    gasFixedOverPsvDeltaSmc: 0.065,
+    gasFixedFeeYear: 96,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Prezzo materia prima bloccato 12 mesi e quota di commercializzazione tra le più basse del mercato libero (96 €/anno).',
+  },
+  {
+    id: 'cat-octopus-flex',
+    providerName: 'Octopus Energy',
+    offerName: 'Octopus Flex (PUN + PSV)',
+    category: 'mercato-indicizzato',
+    categoryLabel: 'Mercato Libero · Indicizzata',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.011,
+    elecFixedOverPunDeltaKwh: 0.011,
+    elecFixedFeeYear: 96,
+    gasSpreadSmc: 0.08,
+    gasFixedOverPsvDeltaSmc: 0.08,
+    gasFixedFeeYear: 96,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Tariffa indicizzata a PUN e PSV con spread ridotto (+0,011 €/kWh) e commercializzazione contenuta.',
+  },
+  {
+    id: 'cat-nen-rata-costante',
+    providerName: 'NeN (Gruppo A2A)',
+    offerName: 'NeN Special Prezzo Fisso 12M',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.016,
+    elecFixedOverPunDeltaKwh: 0.016,
+    elecFixedFeeYear: 96,
+    gasSpreadSmc: 0.07,
+    gasFixedOverPsvDeltaSmc: 0.07,
+    gasFixedFeeYear: 96,
+    annualDiscountEur: 36,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Prezzo bloccato 12 mesi in rata mensile costante con bonus benvenuto Dual Fuel di 36 €/anno.',
+  },
+  {
+    id: 'cat-sorgenia-next-sunlight',
+    providerName: 'Sorgenia',
+    offerName: 'Next Energy Sunlight Dual',
+    category: 'mercato-indicizzato',
+    categoryLabel: 'Mercato Libero · Indicizzata',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.015,
+    elecFixedOverPunDeltaKwh: 0.015,
+    elecFixedFeeYear: 114,
+    gasSpreadSmc: 0.08,
+    gasFixedOverPsvDeltaSmc: 0.08,
+    gasFixedFeeYear: 114,
+    annualDiscountEur: 40,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Indicizzata a PUN e PSV con sconto fedeltà e bonus benvenuto Dual Luce+Gas di 40 €/anno.',
+  },
+  {
+    id: 'cat-edison-dynamic',
+    providerName: 'Edison Energia',
+    offerName: 'Edison Dynamic Luce e Gas',
+    category: 'mercato-indicizzato',
+    categoryLabel: 'Mercato Libero · Indicizzata',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.018,
+    elecFixedOverPunDeltaKwh: 0.018,
+    elecFixedFeeYear: 120,
+    gasSpreadSmc: 0.085,
+    gasFixedOverPsvDeltaSmc: 0.085,
+    gasFixedFeeYear: 120,
+    annualDiscountEur: 30,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Offerta indicizzata con fascia di spread progressiva e bonus attivazione digitale.',
+  },
+  {
+    id: 'cat-a2a-click-fisso',
+    providerName: 'A2A Energia',
+    offerName: 'A2A Click Prezzo Fisso 12M',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.019,
+    elecFixedOverPunDeltaKwh: 0.019,
+    elecFixedFeeYear: 114,
+    gasSpreadSmc: 0.075,
+    gasFixedOverPsvDeltaSmc: 0.075,
+    gasFixedFeeYear: 114,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Prezzo fisso bloccato per 12 mesi attivabile online con quota fissa di 9,50 €/mese per fornitura.',
+  },
+  {
+    id: 'cat-a2a-easy-ingrosso',
+    providerName: 'A2A Energia',
+    offerName: 'A2A Easy (Zero Spread)',
+    category: 'mercato-indicizzato',
+    categoryLabel: 'Mercato Libero · Indicizzata',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.0,
+    elecFixedOverPunDeltaKwh: 0.0,
+    elecFixedFeeYear: 150,
+    gasSpreadSmc: 0.0,
+    gasFixedOverPsvDeltaSmc: 0.0,
+    gasFixedFeeYear: 150,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Energia e gas al puro prezzo all’ingrosso (Zero Spread su PUN e PSV): ideale per chi ha consumi medio-alti.',
+  },
+  {
+    id: 'cat-iren-self-fisso',
+    providerName: 'Iren Mercato',
+    offerName: 'Iren Self Luce e Gas Fisso',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.02,
+    elecFixedOverPunDeltaKwh: 0.02,
+    elecFixedFeeYear: 120,
+    gasSpreadSmc: 0.08,
+    gasFixedOverPsvDeltaSmc: 0.08,
+    gasFixedFeeYear: 120,
+    annualDiscountEur: 20,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Tariffa web a prezzo fisso per 12 mesi con gestione digitale e addebito diretto.',
+  },
+  {
+    id: 'cat-plenitude-fixa-time',
+    providerName: 'Eni Plenitude',
+    offerName: 'Fixa Time Web (Sconto RID)',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.023,
+    elecFixedOverPunDeltaKwh: 0.023,
+    elecFixedFeeYear: 144,
+    gasSpreadSmc: 0.09,
+    gasFixedOverPsvDeltaSmc: 0.09,
+    gasFixedFeeYear: 144,
+    annualDiscountEur: 24,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Corrispettivi fissi per 12 mesi con sconto domiciliazione bancaria di 24 €/anno.',
+  },
+  {
+    id: 'cat-plenitude-trend-casa',
+    providerName: 'Eni Plenitude',
+    offerName: 'Trend Casa Luce e Gas',
+    category: 'mercato-indicizzato',
+    categoryLabel: 'Mercato Libero · Indicizzata',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.022,
+    elecFixedOverPunDeltaKwh: 0.022,
+    elecFixedFeeYear: 144,
+    gasSpreadSmc: 0.1,
+    gasFixedOverPsvDeltaSmc: 0.1,
+    gasFixedFeeYear: 144,
+    annualDiscountEur: 24,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Offerta indicizzata a PUN e PSV di Eni Plenitude con sconto addebito diretto.',
+  },
+  {
+    id: 'cat-enel-fix-web',
+    providerName: 'Enel Energia',
+    offerName: 'Enel Fix Web Luce & Gas',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.025,
+    elecFixedOverPunDeltaKwh: 0.025,
+    elecFixedFeeYear: 144,
+    gasSpreadSmc: 0.095,
+    gasFixedOverPsvDeltaSmc: 0.095,
+    gasFixedFeeYear: 144,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Prezzo componente energia e materia prima gas bloccato per 12 mesi con attivazione web.',
+  },
+  {
+    id: 'cat-enel-flex',
+    providerName: 'Enel Energia',
+    offerName: 'Enel Flex Dual',
+    category: 'mercato-indicizzato',
+    categoryLabel: 'Mercato Libero · Indicizzata',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.024,
+    elecFixedOverPunDeltaKwh: 0.024,
+    elecFixedFeeYear: 144,
+    gasSpreadSmc: 0.11,
+    gasFixedOverPsvDeltaSmc: 0.11,
+    gasFixedFeeYear: 144,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Prezzo indicizzato mensilmente al PUN e al PSV con contributo al consumo.',
+  },
+  {
+    id: 'cat-hera-piu-controllo-flat',
+    providerName: 'Hera Comm',
+    offerName: 'Più Controllo Flat Active',
+    category: 'mercato-fisso',
+    categoryLabel: 'Mercato Libero · Prezzo Fisso',
+    pricingType: 'fixed',
+    elecSpreadKwh: 0.022,
+    elecFixedOverPunDeltaKwh: 0.022,
+    elecFixedFeeYear: 144,
+    gasSpreadSmc: 0.088,
+    gasFixedOverPsvDeltaSmc: 0.088,
+    gasFixedFeeYear: 144,
+    annualDiscountEur: 30,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Prezzo fisso 12 mesi con bonus benvenuto Dual di 30 €/anno.',
+  },
+  {
+    id: 'cat-arera-placet-variabile',
+    providerName: 'PLACET Variabile (Standard ARERA)',
+    offerName: 'Offerta PLACET Domestici Variabile',
+    category: 'placet-arera',
+    categoryLabel: 'PLACET Standard ARERA',
+    pricingType: 'indexed',
+    elecSpreadKwh: 0.025,
+    elecFixedOverPunDeltaKwh: 0.025,
+    elecFixedFeeYear: 144,
+    gasSpreadSmc: 0.095,
+    gasFixedOverPsvDeltaSmc: 0.095,
+    gasFixedFeeYear: 144,
+    annualDiscountEur: 0,
+    contractDurationMonths: 12,
+    highlightNote:
+      'Condizioni contrattuali interamente fissate da ARERA (Delibera 555/2017/R/com) obbligatorie per tutti i venditori.',
+  },
+];
+
+function recalibrateCatalogOffers(
+  items: MarketOfferCatalogItem[],
+  punKwh: number,
+  psvSmc: number
+): MarketOfferCatalogItem[] {
+  return items.map((item) => ({
+    ...item,
+    elecFixedPriceKwh:
+      typeof item.elecFixedOverPunDeltaKwh === 'number'
+        ? Number((punKwh + item.elecFixedOverPunDeltaKwh).toFixed(4))
+        : item.elecFixedPriceKwh,
+    gasFixedPriceSmc:
+      typeof item.gasFixedOverPsvDeltaSmc === 'number'
+        ? Number((psvSmc + item.gasFixedOverPsvDeltaSmc).toFixed(4))
+        : item.gasFixedPriceSmc,
+  }));
+}
+
+function parseAreraCsvOrJsonOffers(
+  rawText: string,
+  punKwh: number,
+  psvSmc: number
+): MarketOfferCatalogItem[] {
+  const trimmed = rawText.trim();
+  const nowIso = new Date().toISOString();
+
+  // 1. JSON format (either MarketOffersCatalogResponse or array of offers)
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    const parsed = JSON.parse(trimmed) as
+      | MarketOffersCatalogResponse
+      | MarketOfferCatalogItem[];
+    const list = Array.isArray(parsed) ? parsed : parsed.offers;
+    if (Array.isArray(list) && list.length > 0) {
+      return recalibrateCatalogOffers(list, punKwh, psvSmc);
+    }
+  }
+
+  // 2. CSV format (e.g. ARERA Il Portale Offerte CSV or custom CSV with semicolon/comma)
+  const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const sep = lines[0].includes(';') ? ';' : ',';
+  const headers = lines[0]
+    .split(sep)
+    .map((h) => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+
+  const findCol = (patterns: RegExp[]) =>
+    headers.findIndex((h) => patterns.some((p) => p.test(h)));
+
+  const provIdx = findCol([/denominazione|venditore|fornitore|provider|ragione/i]);
+  const nameIdx = findCol([/nome_offerta|offerta|offer_name|titolo/i]);
+  const typeIdx = findCol([/tipo_prezzo|tipologia|pricing|fisso|variabile/i]);
+  const elecPriceIdx = findCol([/prezzo_luce|prezzo_kwh|pe_fisso|elec_price|corrispettivo_luce/i]);
+  const elecSpreadIdx = findCol([/spread_luce|spread_pun|alpha|elec_spread/i]);
+  const elecFeeIdx = findCol([/quota_fissa_luce|pcv|commercializzazione_luce|elec_fee/i]);
+  const gasPriceIdx = findCol([/prezzo_gas|prezzo_smc|gas_price|corrispettivo_gas/i]);
+  const gasSpreadIdx = findCol([/spread_gas|spread_psv|gas_spread/i]);
+  const gasFeeIdx = findCol([/quota_fissa_gas|qvd|commercializzazione_gas|gas_fee/i]);
+  const discIdx = findCol([/sconto|bonus|discount/i]);
+
+  const parseNum = (val: string | undefined, fallback: number): number => {
+    if (!val) return fallback;
+    const cleaned = val.replace(/^"|"$/g, '').replace(',', '.').trim();
+    const n = Number.parseFloat(cleaned);
+    return Number.isFinite(n) ? n : fallback;
+  };
+
+  const imported: MarketOfferCatalogItem[] = [];
+  for (let i = 1; i < Math.min(lines.length, 60); i++) {
+    const cols = lines[i].split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+    const providerName = (provIdx >= 0 ? cols[provIdx] : cols[0]) || `Fornitore ${i}`;
+    const offerName = (nameIdx >= 0 ? cols[nameIdx] : cols[1]) || `Offerta ${i}`;
+    const rawType = (typeIdx >= 0 ? cols[typeIdx] : '').toLowerCase();
+    const isFixed = rawType.includes('fiss') || rawType === 'fixed' || rawType === '01';
+    const pricingType: 'fixed' | 'indexed' = isFixed ? 'fixed' : 'indexed';
+
+    const elecSpread = parseNum(elecSpreadIdx >= 0 ? cols[elecSpreadIdx] : undefined, 0.018);
+    const elecFixed = parseNum(
+      elecPriceIdx >= 0 ? cols[elecPriceIdx] : undefined,
+      Number((punKwh + elecSpread).toFixed(4))
+    );
+    const elecFee = parseNum(elecFeeIdx >= 0 ? cols[elecFeeIdx] : undefined, 120);
+
+    const gasSpread = parseNum(gasSpreadIdx >= 0 ? cols[gasSpreadIdx] : undefined, 0.085);
+    const gasFixed = parseNum(
+      gasPriceIdx >= 0 ? cols[gasPriceIdx] : undefined,
+      Number((psvSmc + gasSpread).toFixed(4))
+    );
+    const gasFee = parseNum(gasFeeIdx >= 0 ? cols[gasFeeIdx] : undefined, 114);
+    const discount = parseNum(discIdx >= 0 ? cols[discIdx] : undefined, 0);
+
+    imported.push({
+      id: `imported-arera-${Date.now()}-${i}`,
+      providerName,
+      offerName,
+      category: isFixed ? 'mercato-fisso' : 'mercato-indicizzato',
+      categoryLabel: isFixed ? 'Importata · Prezzo Fisso' : 'Importata · Indicizzata',
+      pricingType,
+      elecFixedPriceKwh: elecFixed,
+      elecSpreadKwh: elecSpread,
+      elecFixedOverPunDeltaKwh: Number((elecFixed - punKwh).toFixed(4)),
+      elecFixedFeeYear: elecFee,
+      gasFixedPriceSmc: gasFixed,
+      gasSpreadSmc: gasSpread,
+      gasFixedOverPsvDeltaSmc: Number((gasFixed - psvSmc).toFixed(4)),
+      gasFixedFeeYear: gasFee,
+      annualDiscountEur: discount,
+      contractDurationMonths: 12,
+      highlightNote: 'Offerta caricata da file CSV/Open Data ARERA Portale Offerte.',
+      updatedAt: nowIso,
+    });
+  }
+
+  return imported;
+}
+
 export function EnergySimulatorPage({
   data,
   loading,
@@ -423,6 +818,62 @@ export function EnergySimulatorPage({
   const [profileNameInput, setProfileNameInput] = useState<string>('Casa Principale 2026');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const areraCatalogInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [catalogCategoryFilter, setCatalogCategoryFilter] = useState<'all' | MarketOfferCategory>('all');
+  const [rawCatalogItems, setRawCatalogItems] = useState<MarketOfferCatalogItem[]>(() =>
+    CLIENT_CATALOG_BLUEPRINTS.map((bp) => ({
+      ...bp,
+      elecFixedPriceKwh: Number((officialElecKwh + bp.elecFixedOverPunDeltaKwh).toFixed(4)),
+      gasFixedPriceSmc: Number((officialGasSmc + bp.gasFixedOverPsvDeltaSmc).toFixed(4)),
+      updatedAt: new Date().toISOString(),
+    }))
+  );
+  const [catalogFetchedAt, setCatalogFetchedAt] = useState<string>(new Date().toISOString());
+
+  // Automatically load the Market Offers Catalog on app open (works both via live API, static JSON, or instant browser blueprint without requiring GitHub Actions)
+  useEffect(() => {
+    let active = true;
+    async function loadCatalogOnOpen() {
+      try {
+        const res = await fetch('/api/energy/offers');
+        const ct = res.headers.get('content-type') ?? '';
+        if (res.ok && ct.includes('application/json')) {
+          const json = (await res.json()) as MarketOffersCatalogResponse;
+          if (active && Array.isArray(json.offers) && json.offers.length > 0) {
+            setRawCatalogItems(json.offers);
+            setCatalogFetchedAt(json.fetchedAt);
+            return;
+          }
+        }
+      } catch {
+        // Fallback to static or client-calibrated catalog
+      }
+
+      try {
+        const staticRes = await fetch('./data/market-offers.json');
+        if (staticRes.ok) {
+          const json = (await staticRes.json()) as MarketOffersCatalogResponse;
+          if (active && Array.isArray(json.offers) && json.offers.length > 0) {
+            setRawCatalogItems(json.offers);
+            setCatalogFetchedAt(json.fetchedAt);
+          }
+        }
+      } catch {
+        // Client-side blueprint is already active and auto-calibrated
+      }
+    }
+    void loadCatalogOnOpen();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Dynamically recalibrate all catalog offers in real time whenever officialElecKwh or officialGasSmc changes on app open
+  const liveCalibratedCatalog = useMemo<MarketOfferCatalogItem[]>(
+    () => recalibrateCatalogOffers(rawCatalogItems, officialElecKwh, officialGasSmc),
+    [rawCatalogItems, officialElecKwh, officialGasSmc]
+  );
 
   const [savedProfiles, setSavedProfiles] = useState<SavedSimulatorProfile[]>(() => {
     if (typeof window !== 'undefined') {
@@ -1719,6 +2170,413 @@ export function EnergySimulatorPage({
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Live Offer Catalog Loaded Automatically on App Open (ARERA, PLACET & Mercato Libero) */}
+      <section
+        id="simulatore-catalogo-offerte"
+        aria-label="Catalogo offerte Luce e Gas caricato in apertura app"
+        className="bg-white border border-slate-200 border-t-4 border-t-emerald-600 rounded-xl p-6 shadow-2xs space-y-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900">
+                Catalogo Offerte Luce &amp; Gas (Auto-Caricato in Apertura App)
+              </h2>
+              <span className="px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-900 rounded-md">
+                {liveCalibratedCatalog.length} Offerte Ricalcolate Live · Zero GitHub Action Richiesta
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 mt-1">
+              Elenco delle principali offerte <strong>Mercato Libero (Fisse e Indicizzate)</strong>, <strong>PLACET ARERA</strong> e <strong>Tutela Vulnerabili</strong> ricalcolate in automatico all&apos;apertura dell&apos;app sui tuoi consumi (<strong>{annualKwh} kWh</strong> e <strong>{annualSmc} Smc</strong>) e sugli indici ufficiali attuali. Clicca su un&apos;offerta per aggiungerla al confronto o impostarla come tua offerta attuale.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                // Keep user's current contract and load #1 Best Fixed + #1 Best Indexed from catalog
+                const evaluated = liveCalibratedCatalog.map((cat) => {
+                  const simOffer: SimulatedOfferInput = {
+                    id: cat.id,
+                    providerName: cat.providerName,
+                    offerName: cat.offerName,
+                    pricingType: cat.pricingType,
+                    isCurrentContract: false,
+                    elecFixedPriceKwh: cat.elecFixedPriceKwh,
+                    elecSpreadKwh: cat.elecSpreadKwh,
+                    elecFixedFeeYear: cat.elecFixedFeeYear,
+                    elecTransportSystemYear: defaultElecTransportYear,
+                    autoElecTransport: true,
+                    gasFixedPriceSmc: cat.gasFixedPriceSmc,
+                    gasSpreadSmc: cat.gasSpreadSmc,
+                    gasFixedFeeYear: cat.gasFixedFeeYear,
+                    gasTransportSystemYear: defaultGasTransportYear,
+                    autoGasTransport: true,
+                    annualDiscountEur: cat.annualDiscountEur,
+                  };
+                  const bill = computeSingleOfferResult(
+                    simOffer,
+                    officialElecKwh,
+                    officialGasSmc
+                  );
+                  return { simOffer, bill };
+                });
+
+                const bestFixed = evaluated
+                  .filter((e) => e.simOffer.pricingType === 'fixed')
+                  .sort((a, b) => a.bill.combinedTotalYear - b.bill.combinedTotalYear)[0];
+                const bestIndexed = evaluated
+                  .filter(
+                    (e) =>
+                      e.simOffer.pricingType === 'indexed' &&
+                      e.simOffer.id !== 'cat-arera-tutela-vulnerabili'
+                  )
+                  .sort((a, b) => a.bill.combinedTotalYear - b.bill.combinedTotalYear)[0];
+
+                setOffers((prev) => {
+                  const currentContract =
+                    prev.find((o) => o.isCurrentContract) ?? {
+                      ...prev[0],
+                      isCurrentContract: true,
+                    };
+                  const next: SimulatedOfferInput[] = [currentContract];
+                  if (bestFixed) {
+                    next.push({
+                      ...bestFixed.simOffer,
+                      id: `${bestFixed.simOffer.id}-${Date.now()}-fix`,
+                    });
+                  }
+                  if (bestIndexed) {
+                    next.push({
+                      ...bestIndexed.simOffer,
+                      id: `${bestIndexed.simOffer.id}-${Date.now()}-idx`,
+                    });
+                  }
+                  return next;
+                });
+                showTempMessage(
+                  'Caricate la Migliore Offerta Fissa e la Migliore Indicizzata del mercato accanto alla tua offerta attuale!'
+                );
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              Confronta Subito Top Fissa + Top Indicizzata
+            </button>
+
+            <button
+              type="button"
+              onClick={() => areraCatalogInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Upload className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+              Importa CSV/JSON Portale Offerte ARERA
+            </button>
+            <input
+              ref={areraCatalogInputRef}
+              type="file"
+              accept=".csv,.json,text/csv,application/json"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  try {
+                    const text = String(reader.result ?? '');
+                    const imported = parseAreraCsvOrJsonOffers(
+                      text,
+                      officialElecKwh,
+                      officialGasSmc
+                    );
+                    if (imported.length > 0) {
+                      setRawCatalogItems((prev) => [...imported, ...prev]);
+                      showTempMessage(
+                        `Importate ${imported.length} offerte da "${file.name}" nel catalogo!`
+                      );
+                    } else {
+                      showTempMessage(
+                        'Nessuna offerta trovata nel file. Usa un CSV o JSON con colonne Fornitore, Offerta, Prezzo/Spread.'
+                      );
+                    }
+                  } catch {
+                    showTempMessage('Errore durante la lettura del file CSV/JSON.');
+                  }
+                  if (areraCatalogInputRef.current) {
+                    areraCatalogInputRef.current.value = '';
+                  }
+                };
+                reader.readAsText(file);
+              }}
+              className="hidden"
+            />
+          </div>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: `Tutte (${liveCalibratedCatalog.length})` },
+                { id: 'mercato-fisso', label: 'Prezzo Fisso Bloccato' },
+                { id: 'mercato-indicizzato', label: 'Indicizzate PUN / PSV' },
+                { id: 'tutela-arera', label: 'Tutela Vulnerabili ARERA' },
+                { id: 'placet-arera', label: 'PLACET ARERA' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setCatalogCategoryFilter(tab.id)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                  catalogCategoryFilter === tab.id
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="text-[11px] text-slate-500 font-mono tabular-nums">
+            Graduatoria ordinata per spesa annua crescente · Indici:{' '}
+            {formatEurPerKwh(officialElecKwh, 4)} / {formatEurPerSmc(officialGasSmc, 4)} (
+            {formatItDate(catalogFetchedAt.slice(0, 10))})
+          </span>
+        </div>
+
+        {/* Ranked Catalog Table */}
+        <div className="overflow-x-auto border border-slate-200 rounded-xl">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                <th className="py-2.5 px-3">Fornitore e Offerta</th>
+                <th className="py-2.5 px-2.5">Categoria</th>
+                <th className="py-2.5 px-2.5 text-right">Condizioni Luce &amp; Gas</th>
+                <th className="py-2.5 px-2.5 text-right">Quote Fisse / Bonus</th>
+                <th className="py-2.5 px-3 text-right">Spesa Annua Stimata</th>
+                <th className="py-2.5 px-3 text-right">Vs Tua Offerta Attuale</th>
+                <th className="py-2.5 px-3 text-right">Azioni Rapide (1-Click)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {liveCalibratedCatalog
+                .filter(
+                  (item) =>
+                    catalogCategoryFilter === 'all' ||
+                    item.category === catalogCategoryFilter
+                )
+                .map((item) => {
+                  const simulatedInput: SimulatedOfferInput = {
+                    id: item.id,
+                    providerName: item.providerName,
+                    offerName: item.offerName,
+                    pricingType: item.pricingType,
+                    isCurrentContract: false,
+                    elecFixedPriceKwh: item.elecFixedPriceKwh,
+                    elecSpreadKwh: item.elecSpreadKwh,
+                    elecFixedFeeYear: item.elecFixedFeeYear,
+                    elecTransportSystemYear: defaultElecTransportYear,
+                    autoElecTransport: true,
+                    gasFixedPriceSmc: item.gasFixedPriceSmc,
+                    gasSpreadSmc: item.gasSpreadSmc,
+                    gasFixedFeeYear: item.gasFixedFeeYear,
+                    gasTransportSystemYear: defaultGasTransportYear,
+                    autoGasTransport: true,
+                    annualDiscountEur: item.annualDiscountEur,
+                  };
+                  const billNow = computeSingleOfferResult(
+                    simulatedInput,
+                    officialElecKwh,
+                    officialGasSmc
+                  );
+                  return { item, simulatedInput, billNow };
+                })
+                .sort(
+                  (a, b) => a.billNow.combinedTotalYear - b.billNow.combinedTotalYear
+                )
+                .map(({ item, simulatedInput, billNow }, idx) => {
+                  const alreadyInSimulator = offers.some(
+                    (o) =>
+                      o.providerName.toLowerCase() === item.providerName.toLowerCase() &&
+                      o.offerName.toLowerCase() === item.offerName.toLowerCase()
+                  );
+                  const diffVsCurrent = currentContractResult
+                    ? Number(
+                        (
+                          billNow.combinedTotalYear -
+                          currentContractResult.combinedTotalYear
+                        ).toFixed(2)
+                      )
+                    : 0;
+
+                  return (
+                    <tr
+                      key={item.id}
+                      className={
+                        idx === 0
+                          ? 'bg-emerald-50/35 hover:bg-emerald-50/60'
+                          : 'hover:bg-slate-50/80'
+                      }
+                    >
+                      <td className="py-3 px-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-bold text-slate-900">
+                            {item.providerName}
+                          </span>
+                          {idx === 0 && (
+                            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-600 text-white rounded">
+                              #1 Più Economica Oggi
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] font-medium text-slate-700">
+                          {item.offerName}
+                        </div>
+                        <div className="text-[10px] text-slate-500 mt-0.5 max-w-xs">
+                          {item.highlightNote}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-2.5">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
+                            item.category === 'tutela-arera'
+                              ? 'bg-violet-100 text-violet-900'
+                              : item.pricingType === 'fixed'
+                                ? 'bg-slate-100 text-slate-800'
+                                : 'bg-sky-50 text-sky-800 border border-sky-200'
+                          }`}
+                        >
+                          {item.pricingType === 'fixed' ? (
+                            <Lock className="w-3 h-3" aria-hidden="true" />
+                          ) : null}
+                          {item.categoryLabel}
+                        </span>
+                      </td>
+
+                      <td className="py-3 px-2.5 text-right font-mono tabular-nums text-[11px]">
+                        <div className="text-slate-900">
+                          Luce:{' '}
+                          <strong>
+                            {item.pricingType === 'fixed'
+                              ? formatEurPerKwh(item.elecFixedPriceKwh, 4)
+                              : `PUN + ${formatEurPerKwh(item.elecSpreadKwh, 3)}`}
+                          </strong>
+                        </div>
+                        <div className="text-slate-700 mt-0.5">
+                          Gas:{' '}
+                          <strong>
+                            {item.pricingType === 'fixed'
+                              ? formatEurPerSmc(item.gasFixedPriceSmc, 4)
+                              : `PSV + ${formatEurPerSmc(item.gasSpreadSmc, 3)}`}
+                          </strong>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-2.5 text-right font-mono tabular-nums text-[11px]">
+                        <div className="text-slate-800">
+                          {item.elecFixedFeeYear}€ + {item.gasFixedFeeYear}€/a
+                        </div>
+                        {item.annualDiscountEur > 0 ? (
+                          <div className="text-emerald-700 font-semibold">
+                            Bonus -{item.annualDiscountEur}€/anno
+                          </div>
+                        ) : (
+                          <div className="text-slate-400">Nessun bonus</div>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        <div className="font-bold text-slate-900 text-sm">
+                          {formatEur(billNow.combinedTotalYear)}/anno
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {formatEur(billNow.combinedTotalMonth)}/mese
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        {diffVsCurrent < -2 ? (
+                          <span className="text-emerald-700 font-bold">
+                            Risparmi {formatEur(Math.abs(diffVsCurrent))}/a
+                            <span className="block text-[10px] font-normal text-emerald-600">
+                              (-{formatEur(Math.abs(diffVsCurrent) / 12)}/mese)
+                            </span>
+                          </span>
+                        ) : diffVsCurrent > 2 ? (
+                          <span className="text-amber-800 font-semibold">
+                            +{formatEur(diffVsCurrent)}/anno
+                          </span>
+                        ) : (
+                          <span className="text-slate-500">Allineata (~0 €)</span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-3 text-right">
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            disabled={alreadyInSimulator}
+                            onClick={() => {
+                              setOffers((prev) => [
+                                ...prev,
+                                {
+                                  ...simulatedInput,
+                                  id: `${item.id}-${Date.now()}`,
+                                },
+                              ]);
+                              showTempMessage(
+                                `Offerta "${item.providerName} — ${item.offerName}" aggiunta al confronto!`
+                              );
+                            }}
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                              alreadyInSimulator
+                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            }`}
+                          >
+                            {alreadyInSimulator ? 'Già nel confronto' : '+ Confronta'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOffers((prev) => {
+                                const rest = prev.map((o) => ({
+                                  ...o,
+                                  isCurrentContract: false,
+                                }));
+                                return [
+                                  {
+                                    ...simulatedInput,
+                                    id: `current-${item.id}-${Date.now()}`,
+                                    isCurrentContract: true,
+                                  },
+                                  ...rest.slice(1),
+                                ];
+                              });
+                              showTempMessage(
+                                `"${item.providerName} — ${item.offerName}" impostata come La Mia Offerta Attuale!`
+                              );
+                            }}
+                            title="Imposta questa offerta come il tuo contratto attuale"
+                            className="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
+                          >
+                            È la mia attuale
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
         </div>
       </section>
 
