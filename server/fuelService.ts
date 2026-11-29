@@ -244,20 +244,44 @@ export async function getMimitDailySummary(forceRefresh = false): Promise<MimitD
     return mimitCache.entry.data;
   }
 
-  const [anagRes, prezziRes] = await Promise.all([
-    fetch('https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv', {
-      signal: AbortSignal.timeout(25000),
-    }),
-    fetch('https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv', {
-      signal: AbortSignal.timeout(25000),
-    }),
-  ]);
+  let anagText = '';
+  let prezziText = '';
 
-  if (!anagRes.ok || !prezziRes.ok) {
-    throw new Error(`Errore download CSV MIMIT (${anagRes.status}/${prezziRes.status})`);
+  try {
+    const reqHeaders = {
+      'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      'Accept': 'text/csv,text/plain,*/*;q=0.9',
+      'Accept-Language': 'it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7',
+    };
+    const [anagRes, prezziRes] = await Promise.all([
+      fetch('https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv', {
+        headers: reqHeaders,
+        signal: AbortSignal.timeout(25000),
+      }),
+      fetch('https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv', {
+        headers: reqHeaders,
+        signal: AbortSignal.timeout(25000),
+      }),
+    ]);
+
+    if (!anagRes.ok || !prezziRes.ok) {
+      throw new Error(`Errore download CSV MIMIT (${anagRes.status}/${prezziRes.status})`);
+    }
+
+    [anagText, prezziText] = await Promise.all([anagRes.text(), prezziRes.text()]);
+  } catch (err) {
+    // Fallback to pre-generated static snapshot if MIMIT geo-blocks or times out (e.g. from US GitHub Actions runners)
+    const fs = await import('node:fs/promises');
+    const path = await import('node:path');
+    const fallbackPath = path.resolve(process.cwd(), 'public/data/fuel-daily-mimit.json');
+    const rawJson = await fs.readFile(fallbackPath, 'utf-8');
+    const cachedSummary = JSON.parse(rawJson) as MimitDailySummary;
+    mimitCache.entry = {
+      data: cachedSummary,
+      expiresAt: now + MIMIT_TTL_MS,
+    };
+    return cachedSummary;
   }
-
-  const [anagText, prezziText] = await Promise.all([anagRes.text(), prezziRes.text()]);
 
   const stationRegion = new Map<string, string>();
   const anagLines = anagText.split(/\r?\n/);
