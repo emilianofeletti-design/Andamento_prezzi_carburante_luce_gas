@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Award,
   Bookmark,
   Calculator,
@@ -9,13 +10,18 @@ import {
   Flame,
   FolderOpen,
   Link2,
+  Lock,
   Plus,
   Receipt,
   RefreshCw,
   RotateCcw,
   Save,
+  ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
+  TrendingDown,
+  TrendingUp,
   Upload,
   Zap,
 } from 'lucide-react';
@@ -575,98 +581,107 @@ export function EnergySimulatorPage({
     }
   }, [savedProfiles]);
 
-  const calculatedResults = useMemo<CalculatedOfferResult[]>(() => {
+  const computeSingleOfferResult = (
+    offer: SimulatedOfferInput,
+    baseElecKwh: number,
+    baseGasSmc: number
+  ): CalculatedOfferResult => {
     const lossFactor = includeNetworkLosses ? 1.1 : 1.0; // Perdite di rete standard ARERA BT (10%)
 
-    return offers.map((offer) => {
-      const effectiveElecUnitKwh =
-        offer.pricingType === 'indexed'
-          ? officialElecKwh * lossFactor + offer.elecSpreadKwh
-          : offer.elecFixedPriceKwh * lossFactor;
+    const effectiveElecUnitKwh =
+      offer.pricingType === 'indexed'
+        ? baseElecKwh * lossFactor + offer.elecSpreadKwh
+        : offer.elecFixedPriceKwh * lossFactor;
 
-      const elecEnergyCost = Math.max(0, annualKwh * effectiveElecUnitKwh);
-      const elecFixedCost = Math.max(0, offer.elecFixedFeeYear);
-      const elecTransportAndSystem = Math.max(0, offer.elecTransportSystemYear);
-      const elecExciseTax = calculateItalianElectricityExcise(annualKwh, powerKw, isResident);
+    const elecEnergyCost = Math.max(0, annualKwh * effectiveElecUnitKwh);
+    const elecFixedCost = Math.max(0, offer.elecFixedFeeYear);
+    const elecTransportAndSystem = Math.max(0, offer.elecTransportSystemYear);
+    const elecExciseTax = calculateItalianElectricityExcise(annualKwh, powerKw, isResident);
 
-      // Apply half of any annual discount to electricity, half to gas
-      const halfDiscount = Math.max(0, offer.annualDiscountEur) / 2;
+    // Apply half of any annual discount to electricity, half to gas
+    const halfDiscount = Math.max(0, offer.annualDiscountEur) / 2;
 
-      const elecSubTotalBeforeVat = Math.max(
-        0,
-        elecEnergyCost + elecFixedCost + elecTransportAndSystem + elecExciseTax - halfDiscount
-      );
-      // IVA Luce usi domestici = 10%
-      const elecVat = elecSubTotalBeforeVat * 0.1;
-      const elecTotalYear = elecSubTotalBeforeVat + elecVat;
-      const elecTotalMonth = elecTotalYear / 12;
+    const elecSubTotalBeforeVat = Math.max(
+      0,
+      elecEnergyCost + elecFixedCost + elecTransportAndSystem + elecExciseTax - halfDiscount
+    );
+    // IVA Luce usi domestici = 10%
+    const elecVat = elecSubTotalBeforeVat * 0.1;
+    const elecTotalYear = elecSubTotalBeforeVat + elecVat;
+    const elecTotalMonth = elecTotalYear / 12;
 
-      // Gas calculation
-      const effectiveGasUnitSmc =
-        offer.pricingType === 'indexed'
-          ? officialGasSmc + offer.gasSpreadSmc
-          : offer.gasFixedPriceSmc;
+    // Gas calculation
+    const effectiveGasUnitSmc =
+      offer.pricingType === 'indexed'
+        ? baseGasSmc + offer.gasSpreadSmc
+        : offer.gasFixedPriceSmc;
 
-      const gasEnergyCost = Math.max(0, annualSmc * effectiveGasUnitSmc);
-      const gasFixedCost = Math.max(0, offer.gasFixedFeeYear);
-      const gasTransportAndSystem = Math.max(0, offer.gasTransportSystemYear);
-      const gasExciseTax = calculateItalianGasExcise(annualSmc);
+    const gasEnergyCost = Math.max(0, annualSmc * effectiveGasUnitSmc);
+    const gasFixedCost = Math.max(0, offer.gasFixedFeeYear);
+    const gasTransportAndSystem = Math.max(0, offer.gasTransportSystemYear);
+    const gasExciseTax = calculateItalianGasExcise(annualSmc);
 
-      const gasVariableBeforeVat = Math.max(
-        0,
-        gasEnergyCost + gasTransportAndSystem * 0.65 + gasExciseTax
-      );
-      const gasFixedBeforeVat = Math.max(
-        0,
-        gasFixedCost + gasTransportAndSystem * 0.35 - halfDiscount
-      );
-      const gasSubTotalBeforeVat = Math.max(0, gasVariableBeforeVat + gasFixedBeforeVat);
-      const gasVat = calculateItalianGasVat(
-        annualSmc,
-        gasVariableBeforeVat,
-        gasFixedBeforeVat
-      );
-      const gasTotalYear = gasSubTotalBeforeVat + gasVat;
-      const gasTotalMonth = gasTotalYear / 12;
+    const gasVariableBeforeVat = Math.max(
+      0,
+      gasEnergyCost + gasTransportAndSystem * 0.65 + gasExciseTax
+    );
+    const gasFixedBeforeVat = Math.max(
+      0,
+      gasFixedCost + gasTransportAndSystem * 0.35 - halfDiscount
+    );
+    const gasSubTotalBeforeVat = Math.max(0, gasVariableBeforeVat + gasFixedBeforeVat);
+    const gasVat = calculateItalianGasVat(
+      annualSmc,
+      gasVariableBeforeVat,
+      gasFixedBeforeVat
+    );
+    const gasTotalYear = gasSubTotalBeforeVat + gasVat;
+    const gasTotalMonth = gasTotalYear / 12;
 
-      const combinedEnergyMatter = elecEnergyCost + gasEnergyCost;
-      const combinedFixedAndNetwork =
-        elecFixedCost +
-        elecTransportAndSystem +
-        gasFixedCost +
-        gasTransportAndSystem -
-        Math.max(0, offer.annualDiscountEur);
-      const combinedTaxesAndVat = elecExciseTax + elecVat + gasExciseTax + gasVat;
-      const combinedTotalYear = elecTotalYear + gasTotalYear;
-      const combinedTotalMonth = combinedTotalYear / 12;
+    const combinedEnergyMatter = elecEnergyCost + gasEnergyCost;
+    const combinedFixedAndNetwork =
+      elecFixedCost +
+      elecTransportAndSystem +
+      gasFixedCost +
+      gasTransportAndSystem -
+      Math.max(0, offer.annualDiscountEur);
+    const combinedTaxesAndVat = elecExciseTax + elecVat + gasExciseTax + gasVat;
+    const combinedTotalYear = elecTotalYear + gasTotalYear;
+    const combinedTotalMonth = combinedTotalYear / 12;
 
-      return {
-        offer,
-        effectiveElecUnitKwh,
-        elecEnergyCost,
-        elecFixedCost,
-        elecTransportAndSystem,
-        elecExciseTax,
-        elecSubTotalBeforeVat,
-        elecVat,
-        elecTotalYear,
-        elecTotalMonth,
-        effectiveGasUnitSmc,
-        gasEnergyCost,
-        gasFixedCost,
-        gasTransportAndSystem,
-        gasExciseTax,
-        gasSubTotalBeforeVat,
-        gasVat,
-        gasTotalYear,
-        gasTotalMonth,
-        combinedEnergyMatter: Number(combinedEnergyMatter.toFixed(2)),
-        combinedFixedAndNetwork: Number(Math.max(0, combinedFixedAndNetwork).toFixed(2)),
-        combinedTaxesAndVat: Number(combinedTaxesAndVat.toFixed(2)),
-        combinedTotalYear: Number(combinedTotalYear.toFixed(2)),
-        combinedTotalMonth: Number(combinedTotalMonth.toFixed(2)),
-      };
-    });
+    return {
+      offer,
+      effectiveElecUnitKwh,
+      elecEnergyCost,
+      elecFixedCost,
+      elecTransportAndSystem,
+      elecExciseTax,
+      elecSubTotalBeforeVat,
+      elecVat,
+      elecTotalYear,
+      elecTotalMonth,
+      effectiveGasUnitSmc,
+      gasEnergyCost,
+      gasFixedCost,
+      gasTransportAndSystem,
+      gasExciseTax,
+      gasSubTotalBeforeVat,
+      gasVat,
+      gasTotalYear,
+      gasTotalMonth,
+      combinedEnergyMatter: Number(combinedEnergyMatter.toFixed(2)),
+      combinedFixedAndNetwork: Number(Math.max(0, combinedFixedAndNetwork).toFixed(2)),
+      combinedTaxesAndVat: Number(combinedTaxesAndVat.toFixed(2)),
+      combinedTotalYear: Number(combinedTotalYear.toFixed(2)),
+      combinedTotalMonth: Number(combinedTotalMonth.toFixed(2)),
+    };
+  };
+
+  const calculatedResults = useMemo<CalculatedOfferResult[]>(() => {
+    return offers.map((offer) =>
+      computeSingleOfferResult(offer, officialElecKwh, officialGasSmc)
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     offers,
     annualKwh,
@@ -703,6 +718,251 @@ export function EnergySimulatorPage({
       null
     );
   }, [calculatedResults]);
+
+  // 3-Month Historical Trend Analysis & +3-Month Bill Projection Engine ("Consigliere Intelligente Offerta")
+  const advisorAnalysis = useMemo(() => {
+    // 1. Compute 3-month (13-week) Electricity trend from official ENTSO-E / Energy-Charts weekly series
+    const elecWeekly = data?.electricity.weeklySeries ?? [];
+    let elec3mAgoKwh = officialElecKwh;
+    let elec3mAgoDateLabel = '3 mesi fa';
+    if (elecWeekly.length >= 4) {
+      const window13 = elecWeekly.slice(-13);
+      const startChunk = window13.slice(0, Math.min(3, Math.ceil(window13.length / 3)));
+      elec3mAgoKwh = Number(
+        (
+          startChunk.reduce((acc, item) => acc + item.eurPerKwh, 0) / startChunk.length
+        ).toFixed(4)
+      );
+      elec3mAgoDateLabel = formatItDate(window13[0].weekStart);
+    }
+    const rawElecPct3m =
+      elec3mAgoKwh > 0
+        ? Number((((officialElecKwh - elec3mAgoKwh) / elec3mAgoKwh) * 100).toFixed(1))
+        : 0;
+    const clampedElecPct3m = Math.max(-35, Math.min(35, rawElecPct3m));
+    const projectedElecKwh3m = Number(
+      Math.max(0.03, officialElecKwh * (1 + clampedElecPct3m / 100)).toFixed(4)
+    );
+    const elecDirection: 'up' | 'down' | 'stable' =
+      rawElecPct3m > 2 ? 'up' : rawElecPct3m < -2 ? 'down' : 'stable';
+
+    // 2. Compute 3-month Natural Gas trend from official ARERA CMEM,m / TTF monthly series
+    const gasMonthly = (data?.gas.monthlySeries ?? []).filter(
+      (m) => (m.areraEurPerSmc ?? m.ttfEurPerSmc) !== null
+    );
+    let gas3mAgoSmc = officialGasSmc;
+    let gas3mAgoDateLabel = '3 mesi fa';
+    if (gasMonthly.length >= 2) {
+      const idx3m = Math.max(0, gasMonthly.length - 4);
+      const pt3m = gasMonthly[idx3m];
+      gas3mAgoSmc = Number(
+        (pt3m.areraEurPerSmc ?? pt3m.ttfEurPerSmc ?? officialGasSmc).toFixed(4)
+      );
+      gas3mAgoDateLabel = formatMonthLabel(pt3m.month);
+    }
+    const rawGasPct3m =
+      gas3mAgoSmc > 0
+        ? Number((((officialGasSmc - gas3mAgoSmc) / gas3mAgoSmc) * 100).toFixed(1))
+        : 0;
+    const clampedGasPct3m = Math.max(-35, Math.min(35, rawGasPct3m));
+    const projectedGasSmc3m = Number(
+      Math.max(0.15, officialGasSmc * (1 + clampedGasPct3m / 100)).toFixed(4)
+    );
+    const gasDirection: 'up' | 'down' | 'stable' =
+      rawGasPct3m > 2 ? 'up' : rawGasPct3m < -2 ? 'down' : 'stable';
+
+    // 3. Project every offer Today vs in +3 Months
+    const projections = offers.map((offer) => {
+      const now = computeSingleOfferResult(offer, officialElecKwh, officialGasSmc);
+      const in3m = computeSingleOfferResult(offer, projectedElecKwh3m, projectedGasSmc3m);
+      const delta3mYear = Number((in3m.combinedTotalYear - now.combinedTotalYear).toFixed(2));
+      const delta3mMonth = Number((in3m.combinedTotalMonth - now.combinedTotalMonth).toFixed(2));
+      const delta3mPct =
+        now.combinedTotalYear > 0
+          ? Number(((delta3mYear / now.combinedTotalYear) * 100).toFixed(1))
+          : 0;
+      return {
+        offer,
+        now,
+        in3m,
+        delta3mYear,
+        delta3mMonth,
+        delta3mPct,
+      };
+    });
+
+    if (projections.length === 0) return null;
+
+    const currentProj =
+      projections.find((p) => p.offer.isCurrentContract) ?? projections[0];
+    const bestNowProj = projections.reduce((min, cur) =>
+      cur.now.combinedTotalYear < min.now.combinedTotalYear ? cur : min
+    );
+    const bestIn3mProj = projections.reduce((min, cur) =>
+      cur.in3m.combinedTotalYear < min.in3m.combinedTotalYear ? cur : min
+    );
+
+    const alternativesNow = projections
+      .filter((p) => p.offer.id !== currentProj.offer.id)
+      .sort((a, b) => a.now.combinedTotalYear - b.now.combinedTotalYear);
+    const secondBestAlternative = alternativesNow[0] ?? null;
+
+    const formatSignedPct = (pct: number) => `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+    const elecTrendSummary = `Luce ${formatSignedPct(rawElecPct3m)}`;
+    const gasTrendSummary = `Gas ${formatSignedPct(rawGasPct3m)}`;
+
+    const savingsNowYear = Number(
+      (currentProj.now.combinedTotalYear - bestNowProj.now.combinedTotalYear).toFixed(2)
+    );
+    const savingsNowMonth = Number((savingsNowYear / 12).toFixed(2));
+    const savingsIn3mYear = Number(
+      (currentProj.in3m.combinedTotalYear - bestIn3mProj.in3m.combinedTotalYear).toFixed(2)
+    );
+
+    const isCurrentAlreadyBestNow =
+      currentProj.offer.id === bestNowProj.offer.id || savingsNowYear <= 2;
+    const isCurrentAlreadyBestIn3m =
+      currentProj.offer.id === bestIn3mProj.offer.id || savingsIn3mYear <= 2;
+
+    let tone: 'stay' | 'warning-rising' | 'switch-favorable' | 'switch-fixed' = 'stay';
+    let badgeLabel = 'Consiglio Intelligente';
+    let headline = '';
+    let mainAdvice = '';
+    let trendDetail = '';
+    let recommendedOfferId = bestIn3mProj.offer.id;
+
+    if (isCurrentAlreadyBestNow && isCurrentAlreadyBestIn3m) {
+      // CASE 1: User already has the best offer both today and in 3 months -> Don't switch!
+      tone = 'stay';
+      recommendedOfferId = currentProj.offer.id;
+      badgeLabel = 'Mantieni la Tua Offerta Attuale';
+      headline = `Hai già l'offerta più conveniente (${currentProj.offer.providerName}): al momento NON conviene cambiare`;
+
+      const extraCostText = secondBestAlternative
+        ? ` Passare all'altra offerta (${secondBestAlternative.offer.providerName} — ${secondBestAlternative.offer.offerName}) ti farebbe spendere ${formatEur(secondBestAlternative.now.combinedTotalYear - currentProj.now.combinedTotalYear)}/anno in più (${formatEur((secondBestAlternative.now.combinedTotalYear - currentProj.now.combinedTotalYear) / 12)}/mese in più).`
+        : '';
+
+      mainAdvice = `La tua offerta attuale "${currentProj.offer.providerName} (${currentProj.offer.offerName})" è già la più economica con una spesa di ${formatEur(currentProj.now.combinedTotalYear)}/anno (${formatEur(currentProj.now.combinedTotalMonth)}/mese).${extraCostText}`;
+
+      if (currentProj.offer.pricingType === 'fixed') {
+        trendDetail = `Essendo un contratto a Prezzo Fisso bloccato, la tua spesa non subisce le oscillazioni del mercato: anche tra 3 mesi continuerai a spendere esattamente ${formatEur(currentProj.in3m.combinedTotalYear)}/anno (${formatEur(currentProj.in3m.combinedTotalMonth)}/mese).`;
+      } else if (currentProj.delta3mYear > 6) {
+        trendDetail = `Nota sul trend a 3 mesi (${elecTrendSummary}, ${gasTrendSummary}): poiché la tua offerta attuale è indicizzata e il trend degli ultimi 3 mesi è in rialzo, oggi spendi ${formatEur(currentProj.now.combinedTotalYear)}/anno (${formatEur(currentProj.now.combinedTotalMonth)}/mese), ma se il trend prosegue tra 3 mesi la spesa stimata salirebbe a circa ${formatEur(currentProj.in3m.combinedTotalYear)}/anno (${formatEur(currentProj.in3m.combinedTotalMonth)}/mese, +${formatEur(currentProj.delta3mYear)}/anno), pur restando più conveniente delle alternative inserite.`;
+      } else if (currentProj.delta3mYear < -6) {
+        trendDetail = `Vantaggio aggiuntivo dal trend a 3 mesi (${elecTrendSummary}, ${gasTrendSummary}): poiché la tua offerta è indicizzata e i prezzi negli ultimi 3 mesi sono scesi, se il trend prosegue tra 3 mesi la tua spesa scenderebbe da ${formatEur(currentProj.now.combinedTotalYear)}/anno a circa ${formatEur(currentProj.in3m.combinedTotalYear)}/anno (${formatEur(currentProj.in3m.combinedTotalMonth)}/mese, -${formatEur(Math.abs(currentProj.delta3mYear))}/anno).`;
+      } else {
+        trendDetail = `Con il trend degli ultimi 3 mesi sostanzialmente stabile (${elecTrendSummary}, ${gasTrendSummary}), la spesa stimata tra 3 mesi per la tua offerta resta intorno a ${formatEur(currentProj.in3m.combinedTotalYear)}/anno (${formatEur(currentProj.in3m.combinedTotalMonth)}/mese).`;
+      }
+    } else if (isCurrentAlreadyBestNow && !isCurrentAlreadyBestIn3m) {
+      // CASE 2: User's current offer wins today (indexed), but rising 3-month trend causes another offer (e.g. Fixed) to beat it in 3 months!
+      tone = 'warning-rising';
+      recommendedOfferId = bestIn3mProj.offer.id;
+      badgeLabel = 'Allerta Sorpasso a 3 Mesi';
+      headline = `Oggi la tua offerta è la più bassa, ma visto il trend in rialzo tra 3 mesi conviene ${bestIn3mProj.offer.providerName}`;
+      mainAdvice = `Oggi con la tua offerta indicizzata "${currentProj.offer.providerName}" spendi ${formatEur(currentProj.now.combinedTotalYear)}/anno (${formatEur(currentProj.now.combinedTotalMonth)}/mese), ma gli indici degli ultimi 3 mesi sono in rialzo (${elecTrendSummary}, ${gasTrendSummary}): se il trend continua, tra 3 mesi arriveresti a spendere circa ${formatEur(currentProj.in3m.combinedTotalYear)}/anno (${formatEur(currentProj.in3m.combinedTotalMonth)}/mese, +${formatEur(currentProj.delta3mYear)}/anno).`;
+      trendDetail = `Per proteggerti dal rialzo ti conviene valutare "${bestIn3mProj.offer.providerName} (${bestIn3mProj.offer.offerName})": tra 3 mesi ti farebbe spendere ${formatEur(bestIn3mProj.in3m.combinedTotalYear)}/anno (${formatEur(bestIn3mProj.in3m.combinedTotalMonth)}/mese), facendoti risparmiare ${formatEur(currentProj.in3m.combinedTotalYear - bestIn3mProj.in3m.combinedTotalYear)}/anno rispetto alla proiezione della tua offerta attuale.`;
+    } else if (bestNowProj.offer.pricingType === 'indexed') {
+      // CASE 3: An INDEXED offer is the cheapest today (different from current offer)
+      if (bestNowProj.delta3mYear > 6) {
+        // Subcase 3A: Indexed offer is cheapest today, BUT the 3-month trend is RISING
+        tone = 'warning-rising';
+        if (bestIn3mProj.offer.id !== bestNowProj.offer.id) {
+          // Another offer (typically Fixed) overtakes it in 3 months!
+          recommendedOfferId = bestIn3mProj.offer.id;
+          badgeLabel = 'Trend in Rialzo · Consigliato Prezzo Fisso';
+          headline = `Attenzione al trend: oggi vince l'indicizzata ${bestNowProj.offer.providerName}, ma tra 3 mesi conviene ${bestIn3mProj.offer.providerName}`;
+          mainAdvice = `Oggi l'offerta indicizzata "${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName})" è la più economica con ${formatEur(bestNowProj.now.combinedTotalYear)}/anno (${formatEur(bestNowProj.now.combinedTotalMonth)}/mese), ma attenzione al trend in rialzo degli ultimi 3 mesi (${elecTrendSummary}, ${gasTrendSummary}): tra 3 mesi la sua spesa salirebbe a circa ${formatEur(bestNowProj.in3m.combinedTotalYear)}/anno (${formatEur(bestNowProj.in3m.combinedTotalMonth)}/mese, +${formatEur(bestNowProj.delta3mYear)}/anno).`;
+          trendDetail = `Visto il trend rialzista, la scelta più prudente e conveniente a 3 mesi è "${bestIn3mProj.offer.providerName} (${bestIn3mProj.offer.offerName})" (${bestIn3mProj.offer.pricingType === 'fixed' ? 'Prezzo Fisso bloccato' : 'Indicizzata'}): tra 3 mesi spenderesti ${formatEur(bestIn3mProj.in3m.combinedTotalYear)}/anno (${formatEur(bestIn3mProj.in3m.combinedTotalMonth)}/mese), risparmiando ${formatEur(bestNowProj.in3m.combinedTotalYear - bestIn3mProj.in3m.combinedTotalYear)}/anno rispetto all'indicizzata in salita.`;
+        } else {
+          // Indexed offer stays cheapest even in 3 months, but warn user that bill will increase in 3 months
+          recommendedOfferId = bestNowProj.offer.id;
+          badgeLabel = 'Conviene Oggi · Avviso Trend in Rialzo';
+          headline = `Conviene ${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName}), ma attenzione al trend in rialzo a 3 mesi`;
+          mainAdvice = `Passando a "${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName})" oggi spendi ${formatEur(bestNowProj.now.combinedTotalYear)}/anno (${formatEur(bestNowProj.now.combinedTotalMonth)}/mese), risparmiando subito ${formatEur(savingsNowYear)}/anno (${formatEur(savingsNowMonth)}/mese) rispetto alla tua offerta attuale.`;
+          trendDetail = `Avviso trend ultimi 3 mesi (${elecTrendSummary}, ${gasTrendSummary}): poiché si tratta di un'offerta a prezzo indicizzato e il mercato è in salita, tieni presente che oggi spendi ${formatEur(bestNowProj.now.combinedTotalYear)}/anno, ma se il trend prosegue tra 3 mesi la spesa stimata salirebbe a circa ${formatEur(bestNowProj.in3m.combinedTotalYear)}/anno (${formatEur(bestNowProj.in3m.combinedTotalMonth)}/mese, +${formatEur(bestNowProj.delta3mYear)}/anno), pur restando la più conveniente del confronto.`;
+        }
+      } else if (bestNowProj.delta3mYear < -6) {
+        // Subcase 3B: Indexed offer is cheapest today AND the 3-month trend is FALLING
+        tone = 'switch-favorable';
+        recommendedOfferId = bestNowProj.offer.id;
+        badgeLabel = 'Offerta Consigliata · Trend in Ribasso';
+        headline = `Consigliata: ${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName}) — Risparmi oggi e ancora di più tra 3 mesi`;
+        mainAdvice = `Passando all'offerta indicizzata "${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName})" oggi spendi ${formatEur(bestNowProj.now.combinedTotalYear)}/anno (${formatEur(bestNowProj.now.combinedTotalMonth)}/mese), con un risparmio immediato di ${formatEur(savingsNowYear)}/anno (${formatEur(savingsNowMonth)}/mese) rispetto alla tua offerta attuale.`;
+        trendDetail = `Proiezione favorevole a 3 mesi (${elecTrendSummary}, ${gasTrendSummary}): poiché il trend degli ultimi 3 mesi è in ribasso, se il calo prosegue tra 3 mesi la spesa con questa offerta scenderebbe ulteriormente a circa ${formatEur(bestNowProj.in3m.combinedTotalYear)}/anno (${formatEur(bestNowProj.in3m.combinedTotalMonth)}/mese, altri ${formatEur(Math.abs(bestNowProj.delta3mYear))}/anno in meno rispetto a oggi).`;
+      } else {
+        // Subcase 3C: Indexed offer is cheapest today and 3-month trend is STABLE
+        tone = 'switch-favorable';
+        recommendedOfferId = bestNowProj.offer.id;
+        badgeLabel = 'Offerta Consigliata · Trend Stabile';
+        headline = `Consigliata: ${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName}) — Risparmi ${formatEur(savingsNowYear)}/anno`;
+        mainAdvice = `Passando a "${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName})" oggi spendi ${formatEur(bestNowProj.now.combinedTotalYear)}/anno (${formatEur(bestNowProj.now.combinedTotalMonth)}/mese), risparmiando ${formatEur(savingsNowYear)}/anno (${formatEur(savingsNowMonth)}/mese) rispetto alla tua offerta attuale.`;
+        trendDetail = `Il trend degli ultimi 3 mesi è stabile (${elecTrendSummary}, ${gasTrendSummary}): la spesa stimata tra 3 mesi si conferma attorno a ${formatEur(bestNowProj.in3m.combinedTotalYear)}/anno (${formatEur(bestNowProj.in3m.combinedTotalMonth)}/mese).`;
+      }
+    } else {
+      // CASE 4: A FIXED-PRICE offer is the cheapest today (different from current offer)
+      if (bestIn3mProj.offer.id !== bestNowProj.offer.id && bestIn3mProj.offer.pricingType === 'indexed') {
+        // Subcase 4A: Fixed wins today, but strong downward trend makes an indexed offer cheaper in 3 months
+        tone = 'switch-fixed';
+        recommendedOfferId = bestNowProj.offer.id;
+        badgeLabel = 'Prezzo Fisso vs Trend in Ribasso';
+        headline = `Oggi conviene il Prezzo Fisso ${bestNowProj.offer.providerName}, ma col trend in ribasso tra 3 mesi l'indicizzata ${bestIn3mProj.offer.providerName} scenderebbe sotto`;
+        mainAdvice = `Oggi l'offerta a Prezzo Fisso "${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName})" è la più bassa con ${formatEur(bestNowProj.now.combinedTotalYear)}/anno (${formatEur(bestNowProj.now.combinedTotalMonth)}/mese) bloccati, facendoti risparmiare subito ${formatEur(savingsNowYear)}/anno rispetto alla tua offerta attuale.`;
+        trendDetail = `Occhio però al trend in ribasso degli ultimi 3 mesi (${elecTrendSummary}, ${gasTrendSummary}): l'offerta indicizzata "${bestIn3mProj.offer.providerName} (${bestIn3mProj.offer.offerName})" oggi costa ${formatEur(bestIn3mProj.now.combinedTotalYear)}/anno, ma se il calo prosegue tra 3 mesi scenderebbe a circa ${formatEur(bestIn3mProj.in3m.combinedTotalYear)}/anno (${formatEur(bestIn3mProj.in3m.combinedTotalMonth)}/mese). Scegli il Fisso se vuoi certezza assoluta, oppure l'Indicizzata se vuoi sfruttare il calo dei mercati.`;
+      } else {
+        // Subcase 4B: Fixed-price offer wins both today and in 3 months!
+        tone = 'switch-fixed';
+        recommendedOfferId = bestNowProj.offer.id;
+        badgeLabel = 'Offerta Consigliata · Prezzo Fisso Bloccato';
+        headline = `Consigliata: ${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName}) — Risparmi ${formatEur(savingsNowYear)}/anno a Prezzo Fisso`;
+        mainAdvice = `L'offerta a Prezzo Fisso "${bestNowProj.offer.providerName} (${bestNowProj.offer.offerName})" è la più conveniente sia oggi sia nella proiezione a 3 mesi: spendi ${formatEur(bestNowProj.now.combinedTotalYear)}/anno (${formatEur(bestNowProj.now.combinedTotalMonth)}/mese), risparmiando subito ${formatEur(savingsNowYear)}/anno (${formatEur(savingsNowMonth)}/mese) rispetto alla tua offerta attuale.`;
+
+        const anyIndexedRising = projections.find(
+          (p) => p.offer.pricingType === 'indexed' && p.delta3mYear > 6
+        );
+        if (anyIndexedRising) {
+          trendDetail = `Protezione dal trend in rialzo (${elecTrendSummary}, ${gasTrendSummary}): mentre le offerte indicizzate tra 3 mesi salirebbero (es. "${anyIndexedRising.offer.providerName}" passerebbe da ${formatEur(anyIndexedRising.now.combinedTotalYear)}/anno a circa ${formatEur(anyIndexedRising.in3m.combinedTotalYear)}/anno), con questo Prezzo Fisso la tua spesa tra 3 mesi resta bloccata a ${formatEur(bestNowProj.in3m.combinedTotalYear)}/anno.`;
+        } else {
+          trendDetail = `Essendo a Prezzo Fisso bloccato, non corri alcun rischio di rincaro: anche tra 3 mesi la tua spesa rimarrà esattamente ${formatEur(bestNowProj.in3m.combinedTotalYear)}/anno (${formatEur(bestNowProj.in3m.combinedTotalMonth)}/mese).`;
+        }
+      }
+    }
+
+    return {
+      elec3mAgoKwh,
+      elec3mAgoDateLabel,
+      rawElecPct3m,
+      projectedElecKwh3m,
+      elecDirection,
+      gas3mAgoSmc,
+      gas3mAgoDateLabel,
+      rawGasPct3m,
+      projectedGasSmc3m,
+      gasDirection,
+      projections,
+      currentProj,
+      bestNowProj,
+      bestIn3mProj,
+      recommendedOfferId,
+      tone,
+      badgeLabel,
+      headline,
+      mainAdvice,
+      trendDetail,
+      isCurrentAlreadyBestNow,
+      isCurrentAlreadyBestIn3m,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    data,
+    offers,
+    annualKwh,
+    annualSmc,
+    powerKw,
+    isResident,
+    includeNetworkLosses,
+    officialElecKwh,
+    officialGasSmc,
+  ]);
 
   // Eurostat National Retail Benchmark for this consumption
   const eurostatBenchmarkYear = useMemo(() => {
@@ -1992,7 +2252,411 @@ export function EnergySimulatorPage({
         </div>
       </section>
 
-      {/* Step 3: Visual Comparison Chart & Detailed Breakdown Table */}
+      {/* Step 3: Smart Offer Advisor & 3-Month Trend Projection Module */}
+      {advisorAnalysis && (
+        <section
+          id="simulatore-consigliere"
+          aria-label="Consigliere intelligente offerta migliore e proiezione trend a 3 mesi"
+          className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div className="flex items-start gap-3">
+              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-sm shadow-emerald-600/25 inline-flex items-center justify-center shrink-0 mt-0.5">
+                <Sparkles className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-bold text-slate-900">
+                    3. Consigliere Intelligente Offerta &amp; Proiezione Trend a 3 Mesi
+                  </h2>
+                  <span className="px-2.5 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-800 rounded-md">
+                    Analisi Fisso vs Indicizzato su Trend Reale 3M
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Valuta se ti conviene cambiare fornitore confrontando la spesa di <strong>oggi</strong> con la <strong>stima tra 3 mesi</strong> calcolata sul trend reale degli ultimi 3 mesi di Luce (PUN IT-North) e Gas (ARERA CMEM,m).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Advisor Verdict Banner */}
+          <div
+            className={`rounded-xl p-5 border-l-4 border ${
+              advisorAnalysis.tone === 'stay'
+                ? 'bg-gradient-to-br from-indigo-50/70 via-white to-emerald-50/40 border-indigo-200 border-l-indigo-600'
+                : advisorAnalysis.tone === 'warning-rising'
+                  ? 'bg-gradient-to-br from-amber-50/75 via-white to-orange-50/40 border-amber-300 border-l-amber-500'
+                  : 'bg-gradient-to-br from-emerald-50/75 via-white to-teal-50/40 border-emerald-300 border-l-emerald-600'
+            }`}
+          >
+            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div className="space-y-2.5 max-w-4xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold ${
+                      advisorAnalysis.tone === 'stay'
+                        ? 'bg-indigo-600 text-white'
+                        : advisorAnalysis.tone === 'warning-rising'
+                          ? 'bg-amber-600 text-white'
+                          : 'bg-emerald-600 text-white'
+                    }`}
+                  >
+                    {advisorAnalysis.tone === 'stay' ? (
+                      <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : advisorAnalysis.tone === 'warning-rising' ? (
+                      <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : (
+                      <Award className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    {advisorAnalysis.badgeLabel}
+                  </span>
+
+                  {advisorAnalysis.isCurrentAlreadyBestNow &&
+                    advisorAnalysis.isCurrentAlreadyBestIn3m && (
+                      <span className="px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-900 rounded-md">
+                        Nessun cambio consigliato
+                      </span>
+                    )}
+                </div>
+
+                <h3 className="text-base sm:text-xl font-bold text-slate-900 leading-snug">
+                  {advisorAnalysis.headline}
+                </h3>
+
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  {advisorAnalysis.mainAdvice}
+                </p>
+
+                <div
+                  className={`p-3.5 rounded-lg border text-xs leading-relaxed ${
+                    advisorAnalysis.tone === 'warning-rising'
+                      ? 'bg-amber-100/60 border-amber-300 text-amber-950'
+                      : advisorAnalysis.tone === 'stay'
+                        ? 'bg-indigo-50/70 border-indigo-200 text-indigo-950'
+                        : 'bg-emerald-100/50 border-emerald-200 text-emerald-950'
+                  }`}
+                >
+                  <strong className="font-semibold">Analisi Proiezione a 3 Mesi: </strong>
+                  {advisorAnalysis.trendDetail}
+                </div>
+              </div>
+
+              {/* Quick Numbers Summary Pill Box */}
+              <div className="lg:w-72 shrink-0 bg-white/90 border border-slate-200 rounded-xl p-4 space-y-3 self-stretch flex flex-col justify-between">
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Offerta Consigliata
+                  </div>
+                  {(() => {
+                    const rec =
+                      advisorAnalysis.projections.find(
+                        (p) => p.offer.id === advisorAnalysis.recommendedOfferId
+                      ) ?? advisorAnalysis.bestIn3mProj;
+                    return (
+                      <>
+                        <div className="text-sm font-bold text-slate-900 mt-1">
+                          {rec.offer.providerName}
+                        </div>
+                        <div className="text-xs text-slate-600">{rec.offer.offerName}</div>
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
+                          <div>
+                            <div className="text-[11px] text-slate-500">Spesa Oggi</div>
+                            <div className="text-sm font-bold font-mono tabular-nums text-slate-900">
+                              {formatEur(rec.now.combinedTotalYear)}
+                            </div>
+                            <div className="text-[11px] font-mono tabular-nums text-slate-500">
+                              {formatEur(rec.now.combinedTotalMonth)}/mese
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[11px] text-slate-500">Stima tra 3 Mesi</div>
+                            <div className="text-sm font-bold font-mono tabular-nums text-slate-900">
+                              {formatEur(rec.in3m.combinedTotalYear)}
+                            </div>
+                            <div className="text-[11px] font-mono tabular-nums text-slate-500">
+                              {formatEur(rec.in3m.combinedTotalMonth)}/mese
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
+                <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+                  <span>Tipo tariffa:</span>
+                  <span className="font-semibold text-slate-800">
+                    {advisorAnalysis.projections.find(
+                      (p) => p.offer.id === advisorAnalysis.recommendedOfferId
+                    )?.offer.pricingType === 'fixed'
+                      ? 'Prezzo Fisso Bloccato'
+                      : 'Indicizzato Ufficiale'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Month Historical Trend Cards (Electricity 13-week trend & Gas 3-month trend) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Electricity 3-Month Trend Card */}
+            <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
+                    <Zap className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">
+                      Trend Ultimi 3 Mesi Luce (Ingrosso IT-North)
+                    </h4>
+                    <span className="text-[11px] text-slate-500">
+                      Confronto da {advisorAnalysis.elec3mAgoDateLabel} a oggi
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold font-mono tabular-nums ${
+                    advisorAnalysis.elecDirection === 'up'
+                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                      : advisorAnalysis.elecDirection === 'down'
+                        ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                        : 'bg-slate-200 text-slate-800'
+                  }`}
+                >
+                  {advisorAnalysis.elecDirection === 'up' ? (
+                    <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : advisorAnalysis.elecDirection === 'down' ? (
+                    <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : null}
+                  {advisorAnalysis.rawElecPct3m >= 0 ? '+' : ''}
+                  {advisorAnalysis.rawElecPct3m.toFixed(1)}% (3M)
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/80 text-xs font-mono tabular-nums">
+                <div>
+                  <div className="text-[11px] font-sans text-slate-500">3 Mesi fa</div>
+                  <div className="font-semibold text-slate-700 mt-0.5">
+                    {formatEurPerKwh(advisorAnalysis.elec3mAgoKwh, 4)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] font-sans text-slate-500">Indice Oggi</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {formatEurPerKwh(officialElecKwh, 4)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] font-sans text-sky-700 font-semibold">
+                    Stima tra 3 Mesi
+                  </div>
+                  <div className="font-bold text-sky-900 mt-0.5">
+                    {formatEurPerKwh(advisorAnalysis.projectedElecKwh3m, 4)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Natural Gas 3-Month Trend Card */}
+            <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 inline-flex items-center justify-center shrink-0">
+                    <Flame className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900">
+                      Trend Ultimi 3 Mesi Gas (ARERA CMEM,m / PSV)
+                    </h4>
+                    <span className="text-[11px] text-slate-500">
+                      Confronto da {advisorAnalysis.gas3mAgoDateLabel} a oggi
+                    </span>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold font-mono tabular-nums ${
+                    advisorAnalysis.gasDirection === 'up'
+                      ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                      : advisorAnalysis.gasDirection === 'down'
+                        ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                        : 'bg-slate-200 text-slate-800'
+                  }`}
+                >
+                  {advisorAnalysis.gasDirection === 'up' ? (
+                    <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : advisorAnalysis.gasDirection === 'down' ? (
+                    <TrendingDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : null}
+                  {advisorAnalysis.rawGasPct3m >= 0 ? '+' : ''}
+                  {advisorAnalysis.rawGasPct3m.toFixed(1)}% (3M)
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/80 text-xs font-mono tabular-nums">
+                <div>
+                  <div className="text-[11px] font-sans text-slate-500">3 Mesi fa</div>
+                  <div className="font-semibold text-slate-700 mt-0.5">
+                    {formatEurPerSmc(advisorAnalysis.gas3mAgoSmc, 4)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] font-sans text-slate-500">Indice Oggi</div>
+                  <div className="font-bold text-slate-900 mt-0.5">
+                    {formatEurPerSmc(officialGasSmc, 4)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] font-sans text-amber-800 font-semibold">
+                    Stima tra 3 Mesi
+                  </div>
+                  <div className="font-bold text-amber-950 mt-0.5">
+                    {formatEurPerSmc(advisorAnalysis.projectedGasSmc3m, 4)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Forecast Comparison Table: Spesa Oggi vs Stima tra 3 Mesi */}
+          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                  <th className="py-3 px-4">Fornitore e Offerta</th>
+                  <th className="py-3 px-3">Tipo Prezzo</th>
+                  <th className="py-3 px-3 text-right">Spesa Oggi (Anno / Mese)</th>
+                  <th className="py-3 px-3 text-right">Stima tra 3 Mesi (Trend 3M)</th>
+                  <th className="py-3 px-3 text-right">Effetto Trend a 3 Mesi</th>
+                  <th className="py-3 px-4 text-right">Valutazione Consigliere</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {advisorAnalysis.projections.map((proj) => {
+                  const isRecommended =
+                    proj.offer.id === advisorAnalysis.recommendedOfferId;
+                  const isCurrent = Boolean(proj.offer.isCurrentContract);
+                  const isCheapestNow =
+                    proj.offer.id === advisorAnalysis.bestNowProj.offer.id;
+
+                  return (
+                    <tr
+                      key={proj.offer.id}
+                      className={
+                        isRecommended
+                          ? 'bg-emerald-50/45'
+                          : isCurrent
+                            ? 'bg-indigo-50/30'
+                            : 'bg-white'
+                      }
+                    >
+                      <td className="py-3 px-4">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-bold text-slate-900">
+                            {proj.offer.providerName}
+                          </span>
+                          {isCurrent && (
+                            <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-indigo-100 text-indigo-800 rounded">
+                              La Mia Offerta Attuale
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {proj.offer.offerName}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3">
+                        {proj.offer.pricingType === 'fixed' ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-medium text-[11px]">
+                            <Lock className="w-3 h-3 text-slate-600" aria-hidden="true" />
+                            Prezzo Fisso
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 font-medium text-[11px]">
+                            Indicizzato PUN/ARERA
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        <div className="font-bold text-slate-900">
+                          {formatEur(proj.now.combinedTotalYear)}/anno
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {formatEur(proj.now.combinedTotalMonth)}/mese
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        <div className="font-bold text-slate-900">
+                          {formatEur(proj.in3m.combinedTotalYear)}/anno
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {formatEur(proj.in3m.combinedTotalMonth)}/mese
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3 text-right font-mono tabular-nums">
+                        {proj.offer.pricingType === 'fixed' ? (
+                          <span className="text-slate-600 font-medium">
+                            Bloccato (0,00 €)
+                          </span>
+                        ) : proj.delta3mYear > 2 ? (
+                          <span className="text-amber-800 font-semibold">
+                            +{formatEur(proj.delta3mYear)}/anno
+                            <span className="block text-[10px] text-amber-700">
+                              (+{formatEur(proj.delta3mMonth)}/mese)
+                            </span>
+                          </span>
+                        ) : proj.delta3mYear < -2 ? (
+                          <span className="text-emerald-700 font-semibold">
+                            {formatEur(proj.delta3mYear)}/anno
+                            <span className="block text-[10px] text-emerald-600">
+                              ({formatEur(proj.delta3mMonth)}/mese)
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">Stabile (~0 €)</span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-4 text-right">
+                        {isRecommended && isCurrent ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-600 text-white font-semibold text-[11px]">
+                            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                            Mantieni (Già la più conveniente)
+                          </span>
+                        ) : isRecommended ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 text-white font-semibold text-[11px]">
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                            Offerta Consigliata
+                          </span>
+                        ) : isCheapestNow && proj.delta3mYear > 6 ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-[11px]">
+                            <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                            Conviene oggi ma sale tra 3M
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-mono tabular-nums text-slate-500">
+                            +{formatEur(
+                              proj.in3m.combinedTotalYear -
+                                advisorAnalysis.bestIn3mProj.in3m.combinedTotalYear
+                            )}
+                            /anno vs migliore 3M
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Step 4: Visual Comparison Chart & Detailed Breakdown Table */}
       <section
         id="simulatore-confronto"
         aria-label="Confronto grafico e dettaglio voci di spesa"
