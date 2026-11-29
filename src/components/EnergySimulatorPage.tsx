@@ -9,6 +9,7 @@ import {
   Download,
   Flame,
   FolderOpen,
+  Info,
   Link2,
   Lock,
   Plus,
@@ -75,6 +76,7 @@ export interface SimulatedOfferInput {
   autoGasTransport?: boolean;    // Se true (default), si aggiorna in automatico con tariffa regolata ARERA/Eurostat
   // Sconto / bonus
   annualDiscountEur: number;     // Eventuale sconto/bonus annuo (€/anno)
+  isVulnerableOnly?: boolean;    // Se true, riservata ai Clienti Vulnerabili ARERA
 }
 
 export interface SimulatorSnapshotPayload {
@@ -85,6 +87,7 @@ export interface SimulatorSnapshotPayload {
   annualSmc: number;
   powerKw: number;
   isResident: boolean;
+  isVulnerable?: boolean;
   includeNetworkLosses: boolean;
   offers: SimulatedOfferInput[];
 }
@@ -171,6 +174,7 @@ function decodeSnapshotFromBase64(encoded: string): SimulatorSnapshotPayload | n
         annualSmc: parsed.annualSmc,
         powerKw: typeof parsed.powerKw === 'number' ? parsed.powerKw : 3,
         isResident: typeof parsed.isResident === 'boolean' ? parsed.isResident : true,
+        isVulnerable: typeof parsed.isVulnerable === 'boolean' ? parsed.isVulnerable : false,
         includeNetworkLosses:
           typeof parsed.includeNetworkLosses === 'boolean' ? parsed.includeNetworkLosses : true,
         offers: parsed.offers,
@@ -392,7 +396,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     providerName: 'ARERA — Servizio Tutela Vulnerabili',
     offerName: 'Condizioni Regolate ARERA (Maggior Tutela / Vulnerabili)',
     category: 'tutela-arera',
-    categoryLabel: 'Tutela Regolata ARERA',
+    categoryLabel: 'Solo Clienti Vulnerabili ARERA',
     pricingType: 'indexed',
     elecSpreadKwh: 0.0,
     elecFixedOverPunDeltaKwh: 0.0,
@@ -402,8 +406,9 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 63,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    requiresVulnerability: true,
     highlightNote:
-      'Benchmark ufficiale ARERA senza spread commerciale e con quota fissa (PCV/QVD) regolata più bassa d’Italia.',
+      'Attivabile SOLO con requisiti ARERA: età >75 anni, Bonus Sociale ISEE, Legge 104, apparecchi salvavita, abitazione di emergenza o isola minore.',
   },
   {
     id: 'cat-octopus-fissa-12m',
@@ -790,6 +795,8 @@ export function EnergySimulatorPage({
   const [annualSmc, setAnnualSmc] = useState<number>(1200);
   const [powerKw, setPowerKw] = useState<number>(3);
   const [isResident, setIsResident] = useState<boolean>(true);
+  const [isVulnerable, setIsVulnerable] = useState<boolean>(false);
+  const [showVulnerableInfo, setShowVulnerableInfo] = useState<boolean>(false);
   const [includeNetworkLosses, setIncludeNetworkLosses] = useState<boolean>(true);
 
   // Live auto-calculated regulated ARERA/Eurostat transport + meter + system charges
@@ -970,6 +977,7 @@ export function EnergySimulatorPage({
         setAnnualSmc(decoded.annualSmc);
         setPowerKw(decoded.powerKw);
         setIsResident(decoded.isResident);
+        setIsVulnerable(Boolean(decoded.isVulnerable));
         setIncludeNetworkLosses(decoded.includeNetworkLosses);
         setOffers(decoded.offers);
         if (decoded.profileName) setProfileNameInput(decoded.profileName);
@@ -987,12 +995,14 @@ export function EnergySimulatorPage({
           annualSmc?: number;
           powerKw?: number;
           isResident?: boolean;
+          isVulnerable?: boolean;
           includeNetworkLosses?: boolean;
         };
         if (typeof parsed.annualKwh === 'number') setAnnualKwh(parsed.annualKwh);
         if (typeof parsed.annualSmc === 'number') setAnnualSmc(parsed.annualSmc);
         if (typeof parsed.powerKw === 'number') setPowerKw(parsed.powerKw);
         if (typeof parsed.isResident === 'boolean') setIsResident(parsed.isResident);
+        if (typeof parsed.isVulnerable === 'boolean') setIsVulnerable(parsed.isVulnerable);
         if (typeof parsed.includeNetworkLosses === 'boolean') {
           setIncludeNetworkLosses(parsed.includeNetworkLosses);
         }
@@ -1013,6 +1023,7 @@ export function EnergySimulatorPage({
           annualSmc,
           powerKw,
           isResident,
+          isVulnerable,
           includeNetworkLosses,
           offers,
         })
@@ -1020,7 +1031,7 @@ export function EnergySimulatorPage({
     } catch {
       // Ignore storage quota errors
     }
-  }, [annualKwh, annualSmc, powerKw, isResident, includeNetworkLosses, offers]);
+  }, [annualKwh, annualSmc, powerKw, isResident, isVulnerable, includeNetworkLosses, offers]);
 
   // Persist named profiles library to localStorage
   useEffect(() => {
@@ -1150,10 +1161,18 @@ export function EnergySimulatorPage({
 
   const bestResult = useMemo(() => {
     if (calculatedResults.length === 0) return null;
-    return calculatedResults.reduce((min, cur) =>
+    const eligible = calculatedResults.filter(
+      (r) =>
+        isVulnerable ||
+        r.offer.isCurrentContract ||
+        (!r.offer.isVulnerableOnly &&
+          !r.offer.id.startsWith('cat-arera-tutela-vulnerabili'))
+    );
+    const pool = eligible.length > 0 ? eligible : calculatedResults;
+    return pool.reduce((min, cur) =>
       cur.combinedTotalYear < min.combinedTotalYear ? cur : min
     );
-  }, [calculatedResults]);
+  }, [calculatedResults, isVulnerable]);
 
   const worstResult = useMemo(() => {
     if (calculatedResults.length === 0) return null;
@@ -1246,14 +1265,26 @@ export function EnergySimulatorPage({
 
     const currentProj =
       projections.find((p) => p.offer.isCurrentContract) ?? projections[0];
-    const bestNowProj = projections.reduce((min, cur) =>
+    // Exclude vulnerable-only offers from recommended switch targets if the user is NOT a vulnerable customer
+    const eligibleProjections = projections.filter(
+      (p) =>
+        isVulnerable ||
+        p.offer.isCurrentContract ||
+        !(
+          p.offer.isVulnerableOnly ||
+          p.offer.id.includes('cat-arera-tutela-vulnerabili')
+        )
+    );
+    const pool = eligibleProjections.length > 0 ? eligibleProjections : projections;
+
+    const bestNowProj = pool.reduce((min, cur) =>
       cur.now.combinedTotalYear < min.now.combinedTotalYear ? cur : min
     );
-    const bestIn3mProj = projections.reduce((min, cur) =>
+    const bestIn3mProj = pool.reduce((min, cur) =>
       cur.in3m.combinedTotalYear < min.in3m.combinedTotalYear ? cur : min
     );
 
-    const alternativesNow = projections
+    const alternativesNow = pool
       .filter((p) => p.offer.id !== currentProj.offer.id)
       .sort((a, b) => a.now.combinedTotalYear - b.now.combinedTotalYear);
     const secondBestAlternative = alternativesNow[0] ?? null;
@@ -1410,6 +1441,7 @@ export function EnergySimulatorPage({
     annualSmc,
     powerKw,
     isResident,
+    isVulnerable,
     includeNetworkLosses,
     officialElecKwh,
     officialGasSmc,
@@ -1484,6 +1516,7 @@ export function EnergySimulatorPage({
     annualSmc,
     powerKw,
     isResident,
+    isVulnerable,
     includeNetworkLosses,
     offers,
   });
@@ -1493,6 +1526,7 @@ export function EnergySimulatorPage({
     setAnnualSmc(payload.annualSmc);
     setPowerKw(payload.powerKw);
     setIsResident(payload.isResident);
+    setIsVulnerable(Boolean(payload.isVulnerable));
     setIncludeNetworkLosses(payload.includeNetworkLosses);
     setOffers(payload.offers);
     if (payload.profileName) {
@@ -1571,6 +1605,7 @@ export function EnergySimulatorPage({
               annualSmc: parsed.annualSmc,
               powerKw: typeof parsed.powerKw === 'number' ? parsed.powerKw : 3,
               isResident: typeof parsed.isResident === 'boolean' ? parsed.isResident : true,
+              isVulnerable: typeof parsed.isVulnerable === 'boolean' ? parsed.isVulnerable : false,
               includeNetworkLosses:
                 typeof parsed.includeNetworkLosses === 'boolean'
                   ? parsed.includeNetworkLosses
@@ -1659,6 +1694,7 @@ export function EnergySimulatorPage({
     setAnnualSmc(1200);
     setPowerKw(3);
     setIsResident(true);
+    setIsVulnerable(false);
     setIncludeNetworkLosses(true);
     setOffers(
       getDefaultOffers(
@@ -2142,11 +2178,11 @@ export function EnergySimulatorPage({
             </p>
           </div>
 
-          {/* Residenza & Perdite di rete */}
+          {/* Residenza, Perdite di rete & Requisiti Vulnerabilità ARERA */}
           <div className="flex flex-col justify-between">
             <div>
               <span className="block text-xs font-semibold text-slate-800 mb-1.5">
-                Agevolazioni Fiscali e Rete
+                Agevolazioni, Rete e Requisiti ARERA
               </span>
               <div className="space-y-1.5 text-xs">
                 <label className="flex items-center gap-2 cursor-pointer text-slate-700">
@@ -2167,10 +2203,68 @@ export function EnergySimulatorPage({
                   />
                   <span>Includi perdite di rete Luce (+10% ARERA)</span>
                 </label>
+                <div className="pt-1 border-t border-slate-100">
+                  <label className="flex items-center gap-2 cursor-pointer text-violet-900 font-medium">
+                    <input
+                      type="checkbox"
+                      checked={isVulnerable}
+                      onChange={(e) => setIsVulnerable(e.target.checked)}
+                      className="rounded border-violet-300 text-violet-700 focus:ring-violet-600"
+                    />
+                    <span>Sono Cliente Vulnerabile ARERA</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowVulnerableInfo((v) => !v)}
+                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-violet-700 hover:text-violet-900 cursor-pointer"
+                  >
+                    <Info className="w-3 h-3" aria-hidden="true" />
+                    {showVulnerableInfo
+                      ? 'Nascondi requisiti di legge ARERA'
+                      : 'Chi può attivare la Tutela Vulnerabili?'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Collapsible ARERA Vulnerability Legal Criteria Panel */}
+        {showVulnerableInfo && (
+          <div className="mt-4 p-4 rounded-xl bg-violet-50/75 border border-violet-200 text-xs text-violet-950 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <strong className="font-bold text-sm text-violet-950">
+                Requisiti di legge ARERA per Cliente Vulnerabile (Maggior Tutela Luce / Tutela Vulnerabilità Gas)
+              </strong>
+              <span className="px-2 py-0.5 text-[10px] font-semibold bg-violet-200/80 text-violet-900 rounded">
+                Basta possedere almeno 1 requisito
+              </span>
+            </div>
+            <p className="text-violet-900/90 leading-relaxed">
+              Dopo la fine del mercato tutelato standard, le condizioni regolate ARERA non sono più attivabili da tutti i clienti domestici, ma <strong>solo da chi possiede almeno uno di questi 6 requisiti</strong> (con modulo di autocertificazione al fornitore, tranne l&apos;età &gt;75 anni che è automatica):
+            </p>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 list-disc pl-5 text-[11px] text-violet-950">
+              <li>
+                <strong>Età superiore a 75 anni</strong> (riconosciuta in automatico da anagrafica).
+              </li>
+              <li>
+                <strong>Disagio economico</strong>: titolari del <em>Bonus Sociale</em> luce/gas (soglia ISEE).
+              </li>
+              <li>
+                <strong>Disabilità</strong> riconosciuta ai sensi dell&apos;<strong>art. 3 della Legge 104/1992</strong>.
+              </li>
+              <li>
+                <strong>Gravi condizioni di salute</strong> con apparecchiature medico-terapeutiche salvavita (solo Luce).
+              </li>
+              <li>
+                <strong>Abitazione di emergenza</strong> a seguito di eventi calamitosi.
+              </li>
+              <li>
+                <strong>Isola minore non interconnessa</strong> alla rete elettrica nazionale (solo Luce).
+              </li>
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* Live Offer Catalog Loaded Automatically on App Open (ARERA, PLACET & Mercato Libero) */}
@@ -2206,6 +2300,9 @@ export function EnergySimulatorPage({
                     offerName: cat.offerName,
                     pricingType: cat.pricingType,
                     isCurrentContract: false,
+                    isVulnerableOnly: Boolean(
+                      cat.requiresVulnerability || cat.category === 'tutela-arera'
+                    ),
                     elecFixedPriceKwh: cat.elecFixedPriceKwh,
                     elecSpreadKwh: cat.elecSpreadKwh,
                     elecFixedFeeYear: cat.elecFixedFeeYear,
@@ -2223,17 +2320,25 @@ export function EnergySimulatorPage({
                     officialElecKwh,
                     officialGasSmc
                   );
-                  return { simOffer, bill };
+                  return { cat, simOffer, bill };
                 });
 
                 const bestFixed = evaluated
-                  .filter((e) => e.simOffer.pricingType === 'fixed')
+                  .filter(
+                    (e) =>
+                      e.simOffer.pricingType === 'fixed' &&
+                      (isVulnerable ||
+                        (!e.cat.requiresVulnerability &&
+                          e.cat.category !== 'tutela-arera'))
+                  )
                   .sort((a, b) => a.bill.combinedTotalYear - b.bill.combinedTotalYear)[0];
                 const bestIndexed = evaluated
                   .filter(
                     (e) =>
                       e.simOffer.pricingType === 'indexed' &&
-                      e.simOffer.id !== 'cat-arera-tutela-vulnerabili'
+                      (isVulnerable ||
+                        (!e.cat.requiresVulnerability &&
+                          e.cat.category !== 'tutela-arera'))
                   )
                   .sort((a, b) => a.bill.combinedTotalYear - b.bill.combinedTotalYear)[0];
 
@@ -2259,7 +2364,9 @@ export function EnergySimulatorPage({
                   return next;
                 });
                 showTempMessage(
-                  'Caricate la Migliore Offerta Fissa e la Migliore Indicizzata del mercato accanto alla tua offerta attuale!'
+                  isVulnerable
+                    ? 'Caricate la Migliore Offerta Fissa e la Migliore Indicizzata (inclusa Tutela Vulnerabili ARERA) accanto alla tua offerta attuale!'
+                    : 'Caricate la Migliore Offerta Fissa e la Migliore Indicizzata del Mercato Libero attivabili da tutti accanto alla tua offerta attuale!'
                 );
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap"
@@ -2316,6 +2423,50 @@ export function EnergySimulatorPage({
           </div>
         </div>
 
+        {/* Eligibility Status Banner for ARERA Tutela Vulnerabili */}
+        <div
+          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs ${
+            isVulnerable
+              ? 'bg-violet-50 border-violet-200 text-violet-950'
+              : 'bg-slate-50 border-slate-200 text-slate-700'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-2.5">
+            <ShieldCheck
+              className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${
+                isVulnerable ? 'text-violet-700' : 'text-slate-500'
+              }`}
+              aria-hidden="true"
+            />
+            <div>
+              {isVulnerable ? (
+                <span>
+                  <strong>Modalità Cliente Vulnerabile ARERA attiva:</strong> il{' '}
+                  <em>Servizio Tutela Vulnerabili ARERA</em> è sbloccato, selezionabile e incluso nella classifica delle offerte attivabili.
+                </span>
+              ) : (
+                <span>
+                  <strong>Utente Standard (Mercato Libero):</strong> il{' '}
+                  <em>Servizio Tutela Vulnerabili ARERA</em> è riservato a over 75, Bonus Sociale ISEE, Legge 104, apparecchi salvavita o emergenza/isole minori. Resta visibile solo come riferimento, ma è escluso dal podio <strong>#1 Attivabile</strong>.
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsVulnerable((v) => !v)}
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                isVulnerable
+                  ? 'bg-white border-violet-300 text-violet-900 hover:bg-violet-100'
+                  : 'bg-violet-600 border-violet-600 text-white hover:bg-violet-700'
+              }`}
+            >
+              {isVulnerable ? 'Torna a Utente Standard' : 'Ho i requisiti Vulnerabile ARERA'}
+            </button>
+          </div>
+        </div>
+
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -2324,7 +2475,12 @@ export function EnergySimulatorPage({
                 { id: 'all', label: `Tutte (${liveCalibratedCatalog.length})` },
                 { id: 'mercato-fisso', label: 'Prezzo Fisso Bloccato' },
                 { id: 'mercato-indicizzato', label: 'Indicizzate PUN / PSV' },
-                { id: 'tutela-arera', label: 'Tutela Vulnerabili ARERA' },
+                {
+                  id: 'tutela-arera',
+                  label: isVulnerable
+                    ? 'Tutela Vulnerabili ARERA (Attivabile)'
+                    : 'Tutela Vulnerabili (Solo requisiti)',
+                },
                 { id: 'placet-arera', label: 'PLACET ARERA' },
               ] as const
             ).map((tab) => (
@@ -2365,42 +2521,58 @@ export function EnergySimulatorPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {liveCalibratedCatalog
-                .filter(
-                  (item) =>
-                    catalogCategoryFilter === 'all' ||
-                    item.category === catalogCategoryFilter
-                )
-                .map((item) => {
-                  const simulatedInput: SimulatedOfferInput = {
-                    id: item.id,
-                    providerName: item.providerName,
-                    offerName: item.offerName,
-                    pricingType: item.pricingType,
-                    isCurrentContract: false,
-                    elecFixedPriceKwh: item.elecFixedPriceKwh,
-                    elecSpreadKwh: item.elecSpreadKwh,
-                    elecFixedFeeYear: item.elecFixedFeeYear,
-                    elecTransportSystemYear: defaultElecTransportYear,
-                    autoElecTransport: true,
-                    gasFixedPriceSmc: item.gasFixedPriceSmc,
-                    gasSpreadSmc: item.gasSpreadSmc,
-                    gasFixedFeeYear: item.gasFixedFeeYear,
-                    gasTransportSystemYear: defaultGasTransportYear,
-                    autoGasTransport: true,
-                    annualDiscountEur: item.annualDiscountEur,
-                  };
-                  const billNow = computeSingleOfferResult(
-                    simulatedInput,
-                    officialElecKwh,
-                    officialGasSmc
-                  );
-                  return { item, simulatedInput, billNow };
-                })
-                .sort(
-                  (a, b) => a.billNow.combinedTotalYear - b.billNow.combinedTotalYear
-                )
-                .map(({ item, simulatedInput, billNow }, idx) => {
+              {(() => {
+                const rankedRows = liveCalibratedCatalog
+                  .filter(
+                    (item) =>
+                      catalogCategoryFilter === 'all' ||
+                      item.category === catalogCategoryFilter
+                  )
+                  .map((item) => {
+                    const isRestrictedForUser = Boolean(
+                      (item.requiresVulnerability || item.category === 'tutela-arera') &&
+                        !isVulnerable
+                    );
+                    const simulatedInput: SimulatedOfferInput = {
+                      id: item.id,
+                      providerName: item.providerName,
+                      offerName: item.offerName,
+                      pricingType: item.pricingType,
+                      isCurrentContract: false,
+                      isVulnerableOnly: Boolean(
+                        item.requiresVulnerability || item.category === 'tutela-arera'
+                      ),
+                      elecFixedPriceKwh: item.elecFixedPriceKwh,
+                      elecSpreadKwh: item.elecSpreadKwh,
+                      elecFixedFeeYear: item.elecFixedFeeYear,
+                      elecTransportSystemYear: defaultElecTransportYear,
+                      autoElecTransport: true,
+                      gasFixedPriceSmc: item.gasFixedPriceSmc,
+                      gasSpreadSmc: item.gasSpreadSmc,
+                      gasFixedFeeYear: item.gasFixedFeeYear,
+                      gasTransportSystemYear: defaultGasTransportYear,
+                      autoGasTransport: true,
+                      annualDiscountEur: item.annualDiscountEur,
+                    };
+                    const billNow = computeSingleOfferResult(
+                      simulatedInput,
+                      officialElecKwh,
+                      officialGasSmc
+                    );
+                    return { item, simulatedInput, billNow, isRestrictedForUser };
+                  })
+                  .sort((a, b) => {
+                    // Put eligible offers first when viewing "Tutte", keeping restricted ARERA benchmark clearly separated below or sorted by price within eligible group
+                    if (a.isRestrictedForUser !== b.isRestrictedForUser) {
+                      return a.isRestrictedForUser ? 1 : -1;
+                    }
+                    return a.billNow.combinedTotalYear - b.billNow.combinedTotalYear;
+                  });
+
+                const bestEligibleId = rankedRows.find((r) => !r.isRestrictedForUser)?.item.id;
+
+                return rankedRows.map(({ item, simulatedInput, billNow, isRestrictedForUser }) => {
+                  const isTopEligible = bestEligibleId === item.id;
                   const alreadyInSimulator = offers.some(
                     (o) =>
                       o.providerName.toLowerCase() === item.providerName.toLowerCase() &&
@@ -2419,19 +2591,31 @@ export function EnergySimulatorPage({
                     <tr
                       key={item.id}
                       className={
-                        idx === 0
-                          ? 'bg-emerald-50/35 hover:bg-emerald-50/60'
-                          : 'hover:bg-slate-50/80'
+                        isRestrictedForUser
+                          ? 'bg-violet-50/35 text-slate-600'
+                          : isTopEligible
+                            ? 'bg-emerald-50/35 hover:bg-emerald-50/60'
+                            : 'hover:bg-slate-50/80'
                       }
                     >
                       <td className="py-3 px-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-bold text-slate-900">
+                          <span
+                            className={`font-bold ${
+                              isRestrictedForUser ? 'text-slate-700' : 'text-slate-900'
+                            }`}
+                          >
                             {item.providerName}
                           </span>
-                          {idx === 0 && (
+                          {isTopEligible && (
                             <span className="px-1.5 py-0.5 text-[10px] font-bold bg-emerald-600 text-white rounded">
-                              #1 Più Economica Oggi
+                              #1 Più Economica Attivabile Oggi
+                            </span>
+                          )}
+                          {isRestrictedForUser && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-bold bg-violet-100 text-violet-900 border border-violet-300 rounded">
+                              <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+                              Solo Clienti Vulnerabili (Non attivabile)
                             </span>
                           )}
                         </div>
@@ -2453,7 +2637,7 @@ export function EnergySimulatorPage({
                                 : 'bg-sky-50 text-sky-800 border border-sky-200'
                           }`}
                         >
-                          {item.pricingType === 'fixed' ? (
+                          {item.pricingType === 'fixed' || item.category === 'tutela-arera' ? (
                             <Lock className="w-3 h-3" aria-hidden="true" />
                           ) : null}
                           {item.categoryLabel}
@@ -2502,7 +2686,11 @@ export function EnergySimulatorPage({
                       </td>
 
                       <td className="py-3 px-3 text-right font-mono tabular-nums">
-                        {diffVsCurrent < -2 ? (
+                        {isRestrictedForUser ? (
+                          <span className="text-[11px] font-sans text-violet-800 font-medium">
+                            Solo riferimento ARERA
+                          </span>
+                        ) : diffVsCurrent < -2 ? (
                           <span className="text-emerald-700 font-bold">
                             Risparmi {formatEur(Math.abs(diffVsCurrent))}/a
                             <span className="block text-[10px] font-normal text-emerald-600">
@@ -2519,62 +2707,87 @@ export function EnergySimulatorPage({
                       </td>
 
                       <td className="py-3 px-3 text-right">
-                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            disabled={alreadyInSimulator}
-                            onClick={() => {
-                              setOffers((prev) => [
-                                ...prev,
-                                {
-                                  ...simulatedInput,
-                                  id: `${item.id}-${Date.now()}`,
-                                },
-                              ]);
-                              showTempMessage(
-                                `Offerta "${item.providerName} — ${item.offerName}" aggiunta al confronto!`
-                              );
-                            }}
-                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
-                              alreadyInSimulator
-                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                            }`}
-                          >
-                            {alreadyInSimulator ? 'Già nel confronto' : '+ Confronta'}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOffers((prev) => {
-                                const rest = prev.map((o) => ({
-                                  ...o,
-                                  isCurrentContract: false,
-                                }));
-                                return [
+                        {isRestrictedForUser ? (
+                          <div className="inline-flex flex-col items-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsVulnerable(true);
+                                showTempMessage(
+                                  'Requisiti Cliente Vulnerabile ARERA attivati: ora puoi confrontare anche il Servizio Tutela Vulnerabili.'
+                                );
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-violet-900 bg-violet-100 border border-violet-300 hover:bg-violet-200 transition-colors cursor-pointer"
+                            >
+                              Sblocca (Ho i requisiti)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowVulnerableInfo(true)}
+                              className="text-[10px] font-medium text-violet-700 hover:underline cursor-pointer"
+                            >
+                              Vedi requisiti ARERA
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              disabled={alreadyInSimulator}
+                              onClick={() => {
+                                setOffers((prev) => [
+                                  ...prev,
                                   {
                                     ...simulatedInput,
-                                    id: `current-${item.id}-${Date.now()}`,
-                                    isCurrentContract: true,
+                                    id: `${item.id}-${Date.now()}`,
                                   },
-                                  ...rest.slice(1),
-                                ];
-                              });
-                              showTempMessage(
-                                `"${item.providerName} — ${item.offerName}" impostata come La Mia Offerta Attuale!`
-                              );
-                            }}
-                            title="Imposta questa offerta come il tuo contratto attuale"
-                            className="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
-                          >
-                            È la mia attuale
-                          </button>
-                        </div>
+                                ]);
+                                showTempMessage(
+                                  `Offerta "${item.providerName} — ${item.offerName}" aggiunta al confronto!`
+                                );
+                              }}
+                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                                alreadyInSimulator
+                                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                              }`}
+                            >
+                              {alreadyInSimulator ? 'Già nel confronto' : '+ Confronta'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOffers((prev) => {
+                                  const rest = prev.map((o) => ({
+                                    ...o,
+                                    isCurrentContract: false,
+                                  }));
+                                  return [
+                                    {
+                                      ...simulatedInput,
+                                      id: `current-${item.id}-${Date.now()}`,
+                                      isCurrentContract: true,
+                                    },
+                                    ...rest.slice(1),
+                                  ];
+                                });
+                                showTempMessage(
+                                  `"${item.providerName} — ${item.offerName}" impostata come La Mia Offerta Attuale!`
+                                );
+                              }}
+                              title="Imposta questa offerta come il tuo contratto attuale"
+                              className="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
+                            >
+                              È la mia attuale
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );
-                })}
+                });
+              })()}
             </tbody>
           </table>
         </div>
@@ -2647,7 +2860,18 @@ export function EnergySimulatorPage({
                     {isCurrent ? 'La Mia Offerta Attuale (Riferimento)' : 'Imposta come Mia Offerta Attuale'}
                   </button>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {Boolean(
+                      offer.isVulnerableOnly ||
+                        offer.id.startsWith('cat-arera-tutela-vulnerabili')
+                    ) &&
+                      !isVulnerable &&
+                      !isCurrent && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-50 border border-violet-200 text-xs font-semibold text-violet-800">
+                          <Lock className="w-3 h-3" aria-hidden="true" />
+                          Solo Vulnerabili ARERA
+                        </span>
+                      )}
                     {isBest && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />

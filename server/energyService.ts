@@ -493,6 +493,7 @@ export interface MarketOfferCatalogItem {
   gasFixedFeeYear: number;
   annualDiscountEur: number;
   contractDurationMonths: number;
+  requiresVulnerability?: boolean;
   highlightNote: string;
   updatedAt: string;
 }
@@ -522,7 +523,7 @@ export async function getMarketOffersCatalog(
       providerName: 'ARERA — Servizio Tutela Vulnerabili',
       offerName: 'Condizioni Regolate ARERA (Maggior Tutela / Vulnerabili)',
       category: 'tutela-arera',
-      categoryLabel: 'Tutela Regolata ARERA',
+      categoryLabel: 'Solo Clienti Vulnerabili ARERA',
       pricingType: 'indexed',
       elecSpreadKwh: 0.0,
       elecFixedOverPunDeltaKwh: 0.0,
@@ -532,8 +533,9 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 63,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      requiresVulnerability: true,
       highlightNote:
-        'Benchmark ufficiale ARERA senza spread commerciale e con quota fissa (PCV/QVD) regolata più bassa d’Italia.',
+        'Attivabile SOLO con requisiti ARERA: età >75 anni, Bonus Sociale ISEE, Legge 104, apparecchi salvavita, abitazione di emergenza o isola minore.',
     },
     {
       id: 'cat-octopus-fissa-12m',

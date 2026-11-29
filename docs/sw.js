@@ -90,7 +90,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "7c03929feae58a7324895335b5308b84"
+    "revision": "46de114de955c335dffd48bcb58f2045"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -114,34 +114,34 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "c638e4f09688e8c45e1444eb47fb4b3f"
   }, {
     "url": "data/oil-max.json",
-    "revision": "6e90fa1afcbc2b878eb82ce05e2a5687"
+    "revision": "6478835739cf1db524d6ddac4c53573f"
   }, {
     "url": "data/oil-5y.json",
-    "revision": "310ed7e415a03111a7beb8cbc1e00f61"
+    "revision": "d595b7ae9ba46cafa45a78c67b6577ff"
   }, {
     "url": "data/oil-3mo.json",
-    "revision": "07e183463901cbef01d6904dec8d8e68"
+    "revision": "26b06acece3672b2eefc7d446f146a06"
   }, {
     "url": "data/oil-1y.json",
-    "revision": "7df8f7472daa4d548a5309057f2ff891"
+    "revision": "bec088f6f16b0653e95d6289ea7a3073"
   }, {
     "url": "data/oil-1mo.json",
-    "revision": "a05548a1d94ada46eb4e3c72324dbaf9"
+    "revision": "314295e0e7b205ab430cc4945f09b8fd"
   }, {
     "url": "data/oil-10y.json",
-    "revision": "040906964d49bca8525a979a665a4c88"
+    "revision": "6f2c3c9070c4ce1928486643c9434511"
   }, {
     "url": "data/market-offers.json",
-    "revision": "1bfac624652d2d29f4143d47b86a914d"
+    "revision": "c716d1a10a856cdd4bfaef67ad562a92"
   }, {
     "url": "data/fuel-weekly.json",
-    "revision": "bc46a516c7731bd857c11c52c4f7e63c"
+    "revision": "57f5234ffb18d8f5f5153330dc07b2bd"
   }, {
     "url": "data/fuel-daily-mimit.json",
-    "revision": "b612d0198726d5dd680715b52c92ce90"
+    "revision": "b0fab5c2428148223ad148365f993a32"
   }, {
     "url": "data/energy-market.json",
-    "revision": "72ba31651604af6f6bcaf4b8d6c5f858"
+    "revision": "17b8a6547274e77cec0220290f82bb27"
   }, {
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
@@ -149,10 +149,10 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-Cw9gORWT.css",
+    "url": "assets/index-Dus7WHo9.css",
     "revision": null
   }, {
-    "url": "assets/index-BS3XNokP.js",
+    "url": "assets/index-Cb7R0URB.js",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",

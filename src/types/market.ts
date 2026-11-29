@@ -181,6 +181,7 @@ export interface MarketOfferCatalogItem {
   // Bonus / Condizioni
   annualDiscountEur: number;
   contractDurationMonths: number;
+  requiresVulnerability?: boolean;
   highlightNote: string;
   updatedAt: string;
 }
