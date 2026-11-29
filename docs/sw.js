@@ -1,0 +1,212 @@
+/**
+ * Copyright 2018 Google Inc. All Rights Reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// If the loader is already loaded, just stop.
+if (!self.define) {
+  let registry = {};
+
+  // Used for `eval` and `importScripts` where we can't get script URL by other means.
+  // In both cases, it's safe to use a global var because those functions are synchronous.
+  let nextDefineUri;
+
+  const singleRequire = (uri, parentUri) => {
+    uri = new URL(uri + ".js", parentUri).href;
+    return registry[uri] || (
+      
+        new Promise(resolve => {
+          if ("document" in self) {
+            const script = document.createElement("script");
+            script.src = uri;
+            script.onload = resolve;
+            document.head.appendChild(script);
+          } else {
+            nextDefineUri = uri;
+            importScripts(uri);
+            resolve();
+          }
+        })
+      
+      .then(() => {
+        let promise = registry[uri];
+        if (!promise) {
+          throw new Error(`Module ${uri} didn’t register its module`);
+        }
+        return promise;
+      })
+    );
+  };
+
+  self.define = (depsNames, factory) => {
+    const uri = nextDefineUri || ("document" in self ? document.currentScript.src : "") || location.href;
+    if (registry[uri]) {
+      // Module is already loading or loaded.
+      return;
+    }
+    let exports = {};
+    const require = depUri => singleRequire(depUri, uri);
+    const specialDeps = {
+      module: { uri },
+      exports,
+      require
+    };
+    registry[uri] = Promise.all(depsNames.map(
+      depName => specialDeps[depName] || require(depName)
+    )).then(deps => {
+      factory(...deps);
+      return exports;
+    });
+  };
+}
+define(['./workbox-5d155c7a'], (function (workbox) { 'use strict';
+
+  self.skipWaiting();
+  workbox.clientsClaim();
+  /**
+   * The precacheAndRoute() method efficiently caches and responds to
+   * requests for URLs in the manifest.
+   * See https://goo.gl/S9QRab
+   */
+  workbox.precacheAndRoute([{
+    "url": "pwa-maskable-512x512.png",
+    "revision": "1087dd67da2b24c1efe1ad9e3042a62d"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "b6e670f4b433fd11ff4ba2ba950d05ea"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "0ac98de4380e2eeda97929a96f9dd47f"
+  }, {
+    "url": "index.html",
+    "revision": "ac6b4935bdd462bca2874f8ecf95e5f4"
+  }, {
+    "url": "icon.svg",
+    "revision": "2cd0f5c46c00da26fb89edece0432677"
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "4c33d6b91a0d64734dda286aa23d29b6"
+  }, {
+    "url": "src/assets/images/italian_gas_network_1795901260181.jpg",
+    "revision": "0216ef4b188393b93c823612bad24d23"
+  }, {
+    "url": "src/assets/images/hero_fuel_station_1795901258695.jpg",
+    "revision": "9ed31612334cc78539b8b9d294ecc370"
+  }, {
+    "url": "src/assets/images/hero_energy_grid_1795901259058.jpg",
+    "revision": "62de50d82f2f18ee1da9b01eebbf6aaf"
+  }, {
+    "url": "src/assets/images/crude_oil_maritime_1795901260849.jpg",
+    "revision": "7fb05c539c7f4eafb728750af8143eee"
+  }, {
+    "url": "src/assets/images/abstract_energy_canvas_1795901260617.jpg",
+    "revision": "c638e4f09688e8c45e1444eb47fb4b3f"
+  }, {
+    "url": "data/oil-max.json",
+    "revision": "2fe46d95b00c2432449526f9967f8ca0"
+  }, {
+    "url": "data/oil-5y.json",
+    "revision": "e174b5fe82e7710b488c00a4eb64308c"
+  }, {
+    "url": "data/oil-3mo.json",
+    "revision": "c659722e5fd7df34a200dddc42534dae"
+  }, {
+    "url": "data/oil-1y.json",
+    "revision": "df568d881b4a4b8de7af49d71e9a861d"
+  }, {
+    "url": "data/oil-1mo.json",
+    "revision": "d37445ebfe231d2e3bfd9008a2025f61"
+  }, {
+    "url": "data/oil-10y.json",
+    "revision": "0dae75b194133a7a6c3d19535074e9cd"
+  }, {
+    "url": "data/fuel-weekly.json",
+    "revision": "030ce0971716aae059c883bdad9ea0e5"
+  }, {
+    "url": "data/fuel-daily-mimit.json",
+    "revision": "a4d171b01d6830d8ee3e09197dc69f2f"
+  }, {
+    "url": "data/energy-market.json",
+    "revision": "b737845a5a5e6014c7cbc0260aee1a0e"
+  }, {
+    "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
+    "revision": null
+  }, {
+    "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
+    "revision": null
+  }, {
+    "url": "assets/index-D59PhxHE.js",
+    "revision": null
+  }, {
+    "url": "assets/index-CaERCbu-.css",
+    "revision": null
+  }, {
+    "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",
+    "revision": null
+  }, {
+    "url": "assets/hero_energy_grid_1795901259058-CUYfFnjS.jpg",
+    "revision": null
+  }, {
+    "url": "assets/crude_oil_maritime_1795901260849-DpEqB6r2.jpg",
+    "revision": null
+  }, {
+    "url": "assets/abstract_energy_canvas_1795901260617-BaHZK2jr.jpg",
+    "revision": null
+  }, {
+    "url": "apple-touch-icon.png",
+    "revision": "4c33d6b91a0d64734dda286aa23d29b6"
+  }, {
+    "url": "icon.svg",
+    "revision": "2cd0f5c46c00da26fb89edece0432677"
+  }, {
+    "url": "pwa-192x192.png",
+    "revision": "0ac98de4380e2eeda97929a96f9dd47f"
+  }, {
+    "url": "pwa-512x512.png",
+    "revision": "b6e670f4b433fd11ff4ba2ba950d05ea"
+  }, {
+    "url": "pwa-maskable-512x512.png",
+    "revision": "1087dd67da2b24c1efe1ad9e3042a62d"
+  }, {
+    "url": "manifest.webmanifest",
+    "revision": "a7b56fb496d5e39787017db0cb3f0eb8"
+  }], {});
+  workbox.cleanupOutdatedCaches();
+  workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
+  workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "google-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "gstatic-fonts-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 10,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/\/api\/.*/i, new workbox.NetworkFirst({
+    "cacheName": "energy-api-cache",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 20,
+      maxAgeSeconds: 604800
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+
+}));

@@ -15,6 +15,7 @@ import {
 } from './components/FuelCarSimulatorPage.tsx';
 import { Header, type ActivePage } from './components/Header.tsx';
 import { KpiStrip } from './components/KpiStrip.tsx';
+import { OfflineIndicator } from './components/OfflineIndicator.tsx';
 import { RegionalAndHistorySection } from './components/RegionalAndHistorySection.tsx';
 import { WeeklyFuelChart } from './components/WeeklyFuelChart.tsx';
 import type {
@@ -756,6 +757,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      <OfflineIndicator />
     </div>
   );
 }

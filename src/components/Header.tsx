@@ -1,4 +1,5 @@
 import { Calculator, Car, Download, Flame, Fuel } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton.tsx';
 
 export type ActivePage = 'fuel' | 'energy' | 'car-simulator' | 'simulator';
 
@@ -13,7 +14,7 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
       {/* Multi-spectrum energy top accent bar */}
       <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <a
           href="#panoramica"
           onClick={(e) => {
@@ -107,14 +108,15 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
           </button>
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <PWAInstallButton />
           <button
             type="button"
             onClick={onExportCsv}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded-lg hover:from-emerald-700 hover:to-teal-700 shadow-xs shadow-emerald-600/20 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            Esporta CSV
+            <span className="hidden sm:inline">Esporta</span> CSV
           </button>
         </div>
       </div>

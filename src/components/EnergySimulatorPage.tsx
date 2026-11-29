@@ -55,11 +55,13 @@ export interface SimulatedOfferInput {
   elecSpreadKwh: number;         // Usato se pricingType === 'indexed' (spread €/kWh su prezzo ingrosso)
   elecFixedFeeYear: number;      // Quota fissa vendita/commercializzazione (€/anno)
   elecTransportSystemYear: number; // Trasporto, gestione contatore e oneri di sistema (€/anno)
+  autoElecTransport?: boolean;   // Se true (default), si aggiorna in automatico con tariffa regolata ARERA/Eurostat
   // Gas
   gasFixedPriceSmc: number;      // Usato se pricingType === 'fixed' (€/Smc)
   gasSpreadSmc: number;          // Usato se pricingType === 'indexed' (spread €/Smc su ARERA CMEM,m)
   gasFixedFeeYear: number;       // Quota fissa vendita gas (€/anno)
   gasTransportSystemYear: number; // Trasporto, distribuzione e oneri di sistema gas (€/anno)
+  autoGasTransport?: boolean;    // Se true (default), si aggiorna in automatico con tariffa regolata ARERA/Eurostat
   // Sconto / bonus
   annualDiscountEur: number;     // Eventuale sconto/bonus annuo (€/anno)
 }
@@ -272,6 +274,59 @@ function calculateItalianGasVat(
   return Math.max(0, vatVariable + vatFixed);
 }
 
+// Calcolo automatico Tariffa Regolata ARERA / Eurostat per Trasporto, Gestione Contatore e Oneri di Sistema LUCE (TD + ASOS + ARIM)
+function calculateRegulatedElecTransportAndSystem(
+  annualKwh: number,
+  powerKw: number,
+  isResident: boolean,
+  eurostatElecExclTax: number | null | undefined,
+  officialElecKwh: number
+): number {
+  const FIXED_POINT_EUR_YEAR = 22.8; // Quota fissa trasporto e misura ARERA (€/POD/anno)
+  const POWER_QUOTA_EUR_KW_YEAR = 22.56; // Quota potenza ARERA (€/kW/anno)
+  const NON_RESIDENT_ASOS_FIXED_YEAR = isResident ? 0 : 91.0; // Quota fissa ASOS non residenti ARERA
+
+  // Calibrazione quota variabile rete + oneri di sistema (ASOS/ARIM) dai dati ufficiali Eurostat (prezzo netto tasse meno materia prima e quota fissa)
+  let variableNetworkRateKwh = 0.0368; // Parametro regolato ARERA base (€/kWh)
+  if (typeof eurostatElecExclTax === 'number' && eurostatElecExclTax > officialElecKwh) {
+    const impliedVar =
+      eurostatElecExclTax - officialElecKwh * 1.1 - (120 + FIXED_POINT_EUR_YEAR + 3 * POWER_QUOTA_EUR_KW_YEAR) / 2700;
+    if (impliedVar >= 0.028 && impliedVar <= 0.055) {
+      variableNetworkRateKwh = Number(impliedVar.toFixed(4));
+    }
+  }
+
+  const total =
+    FIXED_POINT_EUR_YEAR +
+    powerKw * POWER_QUOTA_EUR_KW_YEAR +
+    NON_RESIDENT_ASOS_FIXED_YEAR +
+    Math.max(0, annualKwh) * variableNetworkRateKwh;
+
+  return Math.round(total);
+}
+
+// Calcolo automatico Tariffa Regolata ARERA / Eurostat per Trasporto, Distribuzione, Contatore e Oneri di Sistema GAS
+function calculateRegulatedGasTransportAndSystem(
+  annualSmc: number,
+  eurostatGasExclTaxKwh: number | null | undefined,
+  officialGasSmc: number
+): number {
+  const FIXED_GAS_DIST_EUR_YEAR = 69.6; // Quota fissa distribuzione e misura gas ARERA (€/PDR/anno)
+
+  let variableGasNetworkSmc = 0.122; // Parametro regolato ARERA medio nazionale (€/Smc per trasporto, distribuzione e oneri RE/UG)
+  if (typeof eurostatGasExclTaxKwh === 'number' && eurostatGasExclTaxKwh > 0) {
+    const eurostatGasExclTaxSmc = eurostatGasExclTaxKwh * 10.7;
+    const impliedVar =
+      eurostatGasExclTaxSmc - officialGasSmc - (100 + FIXED_GAS_DIST_EUR_YEAR) / 1200;
+    if (impliedVar >= 0.095 && impliedVar <= 0.165) {
+      variableGasNetworkSmc = Number(impliedVar.toFixed(4));
+    }
+  }
+
+  const total = FIXED_GAS_DIST_EUR_YEAR + Math.max(0, annualSmc) * variableGasNetworkSmc;
+  return Math.round(total);
+}
+
 function getDefaultOffers(
   officialElecKwh: number,
   officialGasSmc: number,
@@ -289,10 +344,12 @@ function getDefaultOffers(
       elecSpreadKwh: 0.025,
       elecFixedFeeYear: 120,
       elecTransportSystemYear: defaultElecTransportYear,
+      autoElecTransport: true,
       gasFixedPriceSmc: Number((officialGasSmc + 0.1).toFixed(4)),
       gasSpreadSmc: 0.1,
       gasFixedFeeYear: 108,
       gasTransportSystemYear: defaultGasTransportYear,
+      autoGasTransport: true,
       annualDiscountEur: 0,
     },
     {
@@ -305,10 +362,12 @@ function getDefaultOffers(
       elecSpreadKwh: 0.015,
       elecFixedFeeYear: 96,
       elecTransportSystemYear: defaultElecTransportYear,
+      autoElecTransport: true,
       gasFixedPriceSmc: Number((officialGasSmc + 0.065).toFixed(4)),
       gasSpreadSmc: 0.065,
       gasFixedFeeYear: 84,
       gasTransportSystemYear: defaultGasTransportYear,
+      autoGasTransport: true,
       annualDiscountEur: 30,
     },
   ];
@@ -326,15 +385,34 @@ export function EnergySimulatorPage({
     data?.gas.latestArera?.areraEurPerSmc ?? data?.gas.latestTtf?.ttfEurPerSmc ?? 0.425;
   const retailEurostat = data?.retailEurostat.latest ?? null;
 
-  // Default ARERA/Eurostat regulated transport + meter + system charges for a typical 2700 kWh / 1200 Smc home
-  const defaultElecTransportYear = 178; // ~22 €/kW potenza + ~22 € fisso trasporto + ~0,041 €/kWh trasporto e oneri
-  const defaultGasTransportYear = 215;  // ~68 € quota fissa distribuzione + ~0,122 €/Smc trasporto e oneri
-
   const [annualKwh, setAnnualKwh] = useState<number>(2700);
   const [annualSmc, setAnnualSmc] = useState<number>(1200);
   const [powerKw, setPowerKw] = useState<number>(3);
   const [isResident, setIsResident] = useState<boolean>(true);
   const [includeNetworkLosses, setIncludeNetworkLosses] = useState<boolean>(true);
+
+  // Live auto-calculated regulated ARERA/Eurostat transport + meter + system charges
+  const defaultElecTransportYear = useMemo(
+    () =>
+      calculateRegulatedElecTransportAndSystem(
+        annualKwh,
+        powerKw,
+        isResident,
+        retailEurostat?.elecExclTax,
+        officialElecKwh
+      ),
+    [annualKwh, powerKw, isResident, retailEurostat?.elecExclTax, officialElecKwh]
+  );
+
+  const defaultGasTransportYear = useMemo(
+    () =>
+      calculateRegulatedGasTransportAndSystem(
+        annualSmc,
+        retailEurostat?.gasExclTaxKwh,
+        officialGasSmc
+      ),
+    [annualSmc, retailEurostat?.gasExclTaxKwh, officialGasSmc]
+  );
 
   const [profileNameInput, setProfileNameInput] = useState<string>('Casa Principale 2026');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -369,9 +447,14 @@ export function EnergySimulatorPage({
           };
           if (parsed.offers && Array.isArray(parsed.offers) && parsed.offers.length > 0) {
             const hasCurrent = parsed.offers.some((o) => o.isCurrentContract);
-            return hasCurrent
-              ? parsed.offers
-              : parsed.offers.map((o, idx) => ({ ...o, isCurrentContract: idx === 0 }));
+            return parsed.offers.map((o, idx) => ({
+              ...o,
+              isCurrentContract: hasCurrent ? o.isCurrentContract : idx === 0,
+              autoElecTransport:
+                typeof o.autoElecTransport === 'boolean' ? o.autoElecTransport : true,
+              autoGasTransport:
+                typeof o.autoGasTransport === 'boolean' ? o.autoGasTransport : true,
+            }));
           }
         }
       } catch {
@@ -385,6 +468,29 @@ export function EnergySimulatorPage({
       defaultGasTransportYear
     );
   });
+
+  // Automatically sync regulated transport & system charges on page open and whenever kWh, Smc, kW, residency, or official Eurostat/ARERA data changes
+  useEffect(() => {
+    setOffers((prev) =>
+      prev.map((o) => {
+        const nextElec =
+          o.autoElecTransport !== false ? defaultElecTransportYear : o.elecTransportSystemYear;
+        const nextGas =
+          o.autoGasTransport !== false ? defaultGasTransportYear : o.gasTransportSystemYear;
+        if (
+          nextElec === o.elecTransportSystemYear &&
+          nextGas === o.gasTransportSystemYear
+        ) {
+          return o;
+        }
+        return {
+          ...o,
+          elecTransportSystemYear: nextElec,
+          gasTransportSystemYear: nextGas,
+        };
+      })
+    );
+  }, [defaultElecTransportYear, defaultGasTransportYear]);
 
   const showTempMessage = (msg: string) => {
     setStatusMessage(msg);
@@ -805,10 +911,12 @@ export function EnergySimulatorPage({
       elecSpreadKwh: 0.02,
       elecFixedFeeYear: 114,
       elecTransportSystemYear: defaultElecTransportYear,
+      autoElecTransport: true,
       gasFixedPriceSmc: Number((officialGasSmc + 0.09).toFixed(4)),
       gasSpreadSmc: 0.09,
       gasFixedFeeYear: 100,
       gasTransportSystemYear: defaultGasTransportYear,
+      autoGasTransport: true,
       annualDiscountEur: 0,
     };
     setOffers((prev) => [...prev, newOffer]);
@@ -1593,23 +1701,63 @@ export function EnergySimulatorPage({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">
-                        Trasporto, Contatore e Oneri Sistema Luce
-                      </label>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <label className="block text-[11px] text-slate-600">
+                          Trasporto, Contatore e Oneri Sistema Luce
+                        </label>
+                        {offer.autoElecTransport !== false ? (
+                          <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 rounded">
+                            Auto ARERA
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOffers((prev) =>
+                                prev.map((o) =>
+                                  o.id === offer.id
+                                    ? {
+                                        ...o,
+                                        autoElecTransport: true,
+                                        elecTransportSystemYear: defaultElecTransportYear,
+                                      }
+                                    : o
+                                )
+                              );
+                            }}
+                            className="text-[10px] font-semibold text-sky-700 hover:underline cursor-pointer"
+                          >
+                            Ricalcola Auto ARERA
+                          </button>
+                        )}
+                      </div>
                       <div className="relative">
                         <NumericInput
                           step={5}
                           min={0}
                           value={offer.elecTransportSystemYear}
-                          onChange={(val) =>
-                            handleUpdateOffer(offer.id, 'elecTransportSystemYear', val)
-                          }
+                          onChange={(val) => {
+                            setOffers((prev) =>
+                              prev.map((o) =>
+                                o.id === offer.id
+                                  ? {
+                                      ...o,
+                                      elecTransportSystemYear: val,
+                                      autoElecTransport: val === defaultElecTransportYear,
+                                    }
+                                  : o
+                              )
+                            );
+                          }}
                           className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                         />
                         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono">
                           €/anno
                         </span>
                       </div>
+                      <p className="text-[10px] text-slate-500 mt-1">
+                        Fisso 22,8€ + Potenza {powerKw} kW + Oneri su {annualKwh} kWh
+                      </p>
                     </div>
                   </div>
 
@@ -1688,23 +1836,63 @@ export function EnergySimulatorPage({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] text-slate-600 mb-1">
-                        Trasporto, Distribuzione e Oneri Gas
-                      </label>
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <label className="block text-[11px] text-slate-600">
+                          Trasporto, Distribuzione e Oneri Gas
+                        </label>
+                        {offer.autoGasTransport !== false ? (
+                          <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded">
+                            Auto ARERA
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOffers((prev) =>
+                                prev.map((o) =>
+                                  o.id === offer.id
+                                    ? {
+                                        ...o,
+                                        autoGasTransport: true,
+                                        gasTransportSystemYear: defaultGasTransportYear,
+                                      }
+                                    : o
+                                )
+                              );
+                            }}
+                            className="text-[10px] font-semibold text-amber-700 hover:underline cursor-pointer"
+                          >
+                            Ricalcola Auto ARERA
+                          </button>
+                        )}
+                      </div>
                       <div className="relative">
                         <NumericInput
                           step={5}
                           min={0}
                           value={offer.gasTransportSystemYear}
-                          onChange={(val) =>
-                            handleUpdateOffer(offer.id, 'gasTransportSystemYear', val)
-                          }
+                          onChange={(val) => {
+                            setOffers((prev) =>
+                              prev.map((o) =>
+                                o.id === offer.id
+                                  ? {
+                                      ...o,
+                                      gasTransportSystemYear: val,
+                                      autoGasTransport: val === defaultGasTransportYear,
+                                    }
+                                  : o
+                              )
+                            );
+                          }}
                           className="w-full px-3 py-1.5 text-xs font-mono tabular-nums bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
                         />
                         <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-slate-400 font-mono">
                           €/anno
                         </span>
                       </div>
+                      <p className="text-[10px] text-slate-500 mt-1">
+                        Fisso 69,6€ + Rete/Oneri su {annualSmc} Smc
+                      </p>
                     </div>
                   </div>
                 </div>
