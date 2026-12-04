@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "storageMode": "incremental-git-json",
-  "updatedAt": "2026-12-04T13:05:05.061Z",
+  "updatedAt": "2026-12-04T15:36:09.233Z",
   "datasets": {
     "fuelWeekly": {
       "records": 1106,
@@ -18,7 +18,7 @@
     },
     "energy": {
       "electricityWeeks": 466,
-      "electricityRecentDays": 30,
+      "electricityRecentDays": 31,
       "gasMonths": 419,
       "eurostatSemesters": 39
     },
