@@ -1235,18 +1235,27 @@ export function EnergySimulatorPage({
         ? baseElecKwh * lossFactor + offer.elecSpreadKwh
         : offer.elecFixedPriceKwh * lossFactor;
 
-    const elecEnergyCost = Math.max(0, annualKwh * effectiveElecUnitKwh);
-    const elecFixedCost = Math.max(0, offer.elecFixedFeeYear);
-    const elecTransportAndSystem = Math.max(0, offer.elecTransportSystemYear);
-    const elecExciseTax = calculateItalianElectricityExcise(annualKwh, powerKw, isResident);
+    const hasElec = annualKwh > 0;
+    const hasGas = annualSmc > 0;
 
-    // Apply half of any annual discount to electricity, half to gas
-    const halfDiscount = Math.max(0, offer.annualDiscountEur) / 2;
+    // Split annual discount across active utilities (100% on the only active one if Solo Luce / Solo Gas)
+    const totalDiscount = Math.max(0, offer.annualDiscountEur);
+    const elecDiscount = hasElec ? (hasGas ? totalDiscount / 2 : totalDiscount) : 0;
+    const gasDiscount = hasGas ? (hasElec ? totalDiscount / 2 : totalDiscount) : 0;
 
-    const elecSubTotalBeforeVat = Math.max(
-      0,
-      elecEnergyCost + elecFixedCost + elecTransportAndSystem + elecExciseTax - halfDiscount
-    );
+    const elecEnergyCost = hasElec ? Math.max(0, annualKwh * effectiveElecUnitKwh) : 0;
+    const elecFixedCost = hasElec ? Math.max(0, offer.elecFixedFeeYear) : 0;
+    const elecTransportAndSystem = hasElec ? Math.max(0, offer.elecTransportSystemYear) : 0;
+    const elecExciseTax = hasElec
+      ? calculateItalianElectricityExcise(annualKwh, powerKw, isResident)
+      : 0;
+
+    const elecSubTotalBeforeVat = hasElec
+      ? Math.max(
+          0,
+          elecEnergyCost + elecFixedCost + elecTransportAndSystem + elecExciseTax - elecDiscount
+        )
+      : 0;
     // IVA Luce usi domestici = 10%
     const elecVat = elecSubTotalBeforeVat * 0.1;
     const elecTotalYear = elecSubTotalBeforeVat + elecVat;
@@ -1258,25 +1267,21 @@ export function EnergySimulatorPage({
         ? baseGasSmc + offer.gasSpreadSmc
         : offer.gasFixedPriceSmc;
 
-    const gasEnergyCost = Math.max(0, annualSmc * effectiveGasUnitSmc);
-    const gasFixedCost = Math.max(0, offer.gasFixedFeeYear);
-    const gasTransportAndSystem = Math.max(0, offer.gasTransportSystemYear);
-    const gasExciseTax = calculateItalianGasExcise(annualSmc);
+    const gasEnergyCost = hasGas ? Math.max(0, annualSmc * effectiveGasUnitSmc) : 0;
+    const gasFixedCost = hasGas ? Math.max(0, offer.gasFixedFeeYear) : 0;
+    const gasTransportAndSystem = hasGas ? Math.max(0, offer.gasTransportSystemYear) : 0;
+    const gasExciseTax = hasGas ? calculateItalianGasExcise(annualSmc) : 0;
 
-    const gasVariableBeforeVat = Math.max(
-      0,
-      gasEnergyCost + gasTransportAndSystem * 0.65 + gasExciseTax
-    );
-    const gasFixedBeforeVat = Math.max(
-      0,
-      gasFixedCost + gasTransportAndSystem * 0.35 - halfDiscount
-    );
-    const gasSubTotalBeforeVat = Math.max(0, gasVariableBeforeVat + gasFixedBeforeVat);
-    const gasVat = calculateItalianGasVat(
-      annualSmc,
-      gasVariableBeforeVat,
-      gasFixedBeforeVat
-    );
+    const gasVariableBeforeVat = hasGas
+      ? Math.max(0, gasEnergyCost + gasTransportAndSystem * 0.65 + gasExciseTax)
+      : 0;
+    const gasFixedBeforeVat = hasGas
+      ? Math.max(0, gasFixedCost + gasTransportAndSystem * 0.35 - gasDiscount)
+      : 0;
+    const gasSubTotalBeforeVat = hasGas ? Math.max(0, gasVariableBeforeVat + gasFixedBeforeVat) : 0;
+    const gasVat = hasGas
+      ? calculateItalianGasVat(annualSmc, gasVariableBeforeVat, gasFixedBeforeVat)
+      : 0;
     const gasTotalYear = gasSubTotalBeforeVat + gasVat;
     const gasTotalMonth = gasTotalYear / 12;
 
@@ -1286,7 +1291,7 @@ export function EnergySimulatorPage({
       elecTransportAndSystem +
       gasFixedCost +
       gasTransportAndSystem -
-      Math.max(0, offer.annualDiscountEur);
+      (elecDiscount + gasDiscount);
     const combinedTaxesAndVat = elecExciseTax + elecVat + gasExciseTax + gasVat;
     const combinedTotalYear = elecTotalYear + gasTotalYear;
     const combinedTotalMonth = combinedTotalYear / 12;
@@ -2056,7 +2061,27 @@ export function EnergySimulatorPage({
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              pari a <strong className="text-emerald-900">{bestResult ? formatEur(bestResult.combinedTotalMonth) : '—'}</strong> /mese (IVA incl.)
+              Luce{' '}
+              <strong className="text-sky-900">
+                {bestResult ? formatEur(bestResult.elecTotalYear) : '—'}
+              </strong>{' '}
+              · Gas{' '}
+              <strong className="text-amber-900">
+                {bestResult ? formatEur(bestResult.gasTotalYear) : '—'}
+              </strong>
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 font-mono tabular-nums">
+              Totale{' '}
+              {annualKwh > 0 && annualSmc > 0
+                ? 'Luce + Gas'
+                : annualKwh > 0
+                  ? 'Solo Luce'
+                  : 'Solo Gas'}
+              :{' '}
+              <strong className="text-emerald-900">
+                {bestResult ? formatEur(bestResult.combinedTotalMonth) : '—'}
+              </strong>
+              /mese (IVA incl.)
             </p>
           </div>
           <div className="mt-3 pt-2.5 border-t border-emerald-100 text-[11px] text-emerald-800 font-semibold flex items-center justify-between">
@@ -2080,7 +2105,12 @@ export function EnergySimulatorPage({
                   Media Bollette Italia
                 </h2>
                 <span className="text-[11px] font-medium text-violet-700">
-                  Eurostat ({eurostatBenchmarkYear?.period ?? '—'})
+                  Eurostat ({eurostatBenchmarkYear?.period ?? '—'}) ·{' '}
+                  {annualKwh > 0 && annualSmc > 0
+                    ? 'Luce + Gas'
+                    : annualKwh > 0
+                      ? 'Solo Luce'
+                      : 'Solo Gas'}
                 </span>
               </div>
             </div>
@@ -2090,8 +2120,21 @@ export function EnergySimulatorPage({
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-600 font-mono tabular-nums">
-              Luce {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.elecYear) : '—'} · Gas{' '}
-              {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.gasYear) : '—'}
+              Luce{' '}
+              <strong className="text-sky-900">
+                {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.elecYear) : '—'}
+              </strong>{' '}
+              · Gas{' '}
+              <strong className="text-amber-900">
+                {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.gasYear) : '—'}
+              </strong>
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 font-mono tabular-nums">
+              Pari a{' '}
+              <strong className="text-violet-900">
+                {eurostatBenchmarkYear ? formatEur(eurostatBenchmarkYear.totalMonth) : '—'}
+              </strong>
+              /mese (tasse e IVA incl.)
             </p>
           </div>
           <div className="mt-3 pt-2.5 border-t border-violet-100 text-[11px] text-slate-500 flex items-center justify-between">

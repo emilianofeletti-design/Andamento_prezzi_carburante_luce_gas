@@ -90,7 +90,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "f2ff063ee556e984a8bfdb5ebe2ee2a3"
+    "revision": "64bc9a5ecb24aecf150e6122230335a8"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -149,10 +149,10 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-Dlg9v-0_.js",
+    "url": "assets/index-DdzAGpCx.css",
     "revision": null
   }, {
-    "url": "assets/index-DdzAGpCx.css",
+    "url": "assets/index-0r9GWz8S.js",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",
