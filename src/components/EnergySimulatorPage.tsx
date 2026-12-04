@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Download,
+  ExternalLink,
   Flame,
   FolderOpen,
   Info,
@@ -77,6 +78,7 @@ export interface SimulatedOfferInput {
   // Sconto / bonus
   annualDiscountEur: number;     // Eventuale sconto/bonus annuo (€/anno)
   isVulnerableOnly?: boolean;    // Se true, riservata ai Clienti Vulnerabili ARERA
+  offerUrl?: string;             // Link diretto ufficiale all'offerta o sito fornitore
 }
 
 export interface SimulatorSnapshotPayload {
@@ -388,6 +390,27 @@ function getDefaultOffers(
   ];
 }
 
+function sanitizeExternalUrl(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim().replace(/^"|"$/g, '');
+  if (!trimmed) return undefined;
+  const withScheme = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^www\.|^[a-z0-9-]+\.[a-z]{2,}/i.test(trimmed)
+      ? `https://${trimmed}`
+      : '';
+  if (!withScheme) return undefined;
+  try {
+    const parsed = new URL(withScheme);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 const CLIENT_CATALOG_BLUEPRINTS: Array<
   Omit<MarketOfferCatalogItem, 'elecFixedPriceKwh' | 'gasFixedPriceSmc' | 'updatedAt'>
 > = [
@@ -407,6 +430,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     annualDiscountEur: 0,
     contractDurationMonths: 12,
     requiresVulnerability: true,
+    offerUrl: 'https://www.arera.it/consumatori/clienti-vulnerabili-e-servizio-tutele-graduali-1',
     highlightNote:
       'Attivabile SOLO con requisiti ARERA: età >75 anni, Bonus Sociale ISEE, Legge 104, apparecchi salvavita, abitazione di emergenza o isola minore.',
   },
@@ -425,6 +449,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 96,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://octopusenergy.it/le-nostre-tariffe',
     highlightNote:
       'Prezzo materia prima bloccato 12 mesi e quota di commercializzazione tra le più basse del mercato libero (96 €/anno).',
   },
@@ -443,6 +468,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 96,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://octopusenergy.it/le-nostre-tariffe',
     highlightNote:
       'Tariffa indicizzata a PUN e PSV con spread ridotto (+0,011 €/kWh) e commercializzazione contenuta.',
   },
@@ -461,6 +487,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 96,
     annualDiscountEur: 36,
     contractDurationMonths: 12,
+    offerUrl: 'https://nen.it/',
     highlightNote:
       'Prezzo bloccato 12 mesi in rata mensile costante con bonus benvenuto Dual Fuel di 36 €/anno.',
   },
@@ -479,6 +506,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 114,
     annualDiscountEur: 40,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.sorgenia.it/offerte-luce-e-gas-casa',
     highlightNote:
       'Indicizzata a PUN e PSV con sconto fedeltà e bonus benvenuto Dual Luce+Gas di 40 €/anno.',
   },
@@ -497,6 +525,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 120,
     annualDiscountEur: 30,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.edisonenergia.it/edison/casa/luce-e-gas',
     highlightNote:
       'Offerta indicizzata con fascia di spread progressiva e bonus attivazione digitale.',
   },
@@ -515,6 +544,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 114,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.a2a.it/casa/luce-gas',
     highlightNote:
       'Prezzo fisso bloccato per 12 mesi attivabile online con quota fissa di 9,50 €/mese per fornitura.',
   },
@@ -533,6 +563,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 150,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.a2a.it/casa/luce-gas',
     highlightNote:
       'Energia e gas al puro prezzo all’ingrosso (Zero Spread su PUN e PSV): ideale per chi ha consumi medio-alti.',
   },
@@ -551,6 +582,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 120,
     annualDiscountEur: 20,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.irenlucegas.it/casa/offerte-luce/iren-web-self-prezzo-fisso-luce',
     highlightNote:
       'Tariffa web a prezzo fisso per 12 mesi con gestione digitale e addebito diretto.',
   },
@@ -569,6 +601,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 144,
     annualDiscountEur: 24,
     contractDurationMonths: 12,
+    offerUrl: 'https://eniplenitude.com/offerta/casa/gas-e-luce',
     highlightNote:
       'Corrispettivi fissi per 12 mesi con sconto domiciliazione bancaria di 24 €/anno.',
   },
@@ -587,6 +620,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 144,
     annualDiscountEur: 24,
     contractDurationMonths: 12,
+    offerUrl: 'https://eniplenitude.com/offerta/casa/gas-e-luce',
     highlightNote:
       'Offerta indicizzata a PUN e PSV di Eni Plenitude con sconto addebito diretto.',
   },
@@ -605,6 +639,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 144,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.enel.it/it-it/offerte-luce',
     highlightNote:
       'Prezzo componente energia e materia prima gas bloccato per 12 mesi con attivazione web.',
   },
@@ -623,6 +658,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 144,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.enel.it/it-it/offerte-luce',
     highlightNote:
       'Prezzo indicizzato mensilmente al PUN e al PSV con contributo al consumo.',
   },
@@ -641,6 +677,7 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 144,
     annualDiscountEur: 30,
     contractDurationMonths: 12,
+    offerUrl: 'https://heracomm.gruppohera.it/casa/offerte-luce-gas',
     highlightNote:
       'Prezzo fisso 12 mesi con bonus benvenuto Dual di 30 €/anno.',
   },
@@ -659,10 +696,18 @@ const CLIENT_CATALOG_BLUEPRINTS: Array<
     gasFixedFeeYear: 144,
     annualDiscountEur: 0,
     contractDurationMonths: 12,
+    offerUrl: 'https://www.arera.it/consumatori/offerte-standard-per-i-clienti-finali-placet',
     highlightNote:
       'Condizioni contrattuali interamente fissate da ARERA (Delibera 555/2017/R/com) obbligatorie per tutti i venditori.',
   },
 ];
+
+const BLUEPRINT_URL_BY_ID = new Map<string, string>(
+  CLIENT_CATALOG_BLUEPRINTS.filter((bp) => Boolean(bp.offerUrl)).map((bp) => [
+    bp.id,
+    bp.offerUrl as string,
+  ])
+);
 
 function recalibrateCatalogOffers(
   items: MarketOfferCatalogItem[],
@@ -671,6 +716,7 @@ function recalibrateCatalogOffers(
 ): MarketOfferCatalogItem[] {
   return items.map((item) => ({
     ...item,
+    offerUrl: sanitizeExternalUrl(item.offerUrl) ?? BLUEPRINT_URL_BY_ID.get(item.id),
     elecFixedPriceKwh:
       typeof item.elecFixedOverPunDeltaKwh === 'number'
         ? Number((punKwh + item.elecFixedOverPunDeltaKwh).toFixed(4))
@@ -697,11 +743,137 @@ function parseAreraCsvOrJsonOffers(
       | MarketOfferCatalogItem[];
     const list = Array.isArray(parsed) ? parsed : parsed.offers;
     if (Array.isArray(list) && list.length > 0) {
-      return recalibrateCatalogOffers(list, punKwh, psvSmc);
+      const normalized = list.map((entry) => {
+        const rawEntry = entry as MarketOfferCatalogItem & {
+          url?: string;
+          url_offerta?: string;
+          URL_OFFERTA?: string;
+          url_sito_venditore?: string;
+          URL_SITO_VENDITORE?: string;
+        };
+        const resolvedUrl = sanitizeExternalUrl(
+          rawEntry.offerUrl ??
+            rawEntry.url_offerta ??
+            rawEntry.URL_OFFERTA ??
+            rawEntry.url ??
+            rawEntry.url_sito_venditore ??
+            rawEntry.URL_SITO_VENDITORE
+        );
+        return {
+          ...entry,
+          offerUrl: resolvedUrl,
+        };
+      });
+      return recalibrateCatalogOffers(normalized, punKwh, psvSmc);
     }
   }
 
-  // 2. CSV format (e.g. ARERA Il Portale Offerte CSV or custom CSV with semicolon/comma)
+  // 2. Official ARERA Il Portale Offerte XML format (PO_Offerte_E/G/D_MLIBERO_*.xml)
+  if (trimmed.startsWith('<')) {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(trimmed, 'application/xml');
+    const offerNodes = Array.from(xmlDoc.getElementsByTagName('offerta'));
+    if (offerNodes.length > 0) {
+      const getTagText = (el: Element, tagName: string): string => {
+        const found = el.getElementsByTagName(tagName)[0];
+        return found?.textContent?.trim() ?? '';
+      };
+
+      const xmlOffers: MarketOfferCatalogItem[] = [];
+      for (let i = 0; i < Math.min(offerNodes.length, 80); i++) {
+        const node = offerNodes[i];
+        const tipoCliente = getTagText(node, 'TIPO_CLIENTE');
+        // Keep domestic offers ('01') or unspecified
+        if (tipoCliente && tipoCliente !== '01') continue;
+
+        const providerName =
+          getTagText(node, 'DENOMINAZIONE_VENDITORE') ||
+          getTagText(node, 'PIVA_UTENTE') ||
+          `Fornitore ARERA ${i + 1}`;
+        const offerName =
+          getTagText(node, 'NOME_OFFERTA') ||
+          getTagText(node, 'COD_OFFERTA') ||
+          `Offerta ARERA ${i + 1}`;
+        const tipoOfferta = getTagText(node, 'TIPO_OFFERTA'); // 01=Fisso, 02=Variabile
+        const isFixed = tipoOfferta === '01';
+        const pricingType: 'fixed' | 'indexed' = isFixed ? 'fixed' : 'indexed';
+
+        const urlOfferta = sanitizeExternalUrl(getTagText(node, 'URL_OFFERTA'));
+        const urlSito = sanitizeExternalUrl(getTagText(node, 'URL_SITO_VENDITORE'));
+        const resolvedUrl = urlOfferta ?? urlSito;
+
+        // Parse energy/gas unit price and fixed annual fee from ComponenteImpresa blocks
+        let elecFee = 120;
+        let gasFee = 120;
+        let elecUnitPrice: number | null = null;
+        let gasUnitPrice: number | null = null;
+
+        const compNodes = Array.from(node.getElementsByTagName('ComponenteImpresa'));
+        for (const comp of compNodes) {
+          const tip = getTagText(comp, 'TIPOLOGIA'); // 01=Fissa, 02=Consumo
+          const udm = getTagText(comp, 'UNITA_MISURA'); // 01=€/anno, 03=€/kWh, 04=€/Smc
+          const rawVal = getTagText(comp, 'PREZZO').replace(',', '.');
+          const val = Number.parseFloat(rawVal);
+          if (!Number.isFinite(val)) continue;
+          if (tip === '01' && udm === '01' && val > 0 && val < 500) {
+            elecFee = Number(val.toFixed(2));
+            gasFee = Number(val.toFixed(2));
+          } else if (udm === '03' && val > 0 && val < 2) {
+            elecUnitPrice = Number(val.toFixed(4));
+          } else if (udm === '04' && val > 0 && val < 5) {
+            gasUnitPrice = Number(val.toFixed(4));
+          }
+        }
+
+        const elecSpread = isFixed
+          ? 0.018
+          : elecUnitPrice !== null && elecUnitPrice < 0.1
+            ? elecUnitPrice
+            : 0.018;
+        const elecFixed =
+          isFixed && elecUnitPrice !== null
+            ? elecUnitPrice
+            : Number((punKwh + elecSpread).toFixed(4));
+
+        const gasSpread = isFixed
+          ? 0.085
+          : gasUnitPrice !== null && gasUnitPrice < 0.3
+            ? gasUnitPrice
+            : 0.085;
+        const gasFixed =
+          isFixed && gasUnitPrice !== null
+            ? gasUnitPrice
+            : Number((psvSmc + gasSpread).toFixed(4));
+
+        xmlOffers.push({
+          id: `imported-arera-xml-${Date.now()}-${i}`,
+          providerName,
+          offerName,
+          category: isFixed ? 'mercato-fisso' : 'mercato-indicizzato',
+          categoryLabel: isFixed ? 'ARERA XML · Prezzo Fisso' : 'ARERA XML · Indicizzata',
+          pricingType,
+          elecFixedPriceKwh: elecFixed,
+          elecSpreadKwh: elecSpread,
+          elecFixedOverPunDeltaKwh: Number((elecFixed - punKwh).toFixed(4)),
+          elecFixedFeeYear: elecFee,
+          gasFixedPriceSmc: gasFixed,
+          gasSpreadSmc: gasSpread,
+          gasFixedOverPsvDeltaSmc: Number((gasFixed - psvSmc).toFixed(4)),
+          gasFixedFeeYear: gasFee,
+          annualDiscountEur: 0,
+          contractDurationMonths: 12,
+          offerUrl: resolvedUrl,
+          highlightNote: resolvedUrl
+            ? 'Importata da Open Data XML ARERA con link diretto <URL_OFFERTA>.'
+            : 'Importata da file Open Data XML ARERA Portale Offerte.',
+          updatedAt: nowIso,
+        });
+      }
+      if (xmlOffers.length > 0) return xmlOffers;
+    }
+  }
+
+  // 3. CSV format (e.g. ARERA Il Portale Offerte CSV or custom CSV with semicolon/comma)
   const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length < 2) return [];
   const sep = lines[0].includes(';') ? ';' : ',';
@@ -722,6 +894,8 @@ function parseAreraCsvOrJsonOffers(
   const gasSpreadIdx = findCol([/spread_gas|spread_psv|gas_spread/i]);
   const gasFeeIdx = findCol([/quota_fissa_gas|qvd|commercializzazione_gas|gas_fee/i]);
   const discIdx = findCol([/sconto|bonus|discount/i]);
+  const offerUrlIdx = findCol([/url_offerta|offer_url|link_offerta|scheda_url/i]);
+  const siteUrlIdx = findCol([/url_sito|sito_venditore|website|link|url/i]);
 
   const parseNum = (val: string | undefined, fallback: number): number => {
     if (!val) return fallback;
@@ -753,6 +927,9 @@ function parseAreraCsvOrJsonOffers(
     );
     const gasFee = parseNum(gasFeeIdx >= 0 ? cols[gasFeeIdx] : undefined, 114);
     const discount = parseNum(discIdx >= 0 ? cols[discIdx] : undefined, 0);
+    const resolvedUrl =
+      sanitizeExternalUrl(offerUrlIdx >= 0 ? cols[offerUrlIdx] : undefined) ??
+      sanitizeExternalUrl(siteUrlIdx >= 0 ? cols[siteUrlIdx] : undefined);
 
     imported.push({
       id: `imported-arera-${Date.now()}-${i}`,
@@ -771,7 +948,10 @@ function parseAreraCsvOrJsonOffers(
       gasFixedFeeYear: gasFee,
       annualDiscountEur: discount,
       contractDurationMonths: 12,
-      highlightNote: 'Offerta caricata da file CSV/Open Data ARERA Portale Offerte.',
+      offerUrl: resolvedUrl,
+      highlightNote: resolvedUrl
+        ? 'Offerta caricata da CSV/Open Data ARERA con link diretto all’offerta.'
+        : 'Offerta caricata da file CSV/Open Data ARERA Portale Offerte.',
       updatedAt: nowIso,
     });
   }
@@ -2314,6 +2494,7 @@ export function EnergySimulatorPage({
                     gasTransportSystemYear: defaultGasTransportYear,
                     autoGasTransport: true,
                     annualDiscountEur: cat.annualDiscountEur,
+                    offerUrl: cat.offerUrl,
                   };
                   const bill = computeSingleOfferResult(
                     simOffer,
@@ -2381,12 +2562,12 @@ export function EnergySimulatorPage({
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-              Importa CSV/JSON Portale Offerte ARERA
+              Importa XML/CSV/JSON Portale Offerte ARERA
             </button>
             <input
               ref={areraCatalogInputRef}
               type="file"
-              accept=".csv,.json,text/csv,application/json"
+              accept=".xml,.csv,.json,application/xml,text/xml,text/csv,application/json"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
@@ -2400,17 +2581,20 @@ export function EnergySimulatorPage({
                       officialGasSmc
                     );
                     if (imported.length > 0) {
+                      const withLinks = imported.filter((o) => Boolean(o.offerUrl)).length;
                       setRawCatalogItems((prev) => [...imported, ...prev]);
                       showTempMessage(
-                        `Importate ${imported.length} offerte da "${file.name}" nel catalogo!`
+                        withLinks > 0
+                          ? `Importate ${imported.length} offerte da "${file.name}" (${withLinks} con link diretto ufficiale)!`
+                          : `Importate ${imported.length} offerte da "${file.name}" nel catalogo!`
                       );
                     } else {
                       showTempMessage(
-                        'Nessuna offerta trovata nel file. Usa un CSV o JSON con colonne Fornitore, Offerta, Prezzo/Spread.'
+                        'Nessuna offerta trovata nel file. Usa un XML/CSV del Portale Offerte ARERA o un JSON con Fornitore, Offerta, Prezzo/Spread e URL.'
                       );
                     }
                   } catch {
-                    showTempMessage('Errore durante la lettura del file CSV/JSON.');
+                    showTempMessage('Errore durante la lettura del file XML/CSV/JSON.');
                   }
                   if (areraCatalogInputRef.current) {
                     areraCatalogInputRef.current.value = '';
@@ -2553,6 +2737,7 @@ export function EnergySimulatorPage({
                       gasTransportSystemYear: defaultGasTransportYear,
                       autoGasTransport: true,
                       annualDiscountEur: item.annualDiscountEur,
+                      offerUrl: item.offerUrl,
                     };
                     const billNow = computeSingleOfferResult(
                       simulatedInput,
@@ -2625,6 +2810,17 @@ export function EnergySimulatorPage({
                         <div className="text-[10px] text-slate-500 mt-0.5 max-w-xs">
                           {item.highlightNote}
                         </div>
+                        {item.offerUrl && (
+                          <a
+                            href={item.offerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-sky-700 hover:text-sky-900 hover:underline"
+                          >
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                            Vai alla pagina ufficiale dell&apos;offerta
+                          </a>
+                        )}
                       </td>
 
                       <td className="py-3 px-2.5">
@@ -2877,6 +3073,17 @@ export function EnergySimulatorPage({
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
                         Più conveniente
                       </span>
+                    )}
+                    {offer.offerUrl && (
+                      <a
+                        href={offer.offerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 text-[11px] font-semibold text-sky-800 hover:bg-sky-100 transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        Vedi offerta
+                      </a>
                     )}
                     <button
                       type="button"
@@ -3461,6 +3668,17 @@ export function EnergySimulatorPage({
                             </div>
                           </div>
                         </div>
+                        {rec.offer.offerUrl && (
+                          <a
+                            href={rec.offer.offerUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-sky-50 border border-sky-200 text-xs font-semibold text-sky-800 hover:bg-sky-100 transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                            Apri pagina ufficiale fornitore
+                          </a>
+                        )}
                       </>
                     );
                   })()}

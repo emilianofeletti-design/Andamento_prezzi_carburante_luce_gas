@@ -182,6 +182,7 @@ export interface MarketOfferCatalogItem {
   annualDiscountEur: number;
   contractDurationMonths: number;
   requiresVulnerability?: boolean;
+  offerUrl?: string;
   highlightNote: string;
   updatedAt: string;
 }

@@ -494,6 +494,7 @@ export interface MarketOfferCatalogItem {
   annualDiscountEur: number;
   contractDurationMonths: number;
   requiresVulnerability?: boolean;
+  offerUrl?: string;
   highlightNote: string;
   updatedAt: string;
 }
@@ -534,6 +535,7 @@ export async function getMarketOffersCatalog(
       annualDiscountEur: 0,
       contractDurationMonths: 12,
       requiresVulnerability: true,
+      offerUrl: 'https://www.arera.it/consumatori/clienti-vulnerabili-e-servizio-tutele-graduali-1',
       highlightNote:
         'Attivabile SOLO con requisiti ARERA: età >75 anni, Bonus Sociale ISEE, Legge 104, apparecchi salvavita, abitazione di emergenza o isola minore.',
     },
@@ -552,6 +554,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 96,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://octopusenergy.it/le-nostre-tariffe',
       highlightNote:
         'Prezzo materia prima bloccato 12 mesi e quota di commercializzazione tra le più basse del mercato libero (96 €/anno).',
     },
@@ -570,6 +573,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 96,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://octopusenergy.it/le-nostre-tariffe',
       highlightNote:
         'Tariffa indicizzata a PUN e PSV con spread ridotto (+0,011 €/kWh) e commercializzazione contenuta.',
     },
@@ -588,6 +592,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 96,
       annualDiscountEur: 36,
       contractDurationMonths: 12,
+      offerUrl: 'https://nen.it/',
       highlightNote:
         'Prezzo bloccato 12 mesi in rata mensile costante con bonus benvenuto Dual Fuel di 36 €/anno.',
     },
@@ -606,6 +611,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 114,
       annualDiscountEur: 40,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.sorgenia.it/offerte-luce-e-gas-casa',
       highlightNote:
         'Indicizzata a PUN e PSV con sconto fedeltà e bonus benvenuto Dual Luce+Gas di 40 €/anno.',
     },
@@ -624,6 +630,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 120,
       annualDiscountEur: 30,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.edisonenergia.it/edison/casa/luce-e-gas',
       highlightNote:
         'Offerta indicizzata con fascia di spread progressiva e bonus attivazione digitale.',
     },
@@ -642,6 +649,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 114,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.a2a.it/casa/luce-gas',
       highlightNote:
         'Prezzo fisso bloccato per 12 mesi attivabile online con quota fissa di 9,50 €/mese per fornitura.',
     },
@@ -660,6 +668,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 150,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.a2a.it/casa/luce-gas',
       highlightNote:
         'Energia e gas al puro prezzo all’ingrosso (Zero Spread su PUN e PSV): ideale per chi ha consumi medio-alti.',
     },
@@ -678,6 +687,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 120,
       annualDiscountEur: 20,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.irenlucegas.it/casa/offerte-luce/iren-web-self-prezzo-fisso-luce',
       highlightNote:
         'Tariffa web a prezzo fisso per 12 mesi con gestione digitale e addebito diretto.',
     },
@@ -696,6 +706,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 144,
       annualDiscountEur: 24,
       contractDurationMonths: 12,
+      offerUrl: 'https://eniplenitude.com/offerta/casa/gas-e-luce',
       highlightNote:
         'Corrispettivi fissi per 12 mesi con sconto domiciliazione bancaria di 24 €/anno.',
     },
@@ -714,6 +725,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 144,
       annualDiscountEur: 24,
       contractDurationMonths: 12,
+      offerUrl: 'https://eniplenitude.com/offerta/casa/gas-e-luce',
       highlightNote:
         'Offerta indicizzata a PUN e PSV di Eni Plenitude con sconto addebito diretto.',
     },
@@ -732,6 +744,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 144,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.enel.it/it-it/offerte-luce',
       highlightNote:
         'Prezzo componente energia e materia prima gas bloccato per 12 mesi con attivazione web.',
     },
@@ -750,6 +763,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 144,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.enel.it/it-it/offerte-luce',
       highlightNote:
         'Prezzo indicizzato mensilmente al PUN e al PSV con contributo al consumo.',
     },
@@ -768,6 +782,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 144,
       annualDiscountEur: 30,
       contractDurationMonths: 12,
+      offerUrl: 'https://heracomm.gruppohera.it/casa/offerte-luce-gas',
       highlightNote:
         'Prezzo fisso 12 mesi con bonus benvenuto Dual di 30 €/anno.',
     },
@@ -786,6 +801,7 @@ export async function getMarketOffersCatalog(
       gasFixedFeeYear: 144,
       annualDiscountEur: 0,
       contractDurationMonths: 12,
+      offerUrl: 'https://www.arera.it/consumatori/offerte-standard-per-i-clienti-finali-placet',
       highlightNote:
         'Condizioni contrattuali interamente fissate da ARERA (Delibera 555/2017/R/com) obbligatorie per tutti i venditori.',
     },
