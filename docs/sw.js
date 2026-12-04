@@ -114,34 +114,40 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "c638e4f09688e8c45e1444eb47fb4b3f"
   }, {
     "url": "data/oil-max.json",
-    "revision": "875b942c3dbaa718c66f27775a9df4f9"
+    "revision": "8bd182591cea9b705c1375e1927eb2d6"
   }, {
     "url": "data/oil-5y.json",
-    "revision": "262fe35d1d33977b0d9969174cee8ab9"
+    "revision": "6bcbdb2f1ceffe5263fad25a896ef7bb"
   }, {
     "url": "data/oil-3mo.json",
-    "revision": "43857db6f512024858c28f1a642ad6c8"
+    "revision": "d65989722544a6e10795fb92209a8531"
   }, {
     "url": "data/oil-1y.json",
-    "revision": "f734e2ccc70d097aa9e95106abbd9427"
+    "revision": "98f7f67b4ebace5023cb0579e8f136e4"
   }, {
     "url": "data/oil-1mo.json",
-    "revision": "6e3e9214d03258705d7553e215e6891c"
+    "revision": "e45dce0de0d5d259c898d7c0efcb3283"
   }, {
     "url": "data/oil-10y.json",
-    "revision": "b94364162fe4492e419a673ffadac1cb"
+    "revision": "b0beb425912c670585fd404c0f2fd3e3"
   }, {
     "url": "data/market-offers.json",
-    "revision": "ba89b86b6b67c52c1893b824f64a1cbc"
+    "revision": "d010c164bf05f426549be7c0dbb63c8b"
   }, {
     "url": "data/fuel-weekly.json",
-    "revision": "3df6b1b8fa702b81a14f389f9eada4a9"
+    "revision": "6f1c740414e09ba09d774c85482581ce"
   }, {
     "url": "data/fuel-daily-mimit.json",
-    "revision": "1336c6ba3432e01c7251e769c8d5f522"
+    "revision": "44bdae08f6ced881d47c26cd0659502d"
+  }, {
+    "url": "data/fuel-daily-mimit-history.json",
+    "revision": "0b09ce5cefbaafbd6b7055ed7be03e95"
   }, {
     "url": "data/energy-market.json",
-    "revision": "3d6b560a75ed281ac7809eb985c549fa"
+    "revision": "c1c73c2cec5784cdd90ef370c95106b8"
+  }, {
+    "url": "data/db-metadata.json",
+    "revision": "3cfbe467d5c32f33f1ecb26d0b1b52a0"
   }, {
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
