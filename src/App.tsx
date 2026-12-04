@@ -30,11 +30,12 @@ function getInitialPage(): ActivePage {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
     if (params.has('sim')) return 'simulator';
+    if (window.location.hash === '#carburanti') return 'fuel';
     if (window.location.hash === '#luce-gas') return 'energy';
     if (window.location.hash === '#simulatore-auto') return 'car-simulator';
     if (window.location.hash === '#simulatore') return 'simulator';
   }
-  return 'fuel';
+  return 'simulator';
 }
 
 function downloadCsvText(filename: string, csvText: string) {
@@ -552,6 +553,28 @@ export default function App() {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-lg">
           <button
             type="button"
+            onClick={() => handleSelectPage('simulator')}
+            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'simulator'
+                ? 'bg-violet-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Simulatore Bolletta
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSelectPage('energy')}
+            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              activePage === 'energy'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Luce &amp; Gas
+          </button>
+          <button
+            type="button"
             onClick={() => handleSelectPage('fuel')}
             className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
               activePage === 'fuel'
@@ -571,28 +594,6 @@ export default function App() {
             }`}
           >
             Simulatore Auto
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSelectPage('energy')}
-            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activePage === 'energy'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Luce &amp; Gas
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSelectPage('simulator')}
-            className={`py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activePage === 'simulator'
-                ? 'bg-violet-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Simulatore Bolletta
           </button>
         </div>
       </div>

@@ -25,6 +25,7 @@ import {
 } from '../utils/formatters.ts';
 
 type CrudeSelection = 'brent' | 'wti' | 'compare';
+type CrudeUnit = 'eur-liter' | 'usd-barrel';
 
 interface CrudeOilSectionProps {
   oil: OilMarketResponse | null;
@@ -141,6 +142,7 @@ export function CrudeOilSection({
   weeklySeries,
 }: CrudeOilSectionProps) {
   const [selection, setSelection] = useState<CrudeSelection>('brent');
+  const [unit, setUnit] = useState<CrudeUnit>('eur-liter');
 
   const chartData = useMemo<CrudeChartPoint[]>(() => {
     if (!oil) return [];
@@ -188,7 +190,15 @@ export function CrudeOilSection({
   const periodSummary = useMemo(() => {
     if (chartData.length === 0) return null;
     const vals = chartData
-      .map((d) => (selection === 'wti' ? d.wti : d.brent))
+      .map((d) =>
+        unit === 'eur-liter'
+          ? selection === 'wti'
+            ? d.wtiEurLiter
+            : d.brentEurLiter
+          : selection === 'wti'
+            ? d.wti
+            : d.brent
+      )
       .filter((v): v is number => v != null && Number.isFinite(v));
     if (vals.length === 0) return null;
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -197,7 +207,7 @@ export function CrudeOilSection({
       max: Math.max(...vals),
       avg,
     };
-  }, [chartData, selection]);
+  }, [chartData, selection, unit]);
 
   const fourWeekStats = useMemo(() => {
     if (weeklySeries.length < 5) return null;
@@ -259,6 +269,27 @@ export function CrudeOilSection({
             </button>
           </div>
 
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setUnit('eur-liter')}
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                unit === 'eur-liter' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              €/L
+            </button>
+            <button
+              type="button"
+              onClick={() => setUnit('usd-barrel')}
+              className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                unit === 'usd-barrel' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              $/barile
+            </button>
+          </div>
+
           <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
             {OIL_RANGES.map((r) => (
               <button
@@ -294,12 +325,24 @@ export function CrudeOilSection({
           <div className="flex flex-wrap items-baseline justify-between gap-4 mb-2.5">
             <div className="flex items-baseline gap-3">
               <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
-                {activeQuote ? formatUsd(activeQuote.price) : '—'}
+                {activeQuote
+                  ? unit === 'eur-liter' && oil
+                    ? formatEurPerLiter(
+                        selection === 'wti'
+                          ? oil.wtiEurPerBarrel / BARREL_LITERS
+                          : oil.brentEurPerLiter
+                      )
+                    : formatUsd(activeQuote.price)
+                  : '—'}
               </span>
               <span className="text-xs text-slate-600">
-                {selection === 'compare'
-                  ? 'Confronto Brent (Europa) e WTI (USA) in $ per barile'
-                  : `${selection === 'wti' ? 'Petrolio WTI (USA)' : 'Petrolio Brent (riferimento Europa)'} · dollari al barile`}
+                {unit === 'eur-liter'
+                  ? selection === 'compare'
+                    ? 'Confronto Brent (Europa) e WTI (USA) in €/litro grezzo'
+                    : `${selection === 'wti' ? 'Petrolio WTI (USA)' : 'Petrolio Brent (riferimento Europa)'} · equivalente €/litro grezzo`
+                  : selection === 'compare'
+                    ? 'Confronto Brent (Europa) e WTI (USA) in $ per barile'
+                    : `${selection === 'wti' ? 'Petrolio WTI (USA)' : 'Petrolio Brent (riferimento Europa)'} · dollari al barile`}
               </span>
             </div>
             {activeQuote && (
@@ -328,7 +371,18 @@ export function CrudeOilSection({
             </span>
             {periodSummary && (
               <span className="font-mono tabular-nums text-slate-700 shrink-0">
-                Min {formatUsd(periodSummary.min)} · Media {formatUsd(periodSummary.avg)} · Max {formatUsd(periodSummary.max)}
+                Min{' '}
+                {unit === 'eur-liter'
+                  ? formatEurPerLiter(periodSummary.min)
+                  : formatUsd(periodSummary.min)}{' '}
+                · Media{' '}
+                {unit === 'eur-liter'
+                  ? formatEurPerLiter(periodSummary.avg)
+                  : formatUsd(periodSummary.avg)}{' '}
+                · Max{' '}
+                {unit === 'eur-liter'
+                  ? formatEurPerLiter(periodSummary.max)
+                  : formatUsd(periodSummary.max)}
               </span>
             )}
           </div>
@@ -350,19 +404,21 @@ export function CrudeOilSection({
                     minTickGap={28}
                   />
                   <YAxis
-                    width={52}
+                    width={58}
                     domain={['auto', 'auto']}
                     tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v: number) => `$${v.toFixed(0)}`}
+                    tickFormatter={(v: number) =>
+                      unit === 'eur-liter' ? `${v.toFixed(2).replace('.', ',')} €` : `$${v.toFixed(0)}`
+                    }
                   />
                   <Tooltip content={<OilTooltip selection={selection} />} />
                   <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#334155' }} />
                   <Line
                     type="monotone"
-                    dataKey="brent"
-                    name="Brent (Europa)"
+                    dataKey={unit === 'eur-liter' ? 'brentEurLiter' : 'brent'}
+                    name={unit === 'eur-liter' ? 'Brent (€/L)' : 'Brent (Europa)'}
                     stroke="#0F172A"
                     strokeWidth={2.2}
                     dot={false}
@@ -370,8 +426,8 @@ export function CrudeOilSection({
                   />
                   <Line
                     type="monotone"
-                    dataKey="wti"
-                    name="WTI (USA)"
+                    dataKey={unit === 'eur-liter' ? 'wtiEurLiter' : 'wti'}
+                    name={unit === 'eur-liter' ? 'WTI (€/L)' : 'WTI (USA)'}
                     stroke="#D97706"
                     strokeWidth={2.2}
                     dot={false}
@@ -398,12 +454,14 @@ export function CrudeOilSection({
                     minTickGap={28}
                   />
                   <YAxis
-                    width={52}
+                    width={58}
                     domain={['auto', 'auto']}
                     tick={{ fontSize: 12, fill: '#475569', fontFamily: 'IBM Plex Mono' }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v: number) => `$${v.toFixed(0)}`}
+                    tickFormatter={(v: number) =>
+                      unit === 'eur-liter' ? `${v.toFixed(2).replace('.', ',')} €` : `$${v.toFixed(0)}`
+                    }
                   />
                   <Tooltip content={<OilTooltip selection={selection} />} />
                   {periodSummary && (
@@ -412,7 +470,10 @@ export function CrudeOilSection({
                       stroke="#64748B"
                       strokeDasharray="4 4"
                       label={{
-                        value: `Media $${periodSummary.avg.toFixed(1).replace('.', ',')}`,
+                        value:
+                          unit === 'eur-liter'
+                            ? `Media ${periodSummary.avg.toFixed(3).replace('.', ',')} €/L`
+                            : `Media $${periodSummary.avg.toFixed(1).replace('.', ',')}`,
                         position: 'insideTopRight',
                         fill: '#475569',
                         fontSize: 11,
@@ -421,8 +482,24 @@ export function CrudeOilSection({
                   )}
                   <Area
                     type="monotone"
-                    dataKey={selection === 'wti' ? 'wti' : 'brent'}
-                    name={selection === 'wti' ? 'WTI (USA)' : 'Brent (Europa)'}
+                    dataKey={
+                      unit === 'eur-liter'
+                        ? selection === 'wti'
+                          ? 'wtiEurLiter'
+                          : 'brentEurLiter'
+                        : selection === 'wti'
+                          ? 'wti'
+                          : 'brent'
+                    }
+                    name={
+                      unit === 'eur-liter'
+                        ? selection === 'wti'
+                          ? 'WTI (€/L)'
+                          : 'Brent (€/L)'
+                        : selection === 'wti'
+                          ? 'WTI (USA)'
+                          : 'Brent (Europa)'
+                    }
                     stroke={selection === 'wti' ? '#D97706' : '#0F172A'}
                     strokeWidth={2.2}
                     fill="url(#crudeFill)"

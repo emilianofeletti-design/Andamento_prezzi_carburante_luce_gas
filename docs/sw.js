@@ -90,7 +90,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "64bc9a5ecb24aecf150e6122230335a8"
+    "revision": "e0ceab7d4caa750af3835628f33d02db"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -158,7 +158,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "url": "assets/index-DdzAGpCx.css",
     "revision": null
   }, {
-    "url": "assets/index-0r9GWz8S.js",
+    "url": "assets/index-CkYGioNv.js",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",

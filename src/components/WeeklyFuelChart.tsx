@@ -221,7 +221,7 @@ export function WeeklyFuelChart({
   oilMax,
   loading,
 }: WeeklyFuelChartProps) {
-  const [mode, setMode] = useState<ChartMode>('variations');
+  const [mode, setMode] = useState<ChartMode>('prices');
   const [weeks, setWeeks] = useState<number>(26);
   const [fuelFilter, setFuelFilter] = useState<FuelFilter>('both');
 
@@ -317,17 +317,6 @@ export function WeeklyFuelChart({
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto">
               <button
                 type="button"
-                onClick={() => setMode('variations')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                  mode === 'variations'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Variazioni (cent/L)
-              </button>
-              <button
-                type="button"
                 onClick={() => setMode('prices')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === 'prices'
@@ -336,6 +325,17 @@ export function WeeklyFuelChart({
                 }`}
               >
                 Prezzo nel tempo (€/L)
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('variations')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                  mode === 'variations'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Variazioni (cent/L)
               </button>
               <button
                 type="button"

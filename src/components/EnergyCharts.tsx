@@ -195,7 +195,7 @@ function GasTooltip({ active, payload }: { active?: boolean; payload?: TooltipPa
 }
 
 export function EnergyCharts({ data, loading }: EnergyChartsProps) {
-  const [mode, setMode] = useState<EnergyChartMode>('elec-var');
+  const [mode, setMode] = useState<EnergyChartMode>('elec-price');
   const [elecWeeks, setElecWeeks] = useState<number>(52);
   const [gasMonths, setGasMonths] = useState<number>(60);
 
@@ -281,15 +281,6 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto">
               <button
                 type="button"
-                onClick={() => setMode('elec-var')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  mode === 'elec-var' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Variazioni Luce
-              </button>
-              <button
-                type="button"
                 onClick={() => setMode('elec-price')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   mode === 'elec-price' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
@@ -304,7 +295,16 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
                   mode === 'gas-trend' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                Andamento Gas
+                Prezzo Gas (€/mc)
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('elec-var')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  mode === 'elec-var' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Variazioni Luce
               </button>
             </div>
           </div>
@@ -322,11 +322,11 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
                 <>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block" aria-hidden="true" />
-                    Gas Italia ARERA (€/Smc, scala sinistra)
+                    Gas Italia ARERA (€/mc · Smc)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-xs bg-slate-900 inline-block" aria-hidden="true" />
-                    Gas Europeo TTF (€/MWh, scala destra)
+                    Gas Europeo TTF equiv. (€/mc · Smc)
                   </span>
                 </>
               )}
@@ -512,22 +512,12 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
                 />
                 <YAxis
                   yAxisId="left"
-                  width={58}
+                  width={62}
                   domain={['auto', 'auto']}
                   tick={{ fontSize: 12, fill: '#B45309', fontFamily: 'IBM Plex Mono' }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={formatAxisSmc}
-                />
-                <YAxis
-                  yAxisId="right"
-                  width={52}
-                  orientation="right"
-                  domain={['auto', 'auto']}
-                  tick={{ fontSize: 12, fill: '#0F172A', fontFamily: 'IBM Plex Mono' }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickFormatter={(v: number) => `${v.toFixed(0)} €`}
                 />
                 <Tooltip content={<GasTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px', color: '#334155' }} />
@@ -535,7 +525,7 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
                   yAxisId="left"
                   type="monotone"
                   dataKey="areraEurPerSmc"
-                  name="Gas Italia ARERA (€/Smc)"
+                  name="Gas Italia ARERA (€/mc)"
                   stroke="#D97706"
                   strokeWidth={2.5}
                   dot={false}
@@ -543,10 +533,10 @@ export function EnergyCharts({ data, loading }: EnergyChartsProps) {
                   activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff' }}
                 />
                 <Line
-                  yAxisId="right"
+                  yAxisId="left"
                   type="monotone"
-                  dataKey="ttfEurPerMwh"
-                  name="Mercato Europeo TTF (€/MWh)"
+                  dataKey="ttfEurPerSmc"
+                  name="Gas Europeo TTF (€/mc equiv.)"
                   stroke="#0F172A"
                   strokeWidth={1.8}
                   dot={false}

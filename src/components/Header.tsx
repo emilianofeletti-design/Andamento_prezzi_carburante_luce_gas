@@ -16,10 +16,10 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
       <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <a
-          href="#panoramica"
+          href="#simulatore"
           onClick={(e) => {
             e.preventDefault();
-            onSelectPage('fuel');
+            onSelectPage('simulator');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900"
@@ -31,6 +31,44 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
         </a>
 
         <nav className="hidden md:flex items-center gap-2 text-sm font-medium">
+          <button
+            type="button"
+            onClick={() => {
+              onSelectPage('simulator');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+              activePage === 'simulator'
+                ? 'bg-violet-50 text-violet-950 border border-violet-200/90 font-semibold shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
+            }`}
+          >
+            <Calculator
+              className={`w-4 h-4 ${activePage === 'simulator' ? 'text-violet-600' : 'text-violet-500/80'}`}
+              aria-hidden="true"
+            />
+            <span>Simulatore Bolletta</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onSelectPage('energy');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+              activePage === 'energy'
+                ? 'bg-amber-50 text-amber-950 border border-amber-200/90 font-semibold shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
+            }`}
+          >
+            <Flame
+              className={`w-4 h-4 ${activePage === 'energy' ? 'text-amber-600' : 'text-amber-500/80'}`}
+              aria-hidden="true"
+            />
+            <span>Luce &amp; Gas</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -67,44 +105,6 @@ export function Header({ activePage, onSelectPage, onExportCsv }: HeaderProps) {
               aria-hidden="true"
             />
             <span>Simulatore Auto</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectPage('energy');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'energy'
-                ? 'bg-amber-50 text-amber-950 border border-amber-200/90 font-semibold shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
-            }`}
-          >
-            <Flame
-              className={`w-4 h-4 ${activePage === 'energy' ? 'text-amber-600' : 'text-amber-500/80'}`}
-              aria-hidden="true"
-            />
-            <span>Luce &amp; Gas</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectPage('simulator');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-              activePage === 'simulator'
-                ? 'bg-violet-50 text-violet-950 border border-violet-200/90 font-semibold shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 border border-transparent'
-            }`}
-          >
-            <Calculator
-              className={`w-4 h-4 ${activePage === 'simulator' ? 'text-violet-600' : 'text-violet-500/80'}`}
-              aria-hidden="true"
-            />
-            <span>Simulatore Bolletta</span>
           </button>
         </nav>
 
