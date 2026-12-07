@@ -53,11 +53,30 @@ export default defineConfig(({ command }) => {
           ],
         },
         workbox: {
-          cacheId: 'osservatorio-energia-it-v1',
+          cacheId: 'osservatorio-energia-it-v2',
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,json,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,woff,woff2}'],
+          globIgnores: ['data/**'],
           navigateFallback: null,
           runtimeCaching: [
+            {
+              urlPattern: /\/data\/.*\.json(\?.*)?$/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'osservatorio-energia-data-cache',
+                networkTimeoutSeconds: 4,
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 7,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -91,6 +110,7 @@ export default defineConfig(({ command }) => {
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'osservatorio-energia-api-cache',
+                networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 20,
                   maxAgeSeconds: 60 * 60 * 24 * 7,

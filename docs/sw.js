@@ -67,10 +67,10 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
+define(['./workbox-3b024970'], (function (workbox) { 'use strict';
 
   workbox.setCacheNameDetails({
-    prefix: "osservatorio-energia-it-v1"
+    prefix: "osservatorio-energia-it-v2"
   });
   self.skipWaiting();
   workbox.clientsClaim();
@@ -90,7 +90,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "e0ceab7d4caa750af3835628f33d02db"
+    "revision": "466efd39e61416b6f51bbf2a84ada0a1"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -113,52 +113,16 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "url": "src/assets/images/abstract_energy_canvas_1795901260617.jpg",
     "revision": "c638e4f09688e8c45e1444eb47fb4b3f"
   }, {
-    "url": "data/oil-max.json",
-    "revision": "8bd182591cea9b705c1375e1927eb2d6"
-  }, {
-    "url": "data/oil-5y.json",
-    "revision": "6bcbdb2f1ceffe5263fad25a896ef7bb"
-  }, {
-    "url": "data/oil-3mo.json",
-    "revision": "d65989722544a6e10795fb92209a8531"
-  }, {
-    "url": "data/oil-1y.json",
-    "revision": "98f7f67b4ebace5023cb0579e8f136e4"
-  }, {
-    "url": "data/oil-1mo.json",
-    "revision": "e45dce0de0d5d259c898d7c0efcb3283"
-  }, {
-    "url": "data/oil-10y.json",
-    "revision": "b0beb425912c670585fd404c0f2fd3e3"
-  }, {
-    "url": "data/market-offers.json",
-    "revision": "d010c164bf05f426549be7c0dbb63c8b"
-  }, {
-    "url": "data/fuel-weekly.json",
-    "revision": "6f1c740414e09ba09d774c85482581ce"
-  }, {
-    "url": "data/fuel-daily-mimit.json",
-    "revision": "44bdae08f6ced881d47c26cd0659502d"
-  }, {
-    "url": "data/fuel-daily-mimit-history.json",
-    "revision": "0b09ce5cefbaafbd6b7055ed7be03e95"
-  }, {
-    "url": "data/energy-market.json",
-    "revision": "c1c73c2cec5784cdd90ef370c95106b8"
-  }, {
-    "url": "data/db-metadata.json",
-    "revision": "3cfbe467d5c32f33f1ecb26d0b1b52a0"
-  }, {
     "url": "assets/workbox-window.prod.es5-Bd17z0YL.js",
     "revision": null
   }, {
     "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-DdzAGpCx.css",
+    "url": "assets/index-DaLNcDgf.css",
     "revision": null
   }, {
-    "url": "assets/index-CkYGioNv.js",
+    "url": "assets/index-CsJ8Fa5H.js",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",
@@ -192,6 +156,16 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
     "revision": "724e44a7a2bfb7d2444d2c57d79641cd"
   }], {});
   workbox.cleanupOutdatedCaches();
+  workbox.registerRoute(/\/data\/.*\.json(\?.*)?$/i, new workbox.NetworkFirst({
+    "cacheName": "osservatorio-energia-data-cache",
+    "networkTimeoutSeconds": 4,
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 30,
+      maxAgeSeconds: 604800
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.CacheFirst({
     "cacheName": "osservatorio-energia-google-fonts",
     plugins: [new workbox.ExpirationPlugin({
@@ -212,6 +186,7 @@ define(['./workbox-a814c33d'], (function (workbox) { 'use strict';
   }), 'GET');
   workbox.registerRoute(/\/api\/.*/i, new workbox.NetworkFirst({
     "cacheName": "osservatorio-energia-api-cache",
+    "networkTimeoutSeconds": 5,
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 20,
       maxAgeSeconds: 604800

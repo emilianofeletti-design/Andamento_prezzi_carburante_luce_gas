@@ -79,7 +79,7 @@ export default function App() {
     async <T,>(apiUrl: string, staticUrl: string, errorLabel: string): Promise<T> => {
       if (!staticModeRef.current) {
         try {
-          const res = await fetch(apiUrl);
+          const res = await fetch(apiUrl, { cache: 'no-store' });
           const contentType = res.headers.get('content-type') ?? '';
           if (res.ok && contentType.includes('application/json')) {
             return (await res.json()) as T;
@@ -93,7 +93,7 @@ export default function App() {
         }
       }
 
-      const staticRes = await fetch(staticUrl);
+      const staticRes = await fetch(staticUrl, { cache: 'no-cache' });
       if (!staticRes.ok) {
         throw new Error(errorLabel);
       }
@@ -295,17 +295,42 @@ export default function App() {
     }
   }, [activePage, energyData, loadingEnergy, fetchEnergy]);
 
-  // Gentle 30-minute auto-refresh across all official open-data feeds
+  // Gentle 30-minute auto-refresh + automatic refresh when reopening the installed PWA from background
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    let lastResumeRefreshAt = Date.now();
+    const refreshAllFeeds = () => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      lastResumeRefreshAt = Date.now();
       void fetchWeekly();
       void fetchMimit();
       void fetchOil(oilRange);
       if (energyData) {
         void fetchEnergy();
       }
-    }, 30 * 60 * 1000);
-    return () => window.clearInterval(timer);
+    };
+
+    const timer = window.setInterval(refreshAllFeeds, 30 * 60 * 1000);
+
+    const handleResume = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastResumeRefreshAt > 5 * 60 * 1000) {
+        refreshAllFeeds();
+      }
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        refreshAllFeeds();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleResume);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleResume);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
   }, [oilRange, energyData, fetchWeekly, fetchMimit, fetchOil, fetchEnergy]);
 
   const handleSelectPage = (page: ActivePage) => {
