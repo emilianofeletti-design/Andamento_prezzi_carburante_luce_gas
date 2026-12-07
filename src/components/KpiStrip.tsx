@@ -93,23 +93,32 @@ export function KpiStrip({
       {/* KPI 1: Benzina (Emerald Accent) */}
       <div className="bg-gradient-to-b from-emerald-50/55 via-white to-white border border-slate-200 border-t-4 border-t-emerald-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
         <div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/25 inline-flex items-center justify-center shrink-0">
                 <Fuel className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
                 <h2 className="text-sm font-bold text-slate-900 leading-tight">Benzina Self</h2>
-                <span className="text-[11px] font-medium text-emerald-700">Media Nazionale MASE</span>
+                <span className="text-[11px] font-medium text-emerald-700">
+                  {mimit?.national.petrolSelf != null ? 'Media Giornaliera MIMIT' : 'Media Nazionale MASE'}
+                </span>
               </div>
             </div>
+            <span className="shrink-0 text-[11px] font-mono tabular-nums font-medium text-emerald-800 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.5 rounded">
+              {mimit?.extractedDate
+                ? formatItDate(mimit.extractedDate)
+                : latestWeekly
+                  ? formatItDate(latestWeekly.date)
+                  : '—'}
+            </span>
           </div>
-          {loadingFuel && !latestWeekly ? (
+          {loadingFuel && !latestWeekly && !mimit ? (
             <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
           ) : (
             <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
-                {formatEurPerLiter(latestWeekly?.petrol)}
+                {formatEurPerLiter(mimit?.national.petrolSelf ?? latestWeekly?.petrol)}
               </span>
             </div>
           )}
@@ -117,7 +126,7 @@ export function KpiStrip({
             {latestWeekly ? (
               <DeltaIndicator
                 value={latestWeekly.petrolVar}
-                label={`${formatCentsDelta(latestWeekly.petrolVar)} (${formatSignedPct(latestWeekly.petrolVarPct)})`}
+                label={`Sett. MASE: ${formatCentsDelta(latestWeekly.petrolVar)} (${formatSignedPct(latestWeekly.petrolVarPct)})`}
               />
             ) : null}
           </div>
@@ -125,9 +134,9 @@ export function KpiStrip({
 
         <div className="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs text-slate-600 gap-2">
           <span className="truncate">
-            MIMIT oggi:{' '}
+            Media sett. MASE:{' '}
             <strong className="font-mono tabular-nums text-emerald-900">
-              {formatEurPerLiter(mimit?.national.petrolSelf)}
+              {formatEurPerLiter(latestWeekly?.petrol)}
             </strong>
           </span>
           <span className="shrink-0 font-mono tabular-nums text-slate-500">
@@ -139,23 +148,32 @@ export function KpiStrip({
       {/* KPI 2: Gasolio / Diesel (Amber Accent) */}
       <div className="bg-gradient-to-b from-amber-50/55 via-white to-white border border-slate-200 border-t-4 border-t-amber-500 rounded-xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all duration-150">
         <div>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-500/25 inline-flex items-center justify-center shrink-0">
                 <Gauge className="w-4 h-4" aria-hidden="true" />
               </span>
               <div>
                 <h2 className="text-sm font-bold text-slate-900 leading-tight">Gasolio Self</h2>
-                <span className="text-[11px] font-medium text-amber-700">Media Nazionale MASE</span>
+                <span className="text-[11px] font-medium text-amber-700">
+                  {mimit?.national.dieselSelf != null ? 'Media Giornaliera MIMIT' : 'Media Nazionale MASE'}
+                </span>
               </div>
             </div>
+            <span className="shrink-0 text-[11px] font-mono tabular-nums font-medium text-amber-900 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded">
+              {mimit?.extractedDate
+                ? formatItDate(mimit.extractedDate)
+                : latestWeekly
+                  ? formatItDate(latestWeekly.date)
+                  : '—'}
+            </span>
           </div>
-          {loadingFuel && !latestWeekly ? (
+          {loadingFuel && !latestWeekly && !mimit ? (
             <div className="mt-3.5 h-9 w-36 bg-slate-100 rounded animate-pulse" />
           ) : (
             <div className="mt-3.5 flex items-baseline gap-2.5 flex-wrap">
               <span className="text-3xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
-                {formatEurPerLiter(latestWeekly?.diesel)}
+                {formatEurPerLiter(mimit?.national.dieselSelf ?? latestWeekly?.diesel)}
               </span>
             </div>
           )}
@@ -163,7 +181,7 @@ export function KpiStrip({
             {latestWeekly ? (
               <DeltaIndicator
                 value={latestWeekly.dieselVar}
-                label={`${formatCentsDelta(latestWeekly.dieselVar)} (${formatSignedPct(latestWeekly.dieselVarPct)})`}
+                label={`Sett. MASE: ${formatCentsDelta(latestWeekly.dieselVar)} (${formatSignedPct(latestWeekly.dieselVarPct)})`}
               />
             ) : null}
           </div>
@@ -171,9 +189,9 @@ export function KpiStrip({
 
         <div className="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-slate-600 gap-2">
           <span className="truncate">
-            MIMIT oggi:{' '}
+            Media sett. MASE:{' '}
             <strong className="font-mono tabular-nums text-amber-900">
-              {formatEurPerLiter(mimit?.national.dieselSelf)}
+              {formatEurPerLiter(latestWeekly?.diesel)}
             </strong>
           </span>
           <span className="shrink-0 font-mono tabular-nums text-slate-500">

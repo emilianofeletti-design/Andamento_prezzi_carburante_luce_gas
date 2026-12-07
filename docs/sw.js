@@ -90,7 +90,7 @@ define(['./workbox-3b024970'], (function (workbox) { 'use strict';
     "revision": "0ac98de4380e2eeda97929a96f9dd47f"
   }, {
     "url": "index.html",
-    "revision": "466efd39e61416b6f51bbf2a84ada0a1"
+    "revision": "d08f1779fe149cb1e85fcbc6205b6a20"
   }, {
     "url": "icon.svg",
     "revision": "2cd0f5c46c00da26fb89edece0432677"
@@ -119,10 +119,10 @@ define(['./workbox-3b024970'], (function (workbox) { 'use strict';
     "url": "assets/italian_gas_network_1795901260181-BST7bmsj.jpg",
     "revision": null
   }, {
-    "url": "assets/index-DaLNcDgf.css",
+    "url": "assets/index-CEHmkTdD.js",
     "revision": null
   }, {
-    "url": "assets/index-CsJ8Fa5H.js",
+    "url": "assets/index--gEnBR9V.css",
     "revision": null
   }, {
     "url": "assets/hero_fuel_station_1795901258695-CHao4SIt.jpg",
@@ -135,6 +135,9 @@ define(['./workbox-3b024970'], (function (workbox) { 'use strict';
     "revision": null
   }, {
     "url": "assets/abstract_energy_canvas_1795901260617-BaHZK2jr.jpg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/image_042ae7b3.png",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",

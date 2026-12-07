@@ -455,8 +455,10 @@ export function WeeklyFuelChart({
                 {periodStats && (
                   <span className="font-mono tabular-nums text-slate-700 shrink-0">
                     {fuelFilter === 'diesel'
-                      ? `Media ${formatEurPerLiter(periodStats.dieselAvg)} · Min/Max ${periodStats.dieselMin.toFixed(3).replace('.', ',')}–${periodStats.dieselMax.toFixed(3).replace('.', ',')} €`
-                      : `Media ${formatEurPerLiter(periodStats.petrolAvg)} · Min/Max ${periodStats.petrolMin.toFixed(3).replace('.', ',')}–${periodStats.petrolMax.toFixed(3).replace('.', ',')} €`}
+                      ? `Media Gasolio ${formatEurPerLiter(periodStats.dieselAvg)} · Min/Max ${periodStats.dieselMin.toFixed(3).replace('.', ',')}–${periodStats.dieselMax.toFixed(3).replace('.', ',')} €`
+                      : fuelFilter === 'petrol'
+                        ? `Media Benzina ${formatEurPerLiter(periodStats.petrolAvg)} · Min/Max ${periodStats.petrolMin.toFixed(3).replace('.', ',')}–${periodStats.petrolMax.toFixed(3).replace('.', ',')} €`
+                        : `Media periodo: B ${formatEurPerLiter(periodStats.petrolAvg)} · D ${formatEurPerLiter(periodStats.dieselAvg)}`}
                   </span>
                 )}
               </>
