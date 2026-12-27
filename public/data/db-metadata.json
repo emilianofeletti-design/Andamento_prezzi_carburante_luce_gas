@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "storageMode": "incremental-git-json",
-  "updatedAt": "2026-12-26T15:25:19.241Z",
+  "updatedAt": "2026-12-27T15:47:55.595Z",
   "datasets": {
     "fuelWeekly": {
       "records": 1109,
@@ -9,16 +9,16 @@
       "to": "2026-12-21"
     },
     "fuelDailyMimit": {
-      "extractedDate": "2026-12-25",
-      "totalStations": 21655,
-      "archivedDays": 23
+      "extractedDate": "2026-12-26",
+      "totalStations": 21650,
+      "archivedDays": 24
     },
     "oilMax": {
       "records": 440
     },
     "energy": {
       "electricityWeeks": 469,
-      "electricityRecentDays": 50,
+      "electricityRecentDays": 54,
       "gasMonths": 419,
       "eurostatSemesters": 39
     },
