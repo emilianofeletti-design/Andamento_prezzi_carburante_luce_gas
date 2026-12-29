@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "storageMode": "incremental-git-json",
-  "updatedAt": "2026-12-28T19:36:42.352Z",
+  "updatedAt": "2026-12-29T16:52:42.746Z",
   "datasets": {
     "fuelWeekly": {
-      "records": 1109,
+      "records": 1110,
       "from": "2005-01-03",
-      "to": "2026-12-21"
+      "to": "2026-12-28"
     },
     "fuelDailyMimit": {
-      "extractedDate": "2026-12-26",
-      "totalStations": 21650,
-      "archivedDays": 24
+      "extractedDate": "2026-12-28",
+      "totalStations": 21641,
+      "archivedDays": 25
     },
     "oilMax": {
       "records": 440
