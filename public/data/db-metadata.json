@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "storageMode": "incremental-git-json",
-  "updatedAt": "2026-12-31T16:54:09.460Z",
+  "updatedAt": "2027-01-01T16:59:43.286Z",
   "datasets": {
     "fuelWeekly": {
       "records": 1110,
